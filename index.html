@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>RaporSaku v6.2 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
+<title>RaporSaku v6.4 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -318,7 +318,7 @@
   <div class="top-in">
     <div class="brand">
       <div class="brand-mark">R</div>
-      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6.2</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
+      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6.4</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
     </div>
     <span class="save-dot"><i></i><span id="saveState">Tersimpan otomatis di perangkat ini</span></span>
   </div>
@@ -337,7 +337,7 @@
       <p id="homeSub">Semua pekerjaan rapor kelas Anda ada di sini — dari isi nilai sampai cetak. Data tersimpan otomatis di perangkat ini, tanpa akun, bisa dipakai tanpa internet.</p>
     </div>
     <div id="sampleBanner"></div>
-    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v6.2.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, v4, atau v5 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
+    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v6.4.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, v4, v5, v6.2, atau v6.3 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
     <div id="backupBanner"></div>
     <div id="dashBoard"></div>
     <div class="grid g2 mt">
@@ -478,9 +478,11 @@
     <div class="row-btns mb">
       <button class="btn btn-teal" id="btnAddSubject">＋ Tambah Mata Pelajaran</button>
       <button class="btn btn-amber" id="btnLoadPreset">Muat Preset Fase Ini</button>
+      <button class="btn btn-ghost" id="btnBugisPreset" style="border-color:var(--teal);color:var(--teal-deep)">Preset Bahasa Daerah</button>
       <span class="chip grey" id="presetChip">Preset: Fase A · Kelas 1–2</span>
     </div>
     <p class="small muted mb" id="presetInfo">Fase A (Kelas 1–2): Agama, Pancasila, Bahasa Indonesia, Matematika, Seni Budaya, PJOK, Bahasa Inggris (opsional), Muatan Lokal. Fase B &amp; C (Kelas 3–6) menambah <b>IPAS</b> dan Bahasa Inggris aktif. Semua mapel bisa diaktifkan/dinonaktifkan, dan tersedia Mulok 1–5.</p>
+    <div id="bugisBox" class="mb"></div>
     <div id="subjectList"></div>
     <div id="seniBox" class="mt"></div>
     <div id="relTpBox" class="mt"></div>
@@ -521,7 +523,7 @@
   <!-- CETAK -->
   <section class="view" id="view-print">
     <div class="page-head"><h2>Cetak Dokumen</h2><p>Pilih dokumen &amp; siswa, periksa pratinjau, lalu ketuk <b>Cetak / Simpan PDF</b> — dialog cetak browser langsung terbuka, <b>tanpa mengunduh file HTML</b>. Di dialog itu pilih printer, atau pilih “Simpan sebagai PDF” untuk mendapatkan PDF asli. Semua dokumen rapor dikunci ke <b>kertas A4 · orientasi Portrait (Tegak) · skala 100% / Pas · margin Bawaan</b> — khusus Leger mendatar (landscape) karena tabelnya lebar.</p></div>
-    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6.2).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
+    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6.4).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
     <div id="schoolWarnPrint"></div>
     <div class="card mb">
       <div id="printLogoBar" class="mb"></div>
@@ -648,7 +650,7 @@
   </section>
 
   <footer class="foot">
-    <p>RaporSaku v6.2 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.</p>
+    <p>RaporSaku v6.4 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.</p>
     <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <a class="btn btn-ghost btn-sm" href="https://github.com/raporsaku/raporsaku.github.io/raw/main/Template-Impor-RaporSaku.xlsx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:16px;height:16px"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Unduh Template Excel Impor</a>
       <a class="btn btn-ghost btn-sm" href="https://github.com/raporsaku/raporsaku.github.io/issues/new/choose" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:16px;height:16px"><path d="M8 2v3M16 2v3M12 7a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0v-3a5 5 0 0 1 5-5Z"/><path d="M5 10H2M5 16H2M22 10h-3M22 16h-3M7 20l-2 2M17 20l2 2M12 12v10"/></svg>Lapor Bug / Usul Fitur</a>
@@ -783,7 +785,7 @@
   <div class="modal" style="max-width:520px">
     <h3>Dialog cetak tidak muncul?</h3>
     <p class="hint">Aplikasi ini sedang dibuka di dalam jendela pratinjau, dan sebagian pratinjau memblokir dialog cetak. Dokumennya sudah disiapkan di Pratinjau di bawah — lakukan salah satu cara ini:</p>
-    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6.2 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6.4 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
     <div class="checkline"><span class="ic done">2</span><div><b>Atau pakai opsi cadangan HTML</b><div class="small muted">Ketuk “Unduh file cetak (.html) — buka lalu Ctrl+P untuk jadi PDF”, buka file .html itu di browser (jangan diganti namanya menjadi .pdf), lalu tekan Ctrl+P dan pilih printer / Simpan sebagai PDF.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Pengaturan di dialog cetak</b><div class="small muted">Pilih kertas <b>A4</b>, orientasi <b>Portrait (Tegak)</b>, skala <b>100% / Pas (Fit)</b>, dan margin <b>Bawaan (Default)</b>. Semua dokumen rapor memang disiapkan untuk A4 portrait. Satu-satunya pengecualian: <b>Leger</b> pilih orientasi <b>Landscape (Mendatar)</b>, kecuali Anda memakai tombol “Leger Portrait (tabel diperkecil)”.</div></div></div>
     <div class="row-btns mt">
@@ -801,7 +803,7 @@
     <div class="checkline"><span class="ic done">2</span><div><b>Input Nilai per mapel</b><div class="small muted">Isi Sumatif TP per tujuan pembelajaran, Sumatif Lingkup Materi/STS, dan SAS. Nilai akhir dihitung otomatis dari bobot sekolah Anda; capaian tertinggi &amp; terendah anak muncul sendiri dan menjadi bahan deskripsi rapor.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Lengkapi Catatan Siswa &amp; Kokurikuler</b><div class="small muted">Ekskul wajib + pilihan, absensi Sakit/Izin/Alpa, catatan wali kelas (ada saran otomatis), keterangan naik kelas di semester 2, nilai 8 Dimensi Profil Lulusan, dan projek kokurikuler (skenario, penilaian, catatan proses).</div></div></div>
     <div class="checkline"><span class="ic done">4</span><div><b>Periksa Output</b><div class="small muted">Lihat leger &amp; peringkat, grafik capaian, lalu cetak: rapor semester, rapor STS, piagam, buku induk — atau <b>Cetak Paket Lengkap</b> sekali klik dari sampul sampai rapor, satu siswa atau satu kelas.</div></div></div>
-    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v6.2 yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v6.4 yang sama.</div></div></div>
     <div class="row-btns mt"><button class="btn btn-teal" data-close>Mulai Bekerja</button></div>
   </div>
 </div>
@@ -887,6 +889,721 @@ function subjectsForPhase(phase){
   ];
 }
 function defaultSubjects(){ return subjectsForPhase((typeof DB!=='undefined' && DB && DB.school && DB.school.phase) ? DB.school.phase : 'A'); }
+/* ---------- Preset Muatan Lokal: Bahasa Daerah Bugis ---------- */
+var BUGIS_NAME = 'Bahasa Daerah Bugis';
+var BUGIS_SOURCE = 'CP Buku Saku Kurikulum Merdeka Muatan Lokal Bahasa Daerah Bugis, Makassar, Toraja — Dinas Pendidikan Sulsel bersama Balai Bahasa, 2024';
+function bugisTextsForPhase(phase){
+  phase = (phase==='B'||phase==='C') ? phase : 'A';
+  if(phase==='A') return [
+    "Menyapa dan memperkenalkan diri dengan santun (mappatabe')",
+    "Mengenal kosakata anggota tubuh (watakkale) dan keluarga (sompulolo)",
+    "Menyimak elong dan pappaseng serta menyebutkan pesan atau kata yang didengar",
+    "Mengenal dan melafalkan aksara Lontara' dasar (indo' sure')",
+    "Membaca kata sederhana tentang diri, keluarga, dan benda sekolah berbantuan gambar",
+    "Menulis/menjiplak kata dan menceritakan kembali pau-pau rikadong"
+  ];
+  if(phase==='B') return [
+    "Melakukan percakapan tanya-jawab santun dengan mappattabe'",
+    "Mengenal kosakata benda, binatang, tumbuhan, dan bola Ugi'",
+    "Memahami pau-pau rikadong dan cule-cule ri yolo (tokoh dan pesan)",
+    "Membaca kata dan kalimat pendek aksara Lontara' dengan fasih",
+    "Menulis deskripsi/prosedur sederhana dan warekkada",
+    "Menceritakan kembali narasi atau menyampaikan elong/sanja'"
+  ];
+  return [
+    "Menganalisis pesan dan nilai elong, osong, aru, dan pappaseng",
+    "Membaca teks pendek aksara Lontara' dengan lancar dan menemukan ide pokok",
+    "Menulis laporan/sure'/tolo' secara terstruktur",
+    "Berdiskusi dan presentasi dengan fasih, santun, dan norma budaya",
+    "Menjelaskan secara ringkas La Galigo/Sureq Galigo dan nilai siri' na pacce serta sipakatau",
+    "Menulis dan membacakan puisi/prosa pendek kreatif"
+  ];
+}
+function bugisTPsForPhase(phase){
+  return bugisTextsForPhase(phase).map(function(tx,i){ return { id: uid(), code:'TP '+(i+1), text:tx }; });
+}
+function isBugisSubj(s){ return !!s && /bugis/i.test(s.name || ''); }
+function findBugisSubj(){
+  if(typeof DB==='undefined' || !DB || !DB.subjects) return null;
+  for(var i=0;i<DB.subjects.length;i++){ if(isBugisSubj(DB.subjects[i])) return DB.subjects[i]; }
+  return null;
+}
+function isBugisPresetActive(){
+  var b = findBugisSubj();
+  return !!(b && b.active && DB.settings && DB.settings.bugisPreset);
+}
+function applyBugisPreset(silent){
+  var phase = (DB.school && DB.school.phase) ? DB.school.phase : 'A';
+  var tps = bugisTPsForPhase(phase);
+  var existing = findBugisSubj();
+  if(existing){
+    tps.forEach(function(tp,i){ if(existing.tps && existing.tps[i]) tp.id = existing.tps[i].id; });
+    existing.tps = tps;
+    existing.name = BUGIS_NAME;
+    existing.group = 'B';
+    existing.optional = true;
+    existing.active = true;
+  } else {
+    var slot = null;
+    var subs = DB.subjects || [];
+    for(var i=0;i<subs.length;i++){ if(subs[i].name === 'Muatan Lokal'){ slot = subs[i]; break; } }
+    if(!slot){ for(var j=0;j<subs.length;j++){ if(/^Muatan Lokal\s*\d*$/.test(subs[j].name) && !subs[j].active){ slot = subs[j]; break; } } }
+    if(!slot){ for(var k=0;k<subs.length;k++){ if(/^Muatan Lokal/.test(subs[k].name)){ slot = subs[k]; break; } } }
+    if(slot){
+      var oldTps = slot.tps || [];
+      tps.forEach(function(tp,i){ if(oldTps[i]) tp.id = oldTps[i].id; });
+      slot.name = BUGIS_NAME;
+      slot.tps = tps;
+      slot.group = 'B';
+      slot.optional = true;
+      slot.active = true;
+      existing = slot;
+    } else {
+      existing = { id: uid(), name: BUGIS_NAME, group:'B', optional:true, active:true, tps: tps };
+      DB.subjects.push(existing);
+    }
+  }
+  if(!DB.settings) DB.settings = {};
+  DB.settings.bugisPreset = true;
+  save();
+  if(!silent) toast('Preset Bahasa Bugis aktif untuk ' + phaseLabel(phase) + ' ✓ Satu slot Mulok menjadi “' + BUGIS_NAME + '” dengan 6 TP. Data siswa & nilai tidak hilang — nilai mengikuti posisi TP.');
+  return existing;
+}
+function revertBugisPreset(silent){
+  var phase = (DB.school && DB.school.phase) ? DB.school.phase : 'A';
+  var b = findBugisSubj();
+  if(b){
+    var generic = subjectsForPhase(phase).filter(function(s){ return s.name === 'Muatan Lokal'; })[0];
+    var gtps = generic ? generic.tps : [{ id: uid(), code:'TP 1', text:'' }];
+    gtps.forEach(function(tp,i){ if(b.tps && b.tps[i]) tp.id = b.tps[i].id; });
+    b.name = 'Muatan Lokal';
+    b.tps = gtps;
+    b.group = 'B';
+    b.optional = true;
+    b.active = false;
+  }
+  if(DB.settings) DB.settings.bugisPreset = false;
+  save();
+  if(!silent) toast('Preset Bahasa Bugis dilepas — slot Mulok kembali menjadi “Muatan Lokal” (nonaktif). Data siswa & nilai tetap tersimpan mengikuti posisi TP.');
+}
+/* ---------- Preset Muatan Lokal Bahasa Daerah (umum, termasuk Bugis) ---------- */
+var LANG_PRESETS = [
+ {
+  "id": "makassar",
+  "name": "Bahasa Makassar",
+  "short": "Makassar",
+  "group": "sulsel",
+  "source": "Buku Saku Kurikulum Merdeka Muatan Lokal Bahasa Daerah Bugis, Makassar, Toraja — Dinas Pendidikan Sulsel bersama Balai Bahasa, 2024",
+  "note": "Dialek Makassar berbeda antarwilayah — Lakiung, Turatea, Konjo, dan Selayar; jangan memaksakan satu dialek untuk semua kabupaten (Gowa/Takalar berbeda dengan Jeneponto/Bantaeng dan Selayar).",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan pelafalan kosakata bahasa Makassar tentang diri dan keluarga dengan tepat",
+    "Menyebutkan nama benda dan anggota tubuh dalam bahasa Makassar berdasarkan gambar",
+    "Memahami pesan sederhana dari kelong atau cerita anak yang didengar",
+    "Membaca nyaring kata dan kalimat sederhana berbahasa Makassar berhuruf Latin",
+    "Menyalin/menjiplak aksara lontarak dan kata sederhana dengan rapi",
+    "Memperkenalkan diri dan keluarga dalam bahasa Makassar secara santun"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita anak/pappasang yang didengar",
+    "Membaca lancar teks narasi pendek berbahasa Makassar dan menjawab pertanyaan isi",
+    "Menceritakan kembali isi cerita dengan kalimat sendiri",
+    "Melantunkan kelong dengan lafal dan intonasi tepat",
+    "Menulis kalimat dan paragraf pendek tentang pengalaman/lingkungan dalam bahasa Makassar",
+    "Membaca dan menulis kata/kalimat sederhana beraksara lontarak"
+   ],
+   "C": [
+    "Menganalisis pesan dan nilai dalam pappasang yang dibaca/didengar",
+    "Mengidentifikasi informasi penting dari teks informasional berbahasa Makassar",
+    "Mempresentasikan hasil pengamatan/laporan sederhana dalam bahasa Makassar",
+    "Menulis teks deskripsi/narasi beberapa paragraf dengan ejaan yang tepat",
+    "Membaca teks beraksara lontarak dan menjelaskan isinya",
+    "Menulis kelong atau teks sastra pendek sederhana sesuai kaidah yang diajarkan"
+   ]
+  }
+ },
+ {
+  "id": "toraja",
+  "name": "Bahasa Toraja",
+  "short": "Toraja",
+  "group": "sulsel",
+  "source": "Buku Saku Kurikulum Merdeka Muatan Lokal Bahasa Daerah Bugis, Makassar, Toraja — Dinas Pendidikan Sulsel bersama Balai Bahasa, 2024",
+  "note": "Diksi dan dialek mengikuti wilayah adat — Tana Toraja, Toraja Utara, dan Mamasa bisa berbeda; jangan menilai salah kosakata wilayah lain. Materi upacara adat (Rambu Tuka’/Rambu Solo’) dibahas secara informasional, bukan praktik ritual. Dalam CP, Bahasa Toraja memakai huruf Latin (tidak disebut aksara tradisional).",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kosakata bahasa Toraja tentang diri, keluarga, dan lingkungan",
+    "Menyebutkan nama benda/hewan di sekitar dalam bahasa Toraja berdasarkan gambar",
+    "Memahami isi cerita anak (ulelean pare) yang didengar",
+    "Membaca kata dan kalimat sederhana berbahasa Toraja",
+    "Menulis kata dan kalimat sederhana tentang diri/keluarga",
+    "Berbicara santun memperkenalkan diri dalam bahasa Toraja"
+   ],
+   "B": [
+    "Menentukan ide pokok pesan lisan/teks narasi berbahasa Toraja",
+    "Membaca teks tentang permainan tradisional dan adat istiadat Toraja lalu menjawab pertanyaan",
+    "Menceritakan kembali teks narasi yang dibaca/didengar",
+    "Menggunakan sinonim/antonim bahasa Toraja sesuai wilayah adat dalam kalimat",
+    "Menulis paragraf pendek tentang lingkungan/kegiatan sehari-hari",
+    "Mempresentasikan informasi sederhana tentang budaya Toraja secara santun"
+   ],
+   "C": [
+    "Menganalisis informasi dan nilai dari legenda/fabel berbahasa Toraja",
+    "Mengidentifikasi ide pokok teks informasional (sejarah/biografi tokoh) berbahasa Toraja",
+    "Menjelaskan makna ungkapan dalam kada-kada disedan sarong yang dipelajari",
+    "Mempresentasikan laporan pengamatan tentang adat/budaya Toraja",
+    "Menulis teks narasi/deskripsi beberapa paragraf dengan ejaan tepat",
+    "Menanggapi isi teks sastra Toraja dengan pendapat yang santun"
+   ]
+  }
+ },
+ {
+  "id": "jawa",
+  "name": "Bahasa Jawa",
+  "short": "Jawa",
+  "group": "jawa",
+  "source": "CP Bahasa Jawa Jawa Tengah 2022 (SK Kadisdikbud Jateng No. 423.5/04678 Tahun 2022) dan CP Bahasa Daerah Jawa Timur, 15 Juli 2022",
+  "note": "Dialek Jawa beragam — ragam baku sekolah Solo–Yogya berbeda dengan Banyumasan, Jawa Timuran, Pantura, dan Osing; jangan menilai ragam daerah sebagai salah.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kata nama benda/anggota tubuh dalam ragam ngoko dan krama",
+    "Mengeja huruf, suku kata, dan kata berbahasa Jawa dengan tepat",
+    "Memahami pesan tembang dolanan dan dongeng fabel yang didengar",
+    "Melafalkan kata/kalimat sederhana bahasa Jawa dengan intonasi tepat",
+    "Berbicara santun kepada teman dan orang dewasa sesuai unggah-ungguh basa",
+    "Menyebutkan kembali isi dongeng sederhana yang didengar"
+   ],
+   "B": [
+    "Menentukan ide pokok pesan lisan berbahasa Jawa ngoko/krama",
+    "Membaca cerita rakyat/geguritan dan menjawab pertanyaan isi",
+    "Melantunkan tembang Macapat Pocung/Gambuh sesuai kaidah yang diajarkan",
+    "Berbicara sesuai unggah-ungguh basa dalam kegiatan sapa aruh/bertamu",
+    "Menulis teks narasi/deskripsi pendek berbahasa Jawa",
+    "Membaca dan menulis 20 aksara Jawa legena beserta pasangan dan sandhangan dasar"
+   ],
+   "C": [
+    "Menganalisis informasi dan nilai dari legenda/cerita wayang Pandawa dan Punakawan",
+    "Membaca lancar teks berbahasa Jawa dan menentukan ide pokoknya",
+    "Melantunkan/memaknai Macapat Maskumambang/Mijil dan geguritan",
+    "Mempresentasikan informasi dalam bahasa Jawa ngoko/krama sesuai konteks",
+    "Menulis teks narasi/deskripsi beberapa paragraf sesuai unggah-ungguh basa",
+    "Membaca dan menulis kalimat/paragraf sederhana beraksara Jawa sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "sunda",
+  "name": "Bahasa Sunda",
+  "short": "Sunda",
+  "group": "jawa",
+  "source": "CP Bahasa Sunda Jawa Barat 2022 (Kep. Kadisdik Jabar No. 32817/Pk.05.02/Sekre/2022); Perda Jawa Barat No. 14 Tahun 2014",
+  "note": "Undak usuk basa adalah inti kesantunan Sunda. Dialek Priangan (baku sekolah) berbeda dengan Bogor, Banten, dan Cirebon. Ejaan Latin memakai é dan eu.",
+  "texts": {
+   "A": [
+    "Menyimak (ngaregepkeun) instruksi sederhana berbahasa Sunda dan merespons dengan tepat",
+    "Menyebutkan kosakata bahasa Sunda tentang diri, keluarga, dan lingkungan",
+    "Membaca kata/kalimat sederhana berbahasa Sunda dengan lafal tepat",
+    "Berbicara (nyarita) santun memperkenalkan diri dalam bahasa Sunda",
+    "Menceritakan kembali isi teks/cerita sederhana yang didengar",
+    "Menulis kata dan kalimat sederhana berbahasa Sunda"
+   ],
+   "B": [
+    "Menentukan ide pokok teks narasi/deskripsi berbahasa Sunda",
+    "Membaca teks informasional sederhana dan menjawab pertanyaan isi",
+    "Menjelaskan penokohan dan pesan cerita yang dibaca",
+    "Berbicara menggunakan ragam bahasa yang santun sesuai lawan bicara (undak usuk basa dasar)",
+    "Menulis paragraf pendek tentang lingkungan/pengalaman dalam bahasa Sunda",
+    "Mengenali dan menulis aksara Sunda (ngalagena) untuk kata sederhana"
+   ],
+   "C": [
+    "Menganalisis informasi dan nilai dari teks sastra/nonfiksi berbahasa Sunda",
+    "Membaca lancar teks berbahasa Sunda dan menentukan ide pokok serta pendukung",
+    "Mempresentasikan laporan/gagasan dalam bahasa Sunda secara santun",
+    "Menggunakan undak usuk basa (basa lemes/basa loma) sesuai konteks",
+    "Menulis teks narasi/deskripsi beberapa paragraf dengan ejaan tepat",
+    "Membaca dan menulis kata/kalimat beraksara Sunda sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "bali",
+  "name": "Bahasa Bali",
+  "short": "Bali",
+  "group": "jawa",
+  "source": "Pedoman Kurikulum Muatan Lokal Bahasa Bali 2022 (Kep. Kadisdikpora Bali, 20 Juli 2022)",
+  "note": "Tingkatan bahasa Bali (alus–madia–kasar/biasa) dan dialek Bali Aga berbeda dengan dataran — jangan menilai anak penutur dialek pegunungan dengan norma dataran saja. Preset ini berbasis CP 2022; cek pedoman terbaru dinas setempat.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kosakata bahasa Bali tentang diri, keluarga, dan sekolah",
+    "Menyebutkan nama hari, warna, hewan, dan tumbuhan dalam bahasa Bali",
+    "Memahami isi satua Bali dan sekar rare yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Bali berhuruf Latin",
+    "Berbicara santun memperkenalkan diri (makenalan) dalam bahasa Bali",
+    "Menulis kata/kalimat sederhana tentang diri dan lingkungan"
+   ],
+   "B": [
+    "Menentukan ide pokok teks/cerita berbahasa Bali yang didengar/dibaca",
+    "Membaca teks sederhana dan menjawab pertanyaan isi",
+    "Melantunkan sekar alit (pupuh Mijil/Pucung) sesuai kaidah yang diajarkan",
+    "Menceritakan kembali satua Bali dengan kalimat sendiri",
+    "Menulis paragraf pendek berbahasa Bali berhuruf Latin",
+    "Membaca dan menulis aksara Bali wianjana dengan pangangge dasar serta angka aksara Bali"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/informasional berbahasa Bali",
+    "Membaca lancar teks berhuruf Latin dan aksara Bali lalu menentukan ide pokok",
+    "Menggunakan basa alus dasar sesuai lawan bicara dan konteks",
+    "Mempresentasikan informasi/laporan sederhana dalam bahasa Bali",
+    "Menulis teks narasi/deskripsi beberapa paragraf dengan ejaan dan huruf kapital tepat",
+    "Menulis kalimat/teks pendek beraksara Bali dengan pangangge sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "madura",
+  "name": "Bahasa Madura",
+  "short": "Madura",
+  "group": "jawa",
+  "source": "CP Bahasa Daerah Jawa Timur, 15 Juli 2022 (Bahasa Jawa dan Madura)",
+  "note": "Tingkatan tutur dan dialek Madura berbeda antarwilayah — Bangkalan, Sampang, Pamekasan, Sumenep, dan tapal kuda. Ejaan Latin Madura memakai diakritik (â, è, ḍ) yang sering hilang di perangkat guru; jangan menghukum varian ejaan lokal.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kata nama anggota tubuh/kata kerja dalam bahasa Madura",
+    "Melafalkan huruf, suku kata, dan kata bahasa Madura dengan tepat",
+    "Memahami isi dhungngèng dan kèjhung èn-maènan yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Madura",
+    "Berbicara santun sesuai onḍhâgghâ bhâsa kepada teman dan orang yang lebih tua",
+    "Menyebutkan kembali isi dongeng sederhana yang didengar"
+   ],
+   "B": [
+    "Menentukan ide pokok pesan lisan/teks narasi berbahasa Madura",
+    "Membaca dongeng anak/puisi anak dan menjawab pertanyaan isi",
+    "Menceritakan kembali teks narasi yang dibaca/didengar",
+    "Berbicara sesuai onḍhâgghâ bhâsa dalam kegiatan sehari-hari",
+    "Menulis teks narasi/deskripsi pendek berbahasa Madura",
+    "Membaca dan menulis kalimat sederhana beraksara carakan Madhurâ"
+   ],
+   "C": [
+    "Menganalisis informasi dan nilai teks informatif/fiksi berbahasa Madura",
+    "Memaknai lalongèt (parèbhâsan, èbhârât, saloka) dalam teks",
+    "Melantunkan/memaknai tembang macapat yang diajarkan",
+    "Mempresentasikan informasi dalam bahasa Madura sesuai konteks",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Membaca dan menulis teks pendek beraksara carakan Madhurâ sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "minangkabau",
+  "name": "Bahasa Minangkabau",
+  "short": "Minangkabau",
+  "group": "sumatera",
+  "source": "Contoh TP — di Sumatera Barat mulok umumnya berbentuk Budaya Alam Minangkabau (BAM)/Keminangkabauan daerah dan modul Balai Bahasa Provinsi Sumatera Barat; tidak ada satu CP provinsi khusus Bahasa Minangkabau per fase yang terpublikasi utuh",
+  "note": "Dialek mengikuti nagari setempat (dokumen daerah memerintahkan dialek nagari). Jangan menyamakan nilai BAM/Keminangkabauan — yang memuat budaya, adat, dan seni — dengan kemampuan bahasa saja.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kata sapaan bahasa Minangkabau secara santun",
+    "Menyebutkan nama anggota tubuh dan benda di lingkungan dalam bahasa Minangkabau",
+    "Menggunakan ungkapan ajakan, perintah, dan penolakan sederhana",
+    "Bertanya dan menjawab pertanyaan sederhana dalam bahasa Minangkabau",
+    "Mengenal kato nan ampek dan contoh penggunaannya secara sederhana",
+    "Menyebutkan anggota keluarga inti dan membuat ranji keluarga sederhana"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita/teks sederhana berbahasa Minangkabau",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat/pengalaman dalam bahasa Minangkabau",
+    "Menggunakan kata sapaan sesuai tata krama kepada teman dan orang yang lebih tua",
+    "Menulis kalimat/paragraf pendek tentang keluarga dan lingkungan nagari",
+    "Menjelaskan permainan/lagu tradisional Minangkabau yang dipelajari"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/adat Minangkabau yang dibaca/didengar",
+    "Memahami kosakata dan isi teks pidato adat sederhana",
+    "Membacakan teks/pidato adat pendek dengan lafal, intonasi, dan ekspresi tepat",
+    "Mempresentasikan informasi tentang sejarah/budaya Minangkabau",
+    "Menulis teks narasi/deskripsi beberapa paragraf dalam bahasa Minangkabau",
+    "Menjelaskan sistem kekerabatan dan tradisi di lingkungan tempat tinggal"
+   ]
+  }
+ },
+ {
+  "id": "batak-simalungun",
+  "name": "Bahasa Batak Simalungun",
+  "short": "Batak Simalungun",
+  "group": "sumatera",
+  "source": "Contoh TP per varian — CP Muatan Lokal Simalungun (Kabupaten Simalungun); Fase B/C Simalungun dan varian lain tidak terverifikasi utuh",
+  "note": "WAJIB sebut varian: Batak adalah rumpun — Toba, Karo, Simalungun, Pakpak, Mandailing, dan Angkola masing-masing berbeda. Jangan mencampur kosakata atau aksara Surat Batak antarvarian. Bila sekolah memakai varian lain, ganti nama mapel ini dan sesuaikan TP-nya dengan dokumen varian setempat.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kosakata bahasa Batak Simalungun tentang diri dan keluarga",
+    "Menyebutkan nama anggota tubuh dan benda sekitar dalam bahasa Batak Simalungun",
+    "Memahami isi cerita anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berhuruf Latin",
+    "Menyalin/mengenali aksara Surat Batak Simalungun dasar",
+    "Berbicara santun memperkenalkan diri dalam bahasa Batak Simalungun"
+   ],
+   "B": [
+    "Menentukan ide pokok teks narasi berbahasa Batak Simalungun",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat yang dibaca/didengar",
+    "Menulis kalimat/paragraf pendek tentang lingkungan",
+    "Membaca dan menulis kata sederhana beraksara Surat Batak Simalungun",
+    "Mempresentasikan informasi budaya daerah secara santun"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/informasional berbahasa Batak Simalungun",
+    "Mengidentifikasi ide pokok dan informasi penting dari teks",
+    "Mempresentasikan laporan/gagasan dalam bahasa Batak Simalungun",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Membaca teks pendek beraksara Surat Batak Simalungun dan menjelaskan isinya",
+    "Menulis kalimat/teks pendek beraksara Surat Batak Simalungun sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "banjar",
+  "name": "Bahasa Banjar",
+  "short": "Banjar",
+  "group": "kalimantan",
+  "source": "Contoh TP berbasis buku mulok kabupaten/kota — Buku Budaya dan Bahasa Banjar Dinas Pendidikan Kab. Hulu Sungai Tengah bersama Balai Bahasa Kalsel, dan modul mulok Kota Banjarbaru (2022); tidak ada CP provinsi per fase yang terpublikasi utuh",
+  "note": "Dua dialek besar: Banjar Kuala (Banjarmasin–Martapura–Pelaihari) dan Banjar Hulu (Hulu Sungai). Buku HST cenderung Hulu, modul Banjarbaru cenderung Kuala — sesuaikan dengan dialek sekolah.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan salam, sapaan, dan perkenalan diri dalam bahasa Banjar",
+    "Menyebutkan nama benda, makanan, dan angka dalam bahasa Banjar",
+    "Memahami isi dongeng/cerita rakyat Banjar yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Banjar",
+    "Menyanyikan lagu daerah dan mengenal permainan tradisional Banjar",
+    "Menulis kata/kalimat sederhana tentang diri dan keluarga"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita rakyat Banjar yang dibaca/didengar",
+    "Membaca teks pendek berbahasa Banjar dan menjawab pertanyaan isi",
+    "Menceritakan kembali isi cerita dengan kalimat sendiri",
+    "Menjelaskan permainan, makanan, dan kesenian tradisional Banjar yang dipelajari",
+    "Menulis paragraf pendek tentang keluarga/lingkungan dalam bahasa Banjar",
+    "Berbicara santun dalam percakapan sehari-hari berbahasa Banjar"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai cerita rakyat/pantun Banjar",
+    "Mengidentifikasi ciri-ciri pantun Banjar dan membuat pantun sederhana",
+    "Mempresentasikan informasi tentang budaya/sejarah Kalimantan Selatan",
+    "Membaca lancar teks berbahasa Banjar dan menentukan ide pokok",
+    "Menulis teks narasi/deskripsi beberapa paragraf dalam bahasa Banjar",
+    "Menjelaskan kesenian tradisional Banjar (mis. Mamanda/musik panting) yang dipelajari"
+   ]
+  }
+ },
+ {
+  "id": "aceh",
+  "name": "Bahasa Aceh",
+  "short": "Aceh",
+  "group": "sumatera",
+  "source": "Contoh TP generik — Qanun Aceh No. 11 Tahun 2014 dan peraturan bupati kabupaten/kota; CP Bahasa dan Sastra Aceh per fase SD tingkat kabupaten baru disusun (Aceh Barat, 2026)",
+  "note": "Aceh multibahasa — Aceh, Gayo, Alas, Tamiang/Melayu, Aneuk Jamee, Kluet, Simeulue, dan lainnya. Jangan memaksakan preset Bahasa Aceh ke kabupaten yang berbahasa lain. Ejaan bahasa Aceh belum seragam di bahan guru.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan sapaan dan perkenalan diri dalam bahasa Aceh",
+    "Menyebutkan nama benda di kelas/rumah dalam bahasa Aceh berdasarkan gambar",
+    "Merespons instruksi sederhana berbahasa Aceh dengan gerakan/jawaban pendek",
+    "Memahami isi cerita/lagu anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Aceh",
+    "Menulis kata/kalimat sederhana tentang diri dan keluarga"
+   ],
+   "B": [
+    "Menentukan ide pokok teks/cerita berbahasa Aceh",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat Aceh yang dibaca/didengar",
+    "Berbicara santun dalam percakapan sehari-hari berbahasa Aceh",
+    "Menulis paragraf pendek tentang lingkungan/pengalaman",
+    "Menjelaskan adat/kesenian Aceh yang dipelajari"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/informasional berbahasa Aceh",
+    "Mengidentifikasi ide pokok dan informasi penting dari teks",
+    "Mempresentasikan laporan/gagasan dalam bahasa Aceh",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Menjelaskan makna ungkapan/sastra lisan Aceh yang dipelajari",
+    "Menanggapi isi teks dengan pendapat yang santun"
+   ]
+  }
+ },
+ {
+  "id": "melayu",
+  "name": "Bahasa Melayu",
+  "short": "Melayu",
+  "group": "sumatera",
+  "source": "Budaya/Bahasa Melayu daerah — CP Muatan Lokal Budaya Melayu Riau 2023 dan Kurikulum Mulok Seni Budaya Melayu Kepri (Perwali Batam No. 16 Tahun 2025); umumnya berbentuk budaya, bukan CP bahasa murni",
+  "note": "WAJIB sesuaikan daerahnya: Melayu Riau, Kepri, Jambi, dan wilayah Melayu lain berbeda dan sangat dekat dengan Bahasa Indonesia — tonjolkan kosakata/ungkapan lokal dan sastra (pantun, tradisi lisan), jangan sekadar mengulang Bahasa Indonesia. Kata “daerah/setempat” pada TP boleh diganti nama daerah sekolah.",
+  "texts": {
+   "A": [
+    "Menyimak dongeng/legenda Melayu setempat dan menyebutkan tokoh serta pesannya",
+    "Menyebutkan kosakata bahasa Melayu daerah tentang keluarga dan lingkungan",
+    "Membaca pantun anak sederhana dengan lafal tepat",
+    "Menceritakan kembali dongeng yang didengar dengan bahasa sederhana",
+    "Menunjukkan adab sopan santun dalam keluarga Melayu yang dipelajari",
+    "Menulis kata/kalimat sederhana tentang diri dan keluarga"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita rakyat/teks budaya Melayu daerah",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Membaca dan menjelaskan isi pantun yang dipelajari",
+    "Menceritakan kembali legenda/cerita rakyat daerah",
+    "Menulis paragraf pendek tentang tradisi/lingkungan setempat",
+    "Mengenali huruf Arab-Melayu/Jawi dasar (bila diajarkan di sekolah)"
+   ],
+   "C": [
+    "Menganalisis nilai dan pesan teks sastra/tradisi lisan Melayu daerah",
+    "Mengidentifikasi informasi penting dari teks sejarah/budaya Melayu setempat",
+    "Mempresentasikan laporan tentang adat/kesenian Melayu daerah",
+    "Menulis pantun/teks narasi sederhana sesuai kaidah yang diajarkan",
+    "Membaca kata/kalimat Arab-Melayu/Jawi sederhana (bila diajarkan)",
+    "Menulis teks deskripsi beberapa paragraf tentang budaya daerah"
+   ]
+  }
+ },
+ {
+  "id": "sasak",
+  "name": "Bahasa Sasak",
+  "short": "Sasak",
+  "group": "ntb",
+  "source": "Contoh TP berbasis Kurikulum Mulok Sasak Kabupaten Lombok Timur 2022 (CP Pembelajaran Muatan Lokal SD dan SMP)",
+  "note": "Dialek Sasak berbeda tajam antarwilayah Lombok, bahkan antarkampung, dan ada gradasi tutur; kurikulum satu kabupaten tidak otomatis cocok untuk kabupaten lain. Preset Sasak bukan preset NTB — Samawa (Sumbawa) dan Mbojo (Bima) adalah bahasa lain.",
+  "texts": {
+   "A": [
+    "Menyimak dan merespons perintah/arahan sederhana berbahasa Sasak",
+    "Menyebutkan kosakata bahasa Sasak tentang diri, keluarga, dan lingkungan",
+    "Merangkai suku kata menjadi kata bahasa Sasak yang sering ditemui",
+    "Membaca kata/kalimat sederhana dan memahami isi teks bergambar",
+    "Berbicara santun memperkenalkan diri dalam bahasa Sasak",
+    "Menyalin dan menulis kata/kalimat sederhana berbahasa Sasak"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita/teks deskripsi sederhana berbahasa Sasak",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali tradisi/cerita lisan Sasak yang didengar",
+    "Berbicara dalam percakapan sederhana dengan intonasi tepat",
+    "Menulis paragraf pendek tentang pengalaman/lingkungan",
+    "Mengenali dan menulis 18 lambang aksara Jejawan untuk kata sederhana"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai tradisi lisan/teks sastra Sasak",
+    "Mengidentifikasi ide pokok teks informasional berbahasa Sasak",
+    "Mempresentasikan laporan tentang budaya Sasak secara santun",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Membaca kata/kalimat beraksara Jejawan dan menjelaskan artinya",
+    "Menulis kalimat pendek beraksara Jejawan sesuai kaidah"
+   ]
+  }
+ },
+ {
+  "id": "dayak-ngaju",
+  "name": "Bahasa Dayak Ngaju",
+  "short": "Dayak Ngaju",
+  "group": "kalimantan",
+  "source": "Contoh TP per varian — Perbup Seruyan No. 5 Tahun 2025 tentang Muatan Lokal Bahasa Dayak Ngaju pada Satuan Pendidikan Dasar; CP dikembangkan satuan pendidikan/kabupaten",
+  "note": "WAJIB sebut varian: “Dayak” adalah payung ratusan bahasa. Preset ini khusus Ngaju (Kalimantan Tengah) — jangan memaksakan ke wilayah Ma’anyan, Bakumpai, Kanayatn, Iban, dan varian lain. Sebagian materi adat bersifat sakral; TP dibuat informasional saja.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kosakata bahasa Dayak Ngaju tentang diri dan keluarga",
+    "Menyebutkan nama benda/hewan/tumbuhan di lingkungan dalam bahasa Dayak Ngaju",
+    "Memahami isi cerita anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Dayak Ngaju",
+    "Berbicara santun memperkenalkan diri",
+    "Menulis kata/kalimat sederhana tentang diri dan lingkungan"
+   ],
+   "B": [
+    "Menentukan ide pokok teks narasi berbahasa Dayak Ngaju",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat daerah",
+    "Menjelaskan permainan/kesenian tradisional daerah yang dipelajari",
+    "Menulis paragraf pendek tentang lingkungan sungai/hutan/kampung",
+    "Mempresentasikan informasi budaya daerah secara santun"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/informasional berbahasa Dayak Ngaju",
+    "Mengidentifikasi ide pokok dan informasi penting dari teks",
+    "Mempresentasikan laporan pengamatan lingkungan/budaya daerah",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Menjelaskan makna ungkapan/pantun daerah yang dipelajari",
+    "Menanggapi isi teks dengan pendapat yang santun"
+   ]
+  }
+ },
+ {
+  "id": "dayak-maanyan",
+  "name": "Bahasa Dayak Ma'anyan",
+  "short": "Dayak Ma'anyan",
+  "group": "kalimantan",
+  "source": "Contoh TP per varian — Panduan Muatan Lokal Bahasa Ma'anyan Kabupaten Barito Selatan; CP yang terindeks terutama Fase D (SMP), sesuaikan untuk SD",
+  "note": "WAJIB sebut varian: preset ini khusus Ma'anyan (Barito Selatan) — bedakan dari Ngaju dan varian Dayak lainnya, jangan dicampur. Sesuaikan dengan dokumen kabupaten setempat.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan kosakata bahasa Dayak Ma'anyan tentang diri dan keluarga",
+    "Menyebutkan nama benda/hewan/tumbuhan di lingkungan dalam bahasa Dayak Ma'anyan",
+    "Memahami isi cerita anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Dayak Ma'anyan",
+    "Berbicara santun memperkenalkan diri",
+    "Menulis kata/kalimat sederhana tentang diri dan lingkungan"
+   ],
+   "B": [
+    "Menentukan ide pokok teks narasi berbahasa Dayak Ma'anyan",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat daerah",
+    "Menjelaskan permainan/kesenian tradisional daerah yang dipelajari",
+    "Menulis paragraf pendek tentang lingkungan sungai/hutan/kampung",
+    "Mempresentasikan informasi budaya daerah secara santun"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai teks sastra/informasional berbahasa Dayak Ma'anyan",
+    "Mengidentifikasi ide pokok dan informasi penting dari teks",
+    "Mempresentasikan laporan pengamatan lingkungan/budaya daerah",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Menjelaskan makna ungkapan/pantun daerah yang dipelajari",
+    "Menanggapi isi teks dengan pendapat yang santun"
+   ]
+  }
+ },
+ {
+  "id": "sentani",
+  "name": "Bahasa Sentani",
+  "short": "Sentani",
+  "group": "papua",
+  "source": "Contoh TP per bahasa/wilayah adat — Kurikulum Mulok Bahasa Ibu Sentani SD–SMA/SMK, Kab. Jayapura, 2023 (Kemendikbudristek bersama Sekolah Adat Negeri Papua); CP fase terpublikasi tidak ditemukan",
+  "note": "WAJIB sesuai wilayah adat: Papua memiliki ratusan bahasa — pilih bahasa menurut wilayah adat sekolah (Sentani: wilayah Tabi/Mamta, Kab. Jayapura), bukan sekadar provinsi. Utamakan lisan pada Fase A. Anak pendatang belajar bahasa setempat sebagai bahasa kedua; jangan samakan targetnya dengan penutur ibu.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan sapaan dan kosakata dasar bahasa Sentani tentang diri dan keluarga",
+    "Menyebutkan nama benda/hewan/tumbuhan di lingkungan dalam bahasa Sentani",
+    "Memahami isi lagu/cerita anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Sentani (bila bahan tulis tersedia)",
+    "Berbicara santun memperkenalkan diri dalam bahasa Sentani",
+    "Menulis/menyalin kata sederhana tentang diri dan lingkungan"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita/teks sederhana berbahasa Sentani",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat daerah",
+    "Menjelaskan hubungan kekerabatan/adat setempat yang dipelajari secara sederhana",
+    "Menulis kalimat/paragraf pendek tentang lingkungan kampung",
+    "Mempresentasikan lagu/cerita daerah dengan percaya diri"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai cerita rakyat/teks budaya daerah",
+    "Mengidentifikasi informasi penting dari teks/narasi berbahasa Sentani",
+    "Mempresentasikan laporan tentang budaya dan lingkungan setempat",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Menjelaskan makna ungkapan/lagu daerah yang dipelajari",
+    "Menanggapi isi teks/cerita dengan pendapat yang santun"
+   ]
+  }
+ },
+ {
+  "id": "biak",
+  "name": "Bahasa Biak",
+  "short": "Biak",
+  "group": "papua",
+  "source": "Contoh TP per bahasa/wilayah adat — Kurikulum Mulok Bahasa Biak SD Kelas 1–6, Biak Numfor (workshop Dinas Pendidikan dan Kebudayaan, Januari 2025); CP fase terpublikasi tidak ditemukan",
+  "note": "WAJIB sesuai wilayah adat Biak Numfor. Ortografi Biak belum mapan — jangan menilai ejaan anak dengan standar baku yang kaku; utamakan lisan pada Fase A. Anak pendatang belajar sebagai bahasa kedua.",
+  "texts": {
+   "A": [
+    "Menyimak dan menirukan sapaan dan kosakata dasar bahasa Biak tentang diri dan keluarga",
+    "Menyebutkan nama benda/hewan/tumbuhan di lingkungan dalam bahasa Biak",
+    "Memahami isi lagu/cerita anak daerah yang didengar",
+    "Membaca kata/kalimat sederhana berbahasa Biak (bila bahan tulis tersedia)",
+    "Berbicara santun memperkenalkan diri dalam bahasa Biak",
+    "Menulis/menyalin kata sederhana tentang diri dan lingkungan"
+   ],
+   "B": [
+    "Menentukan ide pokok cerita/teks sederhana berbahasa Biak",
+    "Membaca teks pendek dan menjawab pertanyaan isi",
+    "Menceritakan kembali cerita rakyat daerah",
+    "Menjelaskan hubungan kekerabatan/adat setempat yang dipelajari secara sederhana",
+    "Menulis kalimat/paragraf pendek tentang lingkungan kampung",
+    "Mempresentasikan lagu/cerita daerah dengan percaya diri"
+   ],
+   "C": [
+    "Menganalisis isi dan nilai cerita rakyat/teks budaya daerah",
+    "Mengidentifikasi informasi penting dari teks/narasi berbahasa Biak",
+    "Mempresentasikan laporan tentang budaya dan lingkungan setempat",
+    "Menulis teks narasi/deskripsi beberapa paragraf",
+    "Menjelaskan makna ungkapan/lagu daerah yang dipelajari",
+    "Menanggapi isi teks/cerita dengan pendapat yang santun"
+   ]
+  }
+ }
+];
+LANG_PRESETS.unshift({ id:'bugis', name:BUGIS_NAME, short:'Bugis', group:'sulsel', source:BUGIS_SOURCE, note:'Dialek Bugis berbeda antarwilayah \u2014 Bone, Wajo, Soppeng, Sidrap, Pinrang, dan daerah lain bisa berbeda; tidak ada satu dialek baku untuk semua SD se-Sulsel.', bugis:true, texts:null });
+var LANG_GROUPS = { sulsel:'Sulawesi Selatan', jawa:'Jawa, Bali & Madura', sumatera:'Sumatera', kalimantan:'Kalimantan', ntb:'Nusa Tenggara', papua:'Papua' };
+function presetById(id){ for(var i=0;i<LANG_PRESETS.length;i++){ if(LANG_PRESETS[i].id===id) return LANG_PRESETS[i]; } return null; }
+function langTextsForPhase(preset, phase){ phase = (phase==='B'||phase==='C') ? phase : 'A'; if(!preset) return []; if(preset.bugis) return bugisTextsForPhase(phase); return (preset.texts && preset.texts[phase]) || []; }
+function langTPsForPhase(preset, phase){ return langTextsForPhase(preset, phase).map(function(tx,i){ return { id: uid(), code:'TP '+(i+1), text:tx }; }); }
+function presetForSubj(subj){
+  if(!subj) return null;
+  for(var i=0;i<LANG_PRESETS.length;i++){ if(LANG_PRESETS[i].name===subj.name) return LANG_PRESETS[i]; }
+  if(typeof DB!=='undefined' && DB && DB.settings && DB.settings.mulokPresetId) return presetById(DB.settings.mulokPresetId);
+  return null;
+}
+function findLangSubj(){
+  if(typeof DB==='undefined' || !DB || !DB.subjects) return null;
+  if(DB.settings && DB.settings.mulokPresetSubjId){ for(var i=0;i<DB.subjects.length;i++){ if(DB.subjects[i].id===DB.settings.mulokPresetSubjId) return DB.subjects[i]; } }
+  for(var j=0;j<DB.subjects.length;j++){ for(var k=0;k<LANG_PRESETS.length;k++){ if(DB.subjects[j].name===LANG_PRESETS[k].name) return DB.subjects[j]; } }
+  return null;
+}
+function activeLangPreset(){
+  var subj = findLangSubj(); if(!subj || !subj.active) return null;
+  var p = presetForSubj(subj); if(!p) return null;
+  return { preset:p, subj:subj };
+}
+function applyLangPreset(id, silent){
+  var preset = presetById(id); if(!preset) return null;
+  var phase = (DB.school && DB.school.phase) ? DB.school.phase : 'A';
+  var tps = langTPsForPhase(preset, phase);
+  var existing = findLangSubj();
+  if(existing){
+    tps.forEach(function(tp,i){ if(existing.tps && existing.tps[i]) tp.id = existing.tps[i].id; });
+    existing.tps = tps; existing.name = preset.name; existing.group = 'B'; existing.optional = true; existing.active = true;
+  } else {
+    var slot = null; var subs = DB.subjects || [];
+    for(var i=0;i<subs.length;i++){ if(subs[i].name === 'Muatan Lokal'){ slot = subs[i]; break; } }
+    if(!slot){ for(var j=0;j<subs.length;j++){ if(/^Muatan Lokal\s*\d*$/.test(subs[j].name) && !subs[j].active){ slot = subs[j]; break; } } }
+    if(!slot){ for(var k=0;k<subs.length;k++){ if(/^Muatan Lokal/.test(subs[k].name)){ slot = subs[k]; break; } } }
+    if(slot){
+      var oldTps = slot.tps || [];
+      tps.forEach(function(tp,i){ if(oldTps[i]) tp.id = oldTps[i].id; });
+      slot.name = preset.name; slot.tps = tps; slot.group = 'B'; slot.optional = true; slot.active = true;
+      existing = slot;
+    } else {
+      existing = { id: uid(), name: preset.name, group:'B', optional:true, active:true, tps: tps };
+      DB.subjects.push(existing);
+    }
+  }
+  if(!DB.settings) DB.settings = {};
+  DB.settings.mulokPresetId = preset.id;
+  DB.settings.mulokPresetSubjId = existing.id;
+  DB.settings.bugisPreset = preset.id === 'bugis';
+  save();
+  if(!silent) toast('Preset ' + preset.name + ' aktif untuk ' + phaseLabel(phase) + ' \u2713 Satu slot Mulok menjadi \u201C' + preset.name + '\u201D dengan 6 TP. Data siswa & nilai tidak hilang \u2014 nilai mengikuti posisi TP.');
+  return existing;
+}
+function revertLangPreset(silent){
+  var phase = (DB.school && DB.school.phase) ? DB.school.phase : 'A';
+  var b = findLangSubj();
+  var oldName = b ? b.name : 'Bahasa Daerah';
+  if(b){
+    var generic = subjectsForPhase(phase).filter(function(s){ return s.name === 'Muatan Lokal'; })[0];
+    var gtps = generic ? generic.tps : [{ id: uid(), code:'TP 1', text:'' }];
+    gtps.forEach(function(tp,i){ if(b.tps && b.tps[i]) tp.id = b.tps[i].id; });
+    b.name = 'Muatan Lokal'; b.tps = gtps; b.group = 'B'; b.optional = true; b.active = false;
+  }
+  if(DB.settings){ DB.settings.mulokPresetId = ''; DB.settings.mulokPresetSubjId = ''; DB.settings.bugisPreset = false; }
+  save();
+  if(!silent) toast('Preset ' + oldName + ' dilepas \u2014 slot Mulok kembali menjadi \u201CMuatan Lokal\u201D (nonaktif). Data siswa & nilai tetap tersimpan mengikuti posisi TP.');
+}
+/* Kompatibilitas: preset Bugis memakai mekanisme umum yang sama */
+applyBugisPreset = function(silent){ return applyLangPreset('bugis', silent); };
+revertBugisPreset = function(silent){ return revertLangPreset(silent); };
+isBugisPresetActive = function(){ var a = activeLangPreset(); return !!(a && a.preset.id === 'bugis'); };
 function _mkRel(list){ return list.map(function(tx,i){ return { id: uid(), code:'TP '+(i+1), text:tx }; }); }
 function relTPsForPhase(phase){
   phase = (phase==='B'||phase==='C') ? phase : 'A';
@@ -924,6 +1641,9 @@ function promotionInfo(){
 }
 function loadPhasePreset(phase, silent){
   phase = (phase==='B'||phase==='C') ? phase : 'A';
+  var _oldLangSubj = findLangSubj();
+  var _oldLangPreset = _oldLangSubj ? (presetForSubj(_oldLangSubj) || (DB.settings && DB.settings.mulokPresetId ? presetById(DB.settings.mulokPresetId) : null)) : (DB.settings && DB.settings.bugisPreset ? presetById('bugis') : null);
+  var _langWas = !!(_oldLangSubj && _oldLangPreset);
   var oldByName = {};
   (DB.subjects||[]).forEach(function(s){ oldByName[String(s.name||'').trim().toLowerCase()] = s; });
   var fresh = subjectsForPhase(phase);
@@ -942,6 +1662,25 @@ function loadPhasePreset(phase, silent){
     var nm = 'Muatan Lokal ' + n;
     if(!DB.subjects.some(function(s){ return s.name === nm; })) DB.subjects.push({ id: uid(), name: nm, group:'B', optional:true, active:false, tps:[{ id: uid(), code:'TP 1', text:'' }] });
   });
+  /* Preset bahasa daerah ikut fase baru: slot Mulok yang sama menjadi bahasa terpilih fase ini, ID & posisi TP dipertahankan agar nilai tidak hilang */
+  if(_langWas){
+    var _btps = langTPsForPhase(_oldLangPreset, phase);
+    var _slot = null;
+    for(var _bi=0;_bi<DB.subjects.length;_bi++){ if(DB.subjects[_bi].name === 'Muatan Lokal'){ _slot = DB.subjects[_bi]; break; } }
+    if(_slot){
+      _slot.id = _oldLangSubj.id;
+      _btps.forEach(function(tp,i){ if(_oldLangSubj.tps && _oldLangSubj.tps[i]) tp.id = _oldLangSubj.tps[i].id; });
+      _slot.name = _oldLangPreset.name;
+      _slot.tps = _btps;
+      _slot.group = 'B';
+      _slot.optional = true;
+      _slot.active = true;
+      if(!DB.settings) DB.settings = {};
+      DB.settings.mulokPresetId = _oldLangPreset.id;
+      DB.settings.mulokPresetSubjId = _slot.id;
+      DB.settings.bugisPreset = _oldLangPreset.id === 'bugis';
+    }
+  }
   var oldRel = DB.relTPs || {};
   var newRel = relTPsForPhase(phase);
   Object.keys(newRel).forEach(function(r){
@@ -1017,7 +1756,7 @@ function defaultDB(){
       principal:'Bambang Sutrisno, S.Pd., M.Pd.', principalNip:'', teacher:'Ani Rahayu, S.Pd.', teacherNip:'',
       className:'1B', grade:1, phase:'A', semester:1, year:'2025/2026', placeDate:'Sukamaju, 19 Desember 2025',
       logo:'', sigPrincipal:'', sigTeacher:'' },
-    settings: { kktp:70, wSLM:25, wSTS:25, wSAS:50, noScore:false, paper:'A4', noteStyle:'saran', descLead:'', parentDisplay:'keduanya', docFooter:'', seniBranch:'Musik' },
+    settings: { kktp:70, wSLM:25, wSTS:25, wSAS:50, noScore:false, paper:'A4', noteStyle:'saran', descLead:'', parentDisplay:'keduanya', docFooter:'', seniBranch:'Musik', bugisPreset:false, mulokPresetId:'', mulokPresetSubjId:'' },
     subjects: subs,
     relTPs: defaultRelTPs(),
     projek: [],
@@ -1047,6 +1786,8 @@ function migrateDB(){
   if(!DB.settings.parentDisplay) DB.settings.parentDisplay = 'keduanya';
   if(DB.settings.docFooter===undefined) DB.settings.docFooter = '';
   if(!DB.settings.seniBranch) DB.settings.seniBranch = 'Musik';
+  if(DB.settings.bugisPreset===undefined) DB.settings.bugisPreset = !!findBugisSubj();
+  if(DB.settings.mulokPresetId===undefined){ var _migSubj = findLangSubj(); var _migPreset = _migSubj ? presetForSubj(_migSubj) : null; DB.settings.mulokPresetId = _migPreset ? _migPreset.id : ''; DB.settings.mulokPresetSubjId = _migSubj ? _migSubj.id : ''; }
   if(DB.school.nss===undefined) DB.school.nss = '';
   /* Migrasi aman data lama Kelas 1 (v5): turunkan grade dari className bila belum ada, fase selalu otomatis dari grade */
   if(DB.school.grade==null || isNaN(parseInt(DB.school.grade,10))){ DB.school.grade = gradeFromClassName(DB.school.className); }
@@ -2255,6 +2996,13 @@ function init(){
     var ph = DB.school.phase;
     confirmDo('Muat preset ' + phaseLabel(ph) + '?', 'Mapel & bank TP akan diganti dengan contoh preset ' + phaseLabel(ph) + ' (termasuk IPAS untuk Fase B/C). Data siswa TIDAK hilang; nilai pada mapel yang namanya sama dipertahankan mengikuti posisi TP. TP hasil suntingan manual pada mapel yang sama akan diganti teks preset — sesuaikan lagi dengan ATP sekolah Anda sesudahnya bila perlu.', function(){ loadPhasePreset(ph); renderSubjects(); toast('Preset ' + phaseLabel(ph) + ' dimuat ✓'); });
   });
+  var bgBtn = document.getElementById('btnBugisPreset');
+  if(bgBtn) bgBtn.addEventListener('click', function(){
+    var bbEl = document.getElementById('bugisBox');
+    if(bbEl) bbEl.scrollIntoView({ behavior:'smooth', block:'start' });
+    var actL = activeLangPreset();
+    toast(actL ? 'Preset bahasa daerah aktif: ' + actL.preset.name + ' (' + phaseLabel(DB.school.phase) + '). Pilih bahasa lain atau perbarui/lepas preset pada kartu di bawah.' : 'Pilih bahasa daerah pada kartu preset di bawah — satu slot Mulok akan terisi nama bahasa dan bank TP fase ini.');
+  });
   document.getElementById('mbSave').addEventListener('click', function(){
     var id = document.getElementById('mb-id').value; var name = document.getElementById('mb-name').value.trim();
     if(!name){ toast('Nama mapel wajib diisi ya.'); return; }
@@ -2811,14 +3559,66 @@ renderHome = function(){
 
 /* ---------- Mapel: cabang Seni & editor TP Agama ---------- */
 var relTpRel = 'Islam';
+var mulokPresetSel = '';
 var _renderSubjectsOrig = renderSubjects;
 renderSubjects = function(){
   _renderSubjectsOrig();
   if(typeof syncSchoolGradeUI==='function') syncSchoolGradeUI();
   var pi = document.getElementById('presetInfo');
   if(pi){
-    if(DB.school.phase==='A') pi.innerHTML = 'Saat ini <b>' + phaseLabel('A') + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, Seni Budaya, PJOK, Bahasa Inggris (opsional), Muatan Lokal. Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5 (Mulok 1 = “Muatan Lokal”, Mulok 2–5 di daftar bawah).';
-    else pi.innerHTML = 'Saat ini <b>' + phaseLabel(DB.school.phase) + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, <b>IPAS</b>, Seni Budaya, PJOK, Bahasa Inggris, Muatan Lokal. IPAS hanya ada di Fase B &amp; C (Kelas 3–6). Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5.';
+    if(DB.school.phase==='A') pi.innerHTML = 'Saat ini <b>' + phaseLabel('A') + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, Seni Budaya, PJOK, Bahasa Inggris (opsional), Muatan Lokal. Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5 (Mulok 1 = “Muatan Lokal”, Mulok 2–5 di daftar bawah). Satu slot Mulok bisa menjadi <b>bahasa daerah pilihan</b> (Bugis, Makassar, Toraja, Jawa, Sunda, Bali, Madura, dan lainnya) lewat preset di bawah.';
+    else pi.innerHTML = 'Saat ini <b>' + phaseLabel(DB.school.phase) + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, <b>IPAS</b>, Seni Budaya, PJOK, Bahasa Inggris, Muatan Lokal. IPAS hanya ada di Fase B &amp; C (Kelas 3–6). Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5. Satu slot Mulok bisa menjadi <b>bahasa daerah pilihan</b> (Bugis, Makassar, Toraja, Jawa, Sunda, Bali, Madura, dan lainnya) lewat preset di bawah.';
+  }
+  var bb = document.getElementById('bugisBox');
+  if(bb){
+    var bPhase = DB.school.phase || 'A';
+    var actLang = activeLangPreset();
+    if(!mulokPresetSel || !presetById(mulokPresetSel)) mulokPresetSel = actLang ? actLang.preset.id : 'bugis';
+    var selPreset = presetById(mulokPresetSel);
+    var selIsActive = !!(actLang && selPreset && actLang.preset.id === selPreset.id);
+    var selTexts = selPreset ? langTextsForPhase(selPreset, bPhase) : [];
+    var selList = selTexts.map(function(tx,i){ return '<div class="checkline"><span class="chip ' + (selIsActive?'':'grey') + '">TP ' + (i+1) + '</span><div style="flex:1" class="small">' + esc(tx) + '</div></div>'; }).join('');
+    var groupOrder = ['sulsel','jawa','sumatera','kalimantan','ntb','papua'];
+    var opts = groupOrder.map(function(g){
+      var items = LANG_PRESETS.filter(function(pr){ return pr.group===g; });
+      if(!items.length) return '';
+      return '<optgroup label="' + esc(LANG_GROUPS[g]||g) + '">' + items.map(function(pr){ return '<option value="' + pr.id + '"' + (selPreset && pr.id===selPreset.id?' selected':'') + '>' + esc(pr.name) + (actLang && actLang.preset.id===pr.id ? ' — aktif' : '') + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    bb.innerHTML = '<div class="card" style="border-color:var(--teal-mid)">' +
+      '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px"><h3 style="flex:1;min-width:220px">Preset Muatan Lokal — Bahasa Daerah</h3>' +
+      (actLang ? '<span class="chip">Aktif: ' + esc(actLang.preset.name) + ' · ' + esc(phaseLabel(bPhase)) + ' · 6 TP</span>' : '<span class="chip grey">Belum ada preset aktif · ' + esc(phaseLabel(bPhase)) + '</span>') + '</div>' +
+      '<p class="small muted" style="margin-bottom:10px">Pilih bahasa daerah sekolah Anda — Bugis, Makassar, Toraja, Jawa, Sunda, Bali, Madura, Minangkabau, Batak Simalungun, Banjar, Aceh, Melayu, Sasak, Dayak Ngaju, Dayak Ma’anyan, Sentani, atau Biak. Memakai preset akan <b>mengaktifkan satu slot Mulok</b> menjadi nama bahasa itu dengan bank TP sesuai fase aktif saat ini (' + esc(phaseLabel(bPhase)) + ', Kelas ' + DB.school.grade + '). Ganti kelas/fase menyesuaikan bank TP preset ini seperti mapel lain — <b>data siswa dan nilai tidak hilang</b>, nilai tetap mengikuti posisi TP (TP 1 tetap TP 1, dan seterusnya). Satu slot Mulok dipakai untuk satu bahasa daerah; memilih bahasa lain mengganti isi slot yang sama.</p>' +
+      '<div class="field" style="max-width:520px"><label>Pilih bahasa daerah</label><select id="mulokPresetSelect">' + opts + '</select></div>' +
+      (selPreset ? '<div class="note-box" style="margin-bottom:10px"><b>Contoh awal — bukan dokumen resmi.</b><br/><span class="small">Sumber CP: ' + esc(selPreset.source) + '. Guru <b>wajib menyesuaikan</b> dengan ATP sekolah dan <b>dialek/varian setempat</b>.</span></div>' +
+      '<p class="small" style="margin-bottom:8px"><b>Catatan varian/dialek — ' + esc(selPreset.name) + ':</b> ' + esc(selPreset.note) + '</p>' +
+      '<div style="margin-bottom:10px">' + selList + '</div>' +
+      '<p class="small" style="margin-bottom:10px"><b>Petunjuk aksara:</b> bila sekolah Bapak/Ibu <b>belum mengajarkan aksara tradisional</b> yang disebut pada TP di atas (mis. Lontara’/lontarak, aksara Jawa, aksara Sunda, aksara Bali, carakan, Surat Batak, Jejawan, atau Jawi), TP itu <b>boleh disunting, diganti, atau dihapus</b> — sunting langsung di daftar mapel “' + esc(selPreset.name) + '” di bawah, sama seperti TP mapel lain. Tidak wajib dipakai apa adanya.</p>' +
+      '<div class="row-btns">' +
+      (selIsActive
+        ? '<button class="btn btn-teal btn-sm" id="langRefresh">Perbarui TP ke ' + esc(phaseLabel(bPhase)) + '</button><button class="btn btn-ghost btn-sm" id="langGoScores">Isi Nilai ' + esc(selPreset.name) + '</button><button class="btn btn-red btn-sm" id="langRevert">Lepas Preset — Kembali ke Muatan Lokal</button>'
+        : '<button class="btn btn-teal" id="langApply">Pakai preset ' + esc(selPreset.name) + '</button>') +
+      '</div>' +
+      (selIsActive ? '<p class="small faint" style="margin-top:8px">Preset aktif: mapel ini tampil di Input Nilai, Leger, dan Rapor sebagai “' + esc(selPreset.name) + '”. Sunting TP-nya di daftar mapel di bawah bila perlu.</p>' : '<p class="small faint" style="margin-top:8px">Sesudah aktif, mapel ini tampil di Input Nilai, Leger, dan Rapor. Guru tetap bisa menyunting, menambah, atau menghapus TP-nya.</p>') : '') +
+      '</div>';
+    var selEl = document.getElementById('mulokPresetSelect');
+    if(selEl) selEl.addEventListener('change', function(){ mulokPresetSel = selEl.value; renderSubjects(); });
+    var lApply = document.getElementById('langApply');
+    if(lApply && selPreset) lApply.addEventListener('click', function(){
+      var otherNote = (actLang && actLang.preset.id !== selPreset.id) ? ' Slot yang sama sekarang berisi “' + actLang.preset.name + '” — isinya akan diganti preset ini, nilai tetap mengikuti posisi TP.' : '';
+      confirmDo('Pakai preset ' + selPreset.name + ' untuk ' + phaseLabel(bPhase) + '?', 'Satu slot Muatan Lokal akan menjadi “' + selPreset.name + '” dan aktif dengan 6 TP contoh ' + phaseLabel(bPhase) + '. Data siswa TIDAK hilang; nilai pada slot Mulok itu dipertahankan mengikuti posisi TP.' + otherNote + ' Ini contoh awal — sumber CP: ' + selPreset.source + '. Bukan dokumen resmi, wajib disesuaikan dengan ATP dan dialek/varian sekolah Anda.', function(){ applyLangPreset(selPreset.id); mulokPresetSel = selPreset.id; renderSubjects(); renderAll(); });
+    });
+    var lRef = document.getElementById('langRefresh');
+    if(lRef && selPreset) lRef.addEventListener('click', function(){
+      confirmDo('Perbarui TP ' + selPreset.name + ' ke ' + phaseLabel(bPhase) + '?', 'Bank TP ' + selPreset.name + ' akan diganti dengan 6 TP contoh ' + phaseLabel(bPhase) + '. Data siswa TIDAK hilang; nilai dipertahankan mengikuti posisi TP. TP hasil suntingan manual akan diganti teks preset — sesuaikan lagi dengan ATP sekolah Anda sesudahnya bila perlu.', function(){ applyLangPreset(selPreset.id); renderSubjects(); toast('TP ' + selPreset.name + ' diperbarui ke ' + phaseLabel(bPhase) + ' ✓'); });
+    });
+    var lGo = document.getElementById('langGoScores');
+    if(lGo) lGo.addEventListener('click', function(){ var as = findLangSubj(); if(as) scoreSubjId = as.id; showView('scores'); });
+    var lRev = document.getElementById('langRevert');
+    if(lRev) lRev.addEventListener('click', function(){
+      confirmDo('Lepas preset ' + (actLang ? actLang.preset.name : 'Bahasa Daerah') + '?', 'Slot ini akan kembali menjadi “Muatan Lokal” (nonaktif) dengan TP Mulok umum fase ini. Data siswa TIDAK hilang; nilai dipertahankan mengikuti posisi TP dan bisa dipakai lagi bila preset bahasa daerah dipasang kembali pada slot yang sama.', function(){ revertLangPreset(); renderSubjects(); renderAll(); });
+    });
+    var topBtn = document.getElementById('btnBugisPreset');
+    if(topBtn) topBtn.textContent = actLang ? 'Preset ' + actLang.preset.name + ' ✓ Aktif' : 'Preset Bahasa Daerah';
   }
   var sb = document.getElementById('seniBox');
   if(sb){
