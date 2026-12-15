@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#155E4B"/>
+  <!-- R: batang + lengkung saku + kaki centang -->
+  <path d="M168 392V120h104c66 0 108 34 108 86s-42 86-108 86h-40l86 100h-78l-72-94z" fill="#F3F5EE"/>
+  <path d="M232 292h40c26 0 42-12 42-34s-16-34-42-34h-40z" fill="#155E4B" transform="translate(0,-104)"/>
+  <circle cx="386" cy="356" r="34" fill="#E3A008"/>
+  <path d="M370 356l12 12 22-26" fill="none" stroke="#155E4B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
