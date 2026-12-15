@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>RaporSaku v6 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
+<title>RaporSaku v6.1 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -318,7 +318,7 @@
   <div class="top-in">
     <div class="brand">
       <div class="brand-mark">R</div>
-      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
+      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6.1</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
     </div>
     <span class="save-dot"><i></i><span id="saveState">Tersimpan otomatis di perangkat ini</span></span>
   </div>
@@ -337,7 +337,7 @@
       <p id="homeSub">Semua pekerjaan rapor kelas Anda ada di sini — dari isi nilai sampai cetak. Data tersimpan otomatis di perangkat ini, tanpa akun, bisa dipakai tanpa internet.</p>
     </div>
     <div id="sampleBanner"></div>
-    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v6.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, v4, atau v5 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
+    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v6.1.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, v4, atau v5 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
     <div id="backupBanner"></div>
     <div id="dashBoard"></div>
     <div class="grid g2 mt">
@@ -353,6 +353,19 @@
       </div>
     </div>
     <div id="homeBackup" class="mt"></div>
+    <div class="card mt" style="border-color:var(--teal-mid);background:var(--teal-soft)">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+        <div style="flex:1;min-width:240px">
+          <h3 style="margin-bottom:6px">Ada bug atau usul fitur?</h3>
+          <p class="small" style="color:var(--ink-soft)">Ketemu error, tombol tidak jalan, tampilan rusak, atau punya ide fitur baru? Laporkan langsung lewat formulir — laporan Bapak/Ibu membantu RaporSaku diperbaiki untuk semua guru.</p>
+          <p class="small mt" style="color:var(--ink-soft)"><b style="color:var(--ink)">Penting:</b> isi formulirnya secukupnya saja dan <b>jangan sertakan nama siswa, NIS/NISN, foto, nilai, atau data anak lainnya</b>. Cukup jelaskan masalah atau usulnya, misalnya halaman apa dan langkah apa yang dilakukan sebelum error muncul.</p>
+        </div>
+        <div style="flex:none;display:flex;flex-direction:column;gap:8px;min-width:210px">
+          <a class="btn btn-teal" href="https://github.com/raporsaku/raporsaku.github.io/issues/new/choose" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v3M16 2v3M12 7a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0v-3a5 5 0 0 1 5-5Z"/><path d="M5 10H2M5 16H2M22 10h-3M22 16h-3M7 20l-2 2M17 20l2 2M12 12v10"/></svg>Lapor Bug / Usul Fitur</a>
+          <span class="small faint" style="text-align:center">Membuka formulir laporan di tab baru (GitHub)</span>
+        </div>
+      </div>
+    </div>
     <div class="note-box mt">
       <b>Posisi RaporSaku:</b> ini alat bantu wali kelas untuk menyiapkan rapor — bukan aplikasi resmi Kemendikdasmen. Nilai akhir tetap Bapak/Ibu salin ke e-Rapor/Dapodik sekolah sesuai arahan dinas setempat. Bobot nilai &amp; KKTP adalah keputusan sekolah, semuanya bisa diubah di menu <b>Pengaturan</b>.
     </div>
@@ -493,7 +506,7 @@
   <!-- CETAK -->
   <section class="view" id="view-print">
     <div class="page-head"><h2>Cetak Dokumen</h2><p>Pilih dokumen &amp; siswa, periksa pratinjau, lalu ketuk <b>Cetak / Simpan PDF</b> — dialog cetak browser langsung terbuka, <b>tanpa mengunduh file HTML</b>. Di dialog itu pilih printer, atau pilih “Simpan sebagai PDF” untuk mendapatkan PDF asli. Semua dokumen rapor dikunci ke <b>kertas A4 · orientasi Portrait (Tegak) · skala 100% / Pas · margin Bawaan</b> — khusus Leger mendatar (landscape) karena tabelnya lebar.</p></div>
-    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
+    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6.1).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
     <div id="schoolWarnPrint"></div>
     <div class="card mb">
       <div id="printLogoBar" class="mb"></div>
@@ -620,7 +633,11 @@
   </section>
 
   <footer class="foot">
-    RaporSaku v6 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.
+    <p>RaporSaku v6.1 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.</p>
+    <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/raporsaku/raporsaku.github.io/issues/new/choose" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:16px;height:16px"><path d="M8 2v3M16 2v3M12 7a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0v-3a5 5 0 0 1 5-5Z"/><path d="M5 10H2M5 16H2M22 10h-3M22 16h-3M7 20l-2 2M17 20l2 2M12 12v10"/></svg>Lapor Bug / Usul Fitur</a>
+      <span style="flex:1;min-width:220px">Ada bug atau usul fitur? Isi formulir laporannya — <b>jangan sertakan nama siswa / data anak</b>, cukup ceritakan masalah atau idenya.</span>
+    </div>
   </footer>
 </main>
 </div>
@@ -746,7 +763,7 @@
   <div class="modal" style="max-width:520px">
     <h3>Dialog cetak tidak muncul?</h3>
     <p class="hint">Aplikasi ini sedang dibuka di dalam jendela pratinjau, dan sebagian pratinjau memblokir dialog cetak. Dokumennya sudah disiapkan di Pratinjau di bawah — lakukan salah satu cara ini:</p>
-    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6.1 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
     <div class="checkline"><span class="ic done">2</span><div><b>Atau pakai opsi cadangan HTML</b><div class="small muted">Ketuk “Unduh file cetak (.html) — buka lalu Ctrl+P untuk jadi PDF”, buka file .html itu di browser (jangan diganti namanya menjadi .pdf), lalu tekan Ctrl+P dan pilih printer / Simpan sebagai PDF.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Pengaturan di dialog cetak</b><div class="small muted">Pilih kertas <b>A4</b>, orientasi <b>Portrait (Tegak)</b>, skala <b>100% / Pas (Fit)</b>, dan margin <b>Bawaan (Default)</b>. Semua dokumen rapor memang disiapkan untuk A4 portrait. Satu-satunya pengecualian: <b>Leger</b> pilih orientasi <b>Landscape (Mendatar)</b>, kecuali Anda memakai tombol “Leger Portrait (tabel diperkecil)”.</div></div></div>
     <div class="row-btns mt">
@@ -764,7 +781,7 @@
     <div class="checkline"><span class="ic done">2</span><div><b>Input Nilai per mapel</b><div class="small muted">Isi Sumatif TP per tujuan pembelajaran, Sumatif Lingkup Materi/STS, dan SAS. Nilai akhir dihitung otomatis dari bobot sekolah Anda; capaian tertinggi &amp; terendah anak muncul sendiri dan menjadi bahan deskripsi rapor.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Lengkapi Catatan Siswa &amp; Kokurikuler</b><div class="small muted">Ekskul wajib + pilihan, absensi Sakit/Izin/Alpa, catatan wali kelas (ada saran otomatis), keterangan naik kelas di semester 2, nilai 8 Dimensi Profil Lulusan, dan projek kokurikuler (skenario, penilaian, catatan proses).</div></div></div>
     <div class="checkline"><span class="ic done">4</span><div><b>Periksa Output</b><div class="small muted">Lihat leger &amp; peringkat, grafik capaian, lalu cetak: rapor semester, rapor STS, piagam, buku induk — atau <b>Cetak Paket Lengkap</b> sekali klik dari sampul sampai rapor, satu siswa atau satu kelas.</div></div></div>
-    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v6 yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v6.1 yang sama.</div></div></div>
     <div class="row-btns mt"><button class="btn btn-teal" data-close>Mulai Bekerja</button></div>
   </div>
 </div>
