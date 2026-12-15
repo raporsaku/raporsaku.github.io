@@ -119,6 +119,7 @@
   .chip.amber{background:var(--amber-soft);color:var(--amber-deep)}
   .chip.red{background:var(--red-soft);color:var(--red)}
   .chip.grey{background:var(--bg2);color:var(--ink-soft)}
+  .nick-badge{display:inline-flex;align-items:center;font-size:.78rem;font-weight:800;padding:.14rem .55rem;border-radius:999px;background:var(--amber-soft);color:var(--amber-deep);white-space:nowrap;vertical-align:middle}
   @media (prefers-color-scheme: dark){.chip{color:var(--teal)} .chip.amber{color:var(--amber)}}
 
   table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -368,7 +369,7 @@
         <div style="flex:1;min-width:240px">
           <h3 style="margin-bottom:6px">Template Excel Impor — isi di Excel, impor di sini</h3>
           <p class="small" style="color:var(--ink-soft)">Mau memasukkan data satu kelas sekaligus dari Excel? Unduh templatenya, lalu <b style="color:var(--ink)">isi sheet SISWA dan NILAI di Excel, lalu impor di sini</b> lewat menu Siswa → Impor Sekaligus.</p>
-          <p class="small mt" style="color:var(--ink-soft)">Di dalam template ada sheet <b style="color:var(--ink)">MULAI</b> (cara pakai), <b style="color:var(--ink)">SISWA</b> (nama, L/P, NIS, NISN, agama, tempat/tanggal lahir, orang tua/wali, alamat), dan <b style="color:var(--ink)">NILAI</b> (TP1–TP6, STS, SAS). Hapus baris <b style="color:var(--ink)">CONTOH</b> sebelum impor, dan jangan isi NIK anak.</p>
+          <p class="small mt" style="color:var(--ink-soft)">Di dalam template ada sheet <b style="color:var(--ink)">MULAI</b> (cara pakai), <b style="color:var(--ink)">SISWA</b> (nama, nama panggilan, L/P, NIS, NISN, agama, tempat/tanggal lahir, orang tua/wali, alamat), dan <b style="color:var(--ink)">NILAI</b> (TP1–TP6, STS, SAS). Hapus baris <b style="color:var(--ink)">CONTOH</b> sebelum impor, dan jangan isi NIK anak.</p>
         </div>
         <div style="flex:none;display:flex;flex-direction:column;gap:8px;min-width:230px">
           <a class="btn btn-amber" href="https://github.com/raporsaku/raporsaku.github.io/raw/main/Template-Impor-RaporSaku.xlsx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Unduh Template Excel Impor</a>
@@ -468,7 +469,7 @@
 
   <!-- SISWA -->
   <section class="view" id="view-students">
-    <div class="page-head"><h2>Identitas Siswa</h2><p>Daftar anak di kelas Anda lengkap dengan NIS, NISN, dan data orang tua — dipakai di rapor dan Buku Induk.</p></div>
+    <div class="page-head"><h2>Identitas Siswa</h2><p>Daftar anak di kelas Anda lengkap dengan NIS, NISN, dan data orang tua — dipakai di rapor dan Buku Induk. Isi juga <b>Nama Panggilan</b> bila ada, supaya siswa yang nama awalannya sama (mis. sama-sama “Nur…”) gampang dibedakan di layar kerja; dokumen cetak resmi tetap memakai nama lengkap.</p></div>
     <div class="row-btns mb">
       <button class="btn btn-teal" id="btnAddStudent">＋ Tambah Siswa</button>
       <button class="btn btn-amber" id="btnImport">Impor Sekaligus (Tempel / Excel)</button>
@@ -615,7 +616,7 @@
           <p class="small muted" style="margin-top:4px">Berlaku untuk tombol “Buatkan saran otomatis” di menu Ekskul, Absensi &amp; Catatan. Pilihan “Saran + peringkat” menambahkan kalimat peringkat anak dari leger kelas ke catatan rapornya.</p></div>
         <div class="field"><label>Kalimat awal deskripsi capaian otomatis</label>
           <textarea id="set-descLead" rows="2" placeholder="{nama} menunjukkan penguasaan yang sangat baik dalam {tp}."></textarea>
-          <p class="small muted" style="margin-top:4px">Dipakai deskripsi otomatis di rapor. Tulis <span class="kbd">{nama}</span> untuk nama depan anak dan <span class="kbd">{tp}</span> untuk tujuan pembelajaran dengan nilai tertinggi. Kosongkan untuk memakai kalimat bawaan.</p></div>
+          <p class="small muted" style="margin-top:4px">Dipakai deskripsi otomatis di rapor. Tulis <span class="kbd">{nama}</span> untuk nama panggilan anak (bila diisi di identitas siswa; kalau kosong, nama depannya) dan <span class="kbd">{tp}</span> untuk tujuan pembelajaran dengan nilai tertinggi. Kosongkan untuk memakai kalimat bawaan.</p></div>
         <div class="field"><label>Nama orang tua yang tampil di rapor &amp; surat</label>
           <select id="set-parentDisplay"><option value="kosong">Dikosongkan — tulis tangan saat tanda tangan</option><option value="keduanya">Ayah dan Ibu</option><option value="ayah">Ayah saja</option><option value="ibu">Ibu saja</option><option value="wali">Wali (bila ada)</option></select>
           <p class="small muted" style="margin-top:4px">Nama di bawah tanda tangan <b>Orang Tua/Wali</b> pada rapor selalu dikosongkan untuk ditulis tangan saat penandatanganan — karena ada siswa yang hanya punya ibu, hanya ayah, atau diasuh wali. Pilihan ini mengatur nama orang tua/wali yang <i>tercetak</i> di surat pindah; pilih “Dikosongkan” bila di sana pun nama mau ditulis tangan.</p></div>
@@ -694,6 +695,8 @@
     <p class="hint">Kolom bertanda * wajib diisi. Sisanya boleh dilengkapi belakangan.</p>
     <input type="hidden" id="ms-id" />
     <div class="field"><label>Nama lengkap siswa *</label><input id="ms-name" placeholder="Nama anak" /></div>
+    <div class="field"><label>Nama panggilan / alias (opsional)</label><input id="ms-nickname" placeholder="mis. Sasa, Dede, Nurul Kecil" />
+      <p class="small faint" style="margin-top:4px">Tampil menonjol di daftar siswa, input nilai, kokurikuler, catatan, dan pencarian — supaya gampang membedakan siswa yang nama awalannya sama (mis. sama-sama “Nur…”). Boleh dipakai juga di deskripsi capaian. <b>Dokumen cetak resmi tetap memakai nama lengkap.</b></p></div>
     <div class="field"><label>Foto siswa</label>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <img id="msPhotoImg" alt="Foto siswa" style="width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--bg2);display:none" />
@@ -746,7 +749,7 @@
 <div class="modal-bg" id="modalImport">
   <div class="modal" style="max-width:660px">
     <h3>Impor Siswa Sekaligus</h3>
-    <p class="hint">Masukkan satu kelas sekaligus — tempel tabel dari Excel/Dapodik/WhatsApp, atau unggah file .xlsx/.csv. Kolom Nama, JK (L/P), NISN, Tempat Lahir, Tanggal Lahir, Nama Ayah, dan Nama Ibu dikenali otomatis, termasuk format Daftar Peserta Didik Dapodik yang headernya dua baris. Baris header dilewati otomatis.</p>
+    <p class="hint">Masukkan satu kelas sekaligus — tempel tabel dari Excel/Dapodik/WhatsApp, atau unggah file .xlsx/.csv. Kolom Nama, Nama Panggilan/Alias, JK (L/P), NISN, Tempat Lahir, Tanggal Lahir, Nama Ayah, dan Nama Ibu dikenali otomatis, termasuk format Daftar Peserta Didik Dapodik yang headernya dua baris. Baris header dilewati otomatis.</p>
     <div style="background:var(--teal-soft);border-radius:var(--radius-s);padding:12px 14px;margin-bottom:14px">
       <p class="small" style="margin-bottom:8px"><b>Belum punya formatnya?</b> Isi sheet <b>SISWA</b> dan <b>NILAI</b> di Excel, lalu impor di sini — unduh templatenya dulu, isi, hapus baris CONTOH, lalu unggah/tempel hasilnya di bawah.</p>
       <a class="btn btn-amber btn-sm" href="https://github.com/raporsaku/raporsaku.github.io/raw/main/Template-Impor-RaporSaku.xlsx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Unduh Template Excel Impor</a>
@@ -849,6 +852,9 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ re
 function num(v){ var n = parseFloat(v); return isNaN(n) ? null : n; }
 function fmt(n){ if(n==null || isNaN(n)) return '–'; var r = Math.round(n*10)/10; return (r % 1 === 0) ? String(Math.round(r)) : String(r).replace('.', ','); }
 function initials(name){ return name.split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase(); }
+function nickOf(st){ return st && st.nickname ? String(st.nickname).trim() : ''; }
+function callName(st){ var n = nickOf(st); if(n) return n; return st && st.name ? String(st.name).trim().split(/\s+/)[0] : ''; }
+function nickBadge(st){ var n = nickOf(st); return n ? ' <span class="nick-badge" title="Nama panggilan">“' + esc(n) + '”</span>' : ''; }
 
 function phaseForGrade(g){
   g = parseInt(g,10); if(isNaN(g)) g = 1; g = Math.max(1, Math.min(6, g));
@@ -1742,7 +1748,7 @@ function sampleStudents(subjects){
   ];
   var bases = [88, 76, 92, 70, 84, 66, 79, 73];
   return names.map(function(n, i){
-    var st = { id: uid(), name:n[0], nis:'25' + String(100+i), nisn:'3190' + String(271400+i*137),
+    var st = { id: uid(), name:n[0], nickname:'', nis:'25' + String(100+i), nisn:'3190' + String(271400+i*137),
       gender:n[1], religion:n[2], birth:n[3], father:'', mother:'', guardian:'', address:'',
       scores:{}, extra:[], absent:{s: i%3, i: i===5?2:0, a:0}, note:'', promotion:'',
       kokur:{} };
@@ -1781,7 +1787,7 @@ function defaultDB(){
 
 var MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function blankStudent(){
-  return { id:uid(), name:'', nis:'', nisn:'', gender:'L', religion:'Islam', birthPlace:'', birthDate:'', birth:'', father:'', fatherJob:'', mother:'', motherJob:'', guardian:'', guardianJob:'', guardianAddress:'', address:'', photo:'', scores:{}, extra:[], absent:{s:0,i:0,a:0}, absentSet:false, note:'', promotion:'', kokur:{}, projek:{} };
+  return { id:uid(), name:'', nickname:'', nis:'', nisn:'', gender:'L', religion:'Islam', birthPlace:'', birthDate:'', birth:'', father:'', fatherJob:'', mother:'', motherJob:'', guardian:'', guardianJob:'', guardianAddress:'', address:'', photo:'', scores:{}, extra:[], absent:{s:0,i:0,a:0}, absentSet:false, note:'', promotion:'', kokur:{}, projek:{} };
 }
 function birthText(place, iso){
   if(iso){ var p = String(iso).split('-'); if(p.length===3){ var d = new Date(+p[0], +p[1]-1, +p[2]); if(!isNaN(d)) return (place ? place + ', ' : '') + d.getDate() + ' ' + MONTHS_ID[d.getMonth()] + ' ' + d.getFullYear(); } }
@@ -1820,6 +1826,7 @@ function migrateDB(){
     }
   });
   DB.students.forEach(function(st){
+    if(st.nickname===undefined) st.nickname = '';
     if(st.photo===undefined) st.photo = '';
     if(st.fatherJob===undefined) st.fatherJob = '';
     if(st.motherJob===undefined) st.motherJob = '';
@@ -1911,7 +1918,7 @@ function tpExtremes(st, subj){
 function autoDesc(st, subj){
   var ex = tpExtremes(st, subj);
   if(!ex.best) return '';
-  var first = st.name.split(' ')[0];
+  var first = callName(st);
   var hi = ex.best.tp.text.charAt(0).toLowerCase() + ex.best.tp.text.slice(1);
   var lead = (DB.settings.descLead || '').trim();
   var txt = lead ? lead.split('{nama}').join(first).split('{tp}').join(hi) : first + ' menunjukkan penguasaan yang sangat baik dalam ' + hi + '.';
@@ -1935,7 +1942,7 @@ function rankedStudents(){
 }
 function noteSuggestion(st){
   var avg = studentAvg(st);
-  var first = st.name.split(' ')[0];
+  var first = callName(st);
   var totalAbs = (st.absent.s||0) + (st.absent.i||0) + (st.absent.a||0);
   var parts = [];
   if(avg==null) parts.push(first + ' mengikuti pembelajaran dengan cukup baik selama semester ini.');
@@ -1953,7 +1960,7 @@ function noteSuggestion(st){
 }
 function kokurDesc(st, dim){
   var lv = st.kokur[dim]; if(!lv) return '';
-  var first = st.name.split(' ')[0];
+  var first = callName(st);
   var map = {
     'Keimanan & Ketakwaan': {SB:'membiasakan berdoa dan bersyukur serta berperilaku jujur dan santun', B:'terbiasa berdoa sebelum dan sesudah kegiatan serta bersikap santun', MB:'mulai membiasakan berdoa dan berperilaku santun dengan pengingat guru', PB:'perlu bimbingan untuk membiasakan berdoa dan berperilaku santun'},
     'Kewargaan': {SB:'meneladani aturan kelas dan peduli pada lingkungan sekitar', B:'mematuhi aturan kelas dan mau menjaga kebersihan lingkungan', MB:'mulai mematuhi aturan kelas dengan arahan guru', PB:'perlu bimbingan untuk memahami dan mematuhi aturan bersama'},
@@ -2211,7 +2218,7 @@ function renderStudents(){
   if(!DB.students.length){ wrap.innerHTML = '<div class="card"><p class="muted">Belum ada siswa. Ketuk “Impor Sekaligus” untuk memasukkan satu kelas dari Excel/Dapodik, atau “Tambah Siswa” untuk satu per satu.</p></div>'; return; }
   wrap.innerHTML = '<div class="card" style="padding:6px 18px"><table class="tbl"><thead><tr><th>Nama</th><th>NIS / NISN</th><th>L/P</th><th>Agama</th><th>Tempat, Tgl Lahir</th><th></th></tr></thead><tbody>' +
     DB.students.map(function(st, i){
-      return '<tr><td><div style="display:flex;align-items:center;gap:10px">' + (st.photo ? '<img src="' + st.photo + '" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none" />' : '') + '<b>' + (i+1) + '. ' + esc(st.name) + '</b></div></td><td>' + esc(st.nis||'–') + ' / ' + esc(st.nisn||'–') + '</td><td class="num-cell">' + esc(st.gender) + '</td><td>' + esc(st.religion) + '</td><td>' + esc(st.birth||'–') + '</td>' +
+      return '<tr><td><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + (st.photo ? '<img src="' + st.photo + '" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none" />' : '') + '<b>' + (i+1) + '. ' + esc(st.name) + '</b>' + nickBadge(st) + '</div></td><td>' + esc(st.nis||'–') + ' / ' + esc(st.nisn||'–') + '</td><td class="num-cell">' + esc(st.gender) + '</td><td>' + esc(st.religion) + '</td><td>' + esc(st.birth||'–') + '</td>' +
       '<td style="text-align:right"><button class="btn btn-ghost btn-sm" data-edit-student="' + st.id + '">Sunting</button></td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<p class="small faint mt">Di layar HP, geser tabel ini ke samping bila perlu — atau sunting data lewat tombol Sunting.</p>';
@@ -2229,6 +2236,7 @@ function openStudentModal(id){
   document.getElementById('msTitle').textContent = st ? 'Sunting Siswa' : 'Tambah Siswa';
   document.getElementById('ms-id').value = st ? st.id : '';
   document.getElementById('ms-name').value = st ? st.name : '';
+  document.getElementById('ms-nickname').value = st ? (st.nickname||'') : '';
   document.getElementById('ms-nis').value = st ? (st.nis||'') : '';
   document.getElementById('ms-nisn').value = st ? (st.nisn||'') : '';
   document.getElementById('ms-gender').value = st ? st.gender : 'L';
@@ -2258,7 +2266,7 @@ function saveStudentFromModal(){
   var bd = document.getElementById('ms-birthDate').value;
   var birthTxt = bp;
   if(bd){ var d = new Date(bd + 'T00:00:00'); var bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; birthTxt = (bp?bp+', ':'') + d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear(); }
-  var data = { name:name, nis:document.getElementById('ms-nis').value.trim(), nisn:document.getElementById('ms-nisn').value.trim(),
+  var data = { name:name, nickname:document.getElementById('ms-nickname').value.trim(), nis:document.getElementById('ms-nis').value.trim(), nisn:document.getElementById('ms-nisn').value.trim(),
     gender:document.getElementById('ms-gender').value, religion:document.getElementById('ms-religion').value,
     birthPlace:bp, birthDate:bd, birth:birthTxt, father:document.getElementById('ms-father').value.trim(),
     fatherJob:document.getElementById('ms-fatherJob').value.trim(),
@@ -2360,7 +2368,7 @@ function renderScores(){
       var exLine = ex.best ? '<div class="row-btns" style="margin:8px 0 2px"><span class="chip">Rata-rata TP: ' + fmt(avgTp) + '</span>' +
         '<span class="chip">▲ Tertinggi: ' + esc(ex.best.tp.code) + ' (' + fmt(ex.best.v) + ')</span>' +
         (ex.worst && ex.worst.tp.id !== ex.best.tp.id ? '<span class="chip amber">▼ Terendah: ' + esc(ex.worst.tp.code) + ' (' + fmt(ex.worst.v) + ')</span>' : '') + '</div>' : '';
-      return '<div class="card score-card"><div class="sc-head"><b>' + (idx+1) + '. ' + esc(st.name) + '</b>' +
+      return '<div class="card score-card"><div class="sc-head"><b>' + (idx+1) + '. ' + esc(st.name) + '</b>' + nickBadge(st) +
         (na!=null ? '<span class="chip ' + (tuntas(na)?'':'red') + '">' + (tuntas(na)?'Tuntas ✓':'Belum tuntas') + ' · ' + esc(predikat(na)) + '</span>' : '<span class="chip grey">Belum dinilai</span>') +
         '<div class="na-box"><div class="na">' + fmt(na) + '</div><small>NILAI AKHIR</small></div></div>' +
         '<p class="small" style="font-weight:700;margin-bottom:6px">① Sumatif TP — nilai per Tujuan Pembelajaran <span class="faint" style="font-weight:600">(bobot ' + DB.settings.wSLM + '%, memakai rata-ratanya)</span></p>' +
@@ -2412,7 +2420,7 @@ function renderExtra(){
           ['Sangat Baik','Baik','Cukup'].map(function(g){ return '<option ' + (ex.grade===g?'selected':'') + '>' + g + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Deskripsi / keterangan</label><input data-ex="' + st.id + ':' + ei + ':desc" value="' + esc(ex.desc) + '" /></div></div></div>';
     }).join('');
-    return '<details class="acc"><summary><span class="chip grey">' + initials(st.name) + '</span> ' + (idx+1) + '. ' + esc(st.name) +
+    return '<details class="acc"><summary><span class="chip grey">' + initials(st.name) + '</span> ' + (idx+1) + '. ' + esc(st.name) + nickBadge(st) +
       '<span class="chip ' + ((st.absent.a||0)>0?'red':'grey') + '">S ' + (st.absent.s||0) + ' · I ' + (st.absent.i||0) + ' · A ' + (st.absent.a||0) + '</span>' +
       '<span class="chev">▾</span></summary><div class="acc-body">' +
       '<h3 style="font-size:.95rem;margin:12px 0 8px">Ketidakhadiran (hari)</h3>' +
@@ -2482,7 +2490,7 @@ function renderKokur(){
     '<p class="small muted mb">Ketuk level capaian tiap siswa. Deskripsi rapor dibuat otomatis dari level ini.</p>' +
     DB.students.map(function(st, idx){
       var cur = st.kokur[kokurDim] || '';
-      return '<div class="checkline"><div style="flex:1"><b style="font-weight:600">' + (idx+1) + '. ' + esc(st.name) + '</b>' +
+      return '<div class="checkline"><div style="flex:1"><b style="font-weight:600">' + (idx+1) + '. ' + esc(st.name) + '</b>' + nickBadge(st) +
         (cur ? '<div class="small muted">' + esc(kokurDesc(st, kokurDim)) + '</div>' : '') + '</div>' +
         '<div class="seg" style="min-width:210px">' + KOKUR_LEVELS.map(function(lv){
           return '<button data-kok="' + st.id + ':' + lv + '" class="' + (cur===lv?'on':'') + '" title="' + KOKUR_LONG[lv] + '">' + lv + '</button>';
@@ -2731,7 +2739,7 @@ function buildPrintHTML(){
 function fillPrintStudents(){
   var sel = document.getElementById('printStudent');
   var cur = sel.value;
-  sel.innerHTML = DB.students.map(function(st){ return '<option value="' + st.id + '">' + esc(st.name) + '</option>'; }).join('');
+  sel.innerHTML = DB.students.map(function(st){ return '<option value="' + st.id + '">' + esc(st.name) + (nickOf(st) ? ' — dipanggil “' + esc(nickOf(st)) + '”' : '') + '</option>'; }).join('');
   if(cur && DB.students.some(function(s){ return s.id===cur; })) sel.value = cur;
   document.getElementById('pindahFields').style.display = document.getElementById('printType').value==='pindah' ? '' : 'none';
   refreshPrintLogoBar();
@@ -3119,7 +3127,7 @@ function detectColumns(rows){
     keys.forEach(function(k, i){ if(nameIdx < 0 && (k==='nama' || k.indexOf('nama siswa')===0 || k.indexOf('nama peserta')===0)) nameIdx = i; });
     if(nameIdx < 0) continue;
     var joined = keys.join(' ');
-    if(!/nisn|jenis kelamin|jk|tempat lahir|tanggal lahir|agama|ayah|ibu/.test(joined) && row.length < 4) continue;
+    if(!/nisn|jenis kelamin|jk|tempat lahir|tanggal lahir|agama|ayah|ibu|panggilan|alias/.test(joined) && row.length < 4) continue;
     var groups = [];
     if(r > 0){ var last = ''; (rows[r-1] || []).forEach(function(c, i){ var k = normKey(c); if(k) last = k; groups[i] = last; }); }
     var map = {}, labels = [], nikFound = false;
@@ -3132,6 +3140,7 @@ function detectColumns(rows){
       if(full.indexOf('ayah') >= 0 && (k.indexOf('nama') >= 0 || k.indexOf('data ayah') >= 0)){ set('father','Nama Ayah'); return; }
       if(full.indexOf('ibu') >= 0 && (k.indexOf('nama') >= 0 || k.indexOf('data ibu') >= 0)){ set('mother','Nama Ibu'); return; }
       if(full.indexOf('wali') >= 0 && k.indexOf('nama') >= 0){ set('guardian','Nama Wali'); return; }
+      if(k.indexOf('panggilan') >= 0 || k === 'alias' || k.indexOf('nama alias') >= 0){ set('nickname','Nama Panggilan'); return; }
       if(i === nameIdx){ set('name','Nama'); return; }
       if(k==='jk' || k.indexOf('jenis kelamin') >= 0 || k==='l p'){ set('gender','Jenis Kelamin'); return; }
       if(k.indexOf('nisn') >= 0){ set('nisn','NISN'); return; }
@@ -3160,6 +3169,7 @@ function rowsToStudents(rows, det){
     Object.keys(det.map).forEach(function(f){
       var v = cells[det.map[f]]; if(v==null) return; v = String(v).trim(); if(!v) return;
       if(f==='name') st.name = v;
+      else if(f==='nickname') st.nickname = v;
       else if(f==='gender') st.gender = (/^p/i.test(v) || /perempuan/i.test(v)) ? 'P' : 'L';
       else if(f==='nisn') st.nisn = v.replace(/[^0-9]/g,'') || v;
       else if(f==='nis') st.nis = v;
@@ -3218,8 +3228,8 @@ function renderImportPreview(){
     '<span class="chip grey">NISN terisi ' + nisnN + ' dari ' + sts.length + '</span></div>';
   if(impParsed.nikFound) html += '<div class="note-box" style="margin-bottom:10px"><b>Kolom NIK ditemukan — dan sengaja TIDAK dibawa masuk.</b> NIK anak tidak dibutuhkan untuk rapor dan termasuk data sensitif, jadi RaporSaku tidak pernah mengimpor atau menyimpannya.</div>';
   html += '<p class="small muted" style="margin-bottom:8px">' + (impParsed.cols.length ? 'Kolom yang dikenali: ' + impParsed.cols.map(esc).join(' · ') : 'Header tidak ditemukan — nama diambil dari kolom teks pertama tiap baris.') + '</p>';
-  html += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>NISN</th><th>Tempat, Tgl Lahir</th><th>Ayah</th><th>Ibu</th></tr></thead><tbody>' +
-    sts.slice(0, 6).map(function(s, i){ return '<tr><td>' + (i+1) + '</td><td><b>' + esc(s.name) + '</b></td><td class="num-cell">' + s.gender + '</td><td>' + esc(s.nisn||'–') + '</td><td>' + esc(s.birth||'–') + '</td><td>' + esc(s.father||'–') + '</td><td>' + esc(s.mother||'–') + '</td></tr>'; }).join('') +
+  html += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>No</th><th>Nama</th><th>Panggilan</th><th>L/P</th><th>NISN</th><th>Tempat, Tgl Lahir</th><th>Ayah</th><th>Ibu</th></tr></thead><tbody>' +
+    sts.slice(0, 6).map(function(s, i){ return '<tr><td>' + (i+1) + '</td><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.nickname||'–') + '</td><td class="num-cell">' + s.gender + '</td><td>' + esc(s.nisn||'–') + '</td><td>' + esc(s.birth||'–') + '</td><td>' + esc(s.father||'–') + '</td><td>' + esc(s.mother||'–') + '</td></tr>'; }).join('') +
     '</tbody></table></div>';
   if(sts.length > 6) html += '<p class="small faint">…dan ' + (sts.length - 6) + ' siswa lainnya.</p>';
   html += '<div style="margin-top:12px"><label style="margin-bottom:6px">Cara menerapkan</label>' +
@@ -3491,7 +3501,7 @@ renderHome = function(){
       '<circle class="prog" cx="60" cy="60" r="52" fill="none" stroke="#ffd166" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - overall / 100)).toFixed(1) + '"/></svg>' +
       '<div class="dr-num" style="margin-top:-58px">' + overall + '%</div><div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;margin-top:20px">PROGRES RAPOR</div></div>' +
       nextHTML +
-      '<div class="dash-search"><input id="dashSearch" type="search" placeholder="Cari siswa… ketik nama, lalu ketuk Nilai / Catatan / Cetak" autocomplete="off" /></div>' +
+      '<div class="dash-search"><input id="dashSearch" type="search" placeholder="Cari siswa… ketik nama atau nama panggilan, lalu ketuk Nilai / Catatan / Cetak" autocomplete="off" /></div>' +
       '<div class="dash-results" id="dashResults"></div>' +
     '</div>';
 
@@ -3565,13 +3575,13 @@ renderHome = function(){
   if(ds) ds.addEventListener('input', function(){
     var q = normName(ds.value), box = document.getElementById('dashResults');
     if(!q){ box.innerHTML = ''; return; }
-    var hits = DB.students.filter(function(st){ return normName(st.name).indexOf(q) >= 0; }).slice(0, 6);
+    var hits = DB.students.filter(function(st){ return normName(st.name).indexOf(q) >= 0 || normName(nickOf(st)).indexOf(q) >= 0; }).slice(0, 6);
     box.innerHTML = hits.length ? hits.map(function(st){
-      return '<div class="dr-row"><b>' + esc(st.name) + '</b><span class="small">Rata-rata ' + fmt(studentAvg(st)) + '</span>' +
+      return '<div class="dr-row"><b>' + esc(st.name) + '</b>' + nickBadge(st) + '<span class="small">Rata-rata ' + fmt(studentAvg(st)) + '</span>' +
         '<button class="btn btn-teal btn-sm" data-sr-scores="' + st.id + '">Isi Nilai</button>' +
         '<button class="btn btn-ghost btn-sm" data-sr-extra="' + st.id + '">Catatan</button>' +
         '<button class="btn btn-ghost btn-sm" data-sr-print="' + st.id + '">Cetak</button></div>';
-    }).join('') : '<div class="dr-row"><span class="small">Tidak ada siswa bernama itu.</span></div>';
+    }).join('') : '<div class="dr-row"><span class="small">Tidak ada siswa dengan nama atau panggilan itu.</span></div>';
     box.querySelectorAll('[data-sr-scores]').forEach(function(b){ b.addEventListener('click', function(){ showView('scores'); }); });
     box.querySelectorAll('[data-sr-extra]').forEach(function(b){ b.addEventListener('click', function(){ showView('extra'); }); });
     box.querySelectorAll('[data-sr-print]').forEach(function(b){ b.addEventListener('click', function(){ goPrint('rapor', b.getAttribute('data-sr-print')); }); });
@@ -3714,7 +3724,7 @@ renderKokur = function(){
     '<button class="btn btn-red btn-sm" id="projDel">Hapus Projek Ini</button></div>' +
     (DB.students.length ? DB.students.map(function(st, idx){
       var pv = (st.projek || {})[proj.id] || {};
-      return '<div class="checkline"><div style="flex:1"><b style="font-weight:600">' + (idx + 1) + '. ' + esc(st.name) + '</b>' +
+      return '<div class="checkline"><div style="flex:1"><b style="font-weight:600">' + (idx + 1) + '. ' + esc(st.name) + '</b>' + nickBadge(st) +
         '<input data-proj-note="' + st.id + '" value="' + esc(pv.note || '') + '" placeholder="Catatan proses anak pada projek ini…" style="margin-top:6px" /></div>' +
         '<div class="seg" style="min-width:200px">' + KOKUR_LEVELS.map(function(lv){
           return '<button data-proj-lv="' + st.id + ':' + lv + '" class="' + (pv.level === lv ? 'on' : '') + '" title="' + KOKUR_LONG[lv] + '">' + lv + '</button>';
@@ -4379,7 +4389,7 @@ function openGenerator(){
   document.getElementById('genTargets').innerHTML = DB.students.map(function(st, idx){
     var a = tpAvg(st, subj);
     return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line-soft)">' +
-      '<span style="flex:1;min-width:0"><b style="font-weight:600">' + (idx + 1) + '. ' + esc(st.name) + '</b>' +
+      '<span style="flex:1;min-width:0"><b style="font-weight:600">' + (idx + 1) + '. ' + esc(st.name) + '</b>' + nickBadge(st) +
       (a != null ? ' <span class="faint small">· rata-rata TP sekarang ' + fmt(a) + '</span>' : '') + '</span>' +
       '<input type="number" min="0" max="100" inputmode="decimal" data-gen-target="' + st.id + '" value="' + (a != null ? Math.round(a) : '') + '" placeholder="target" style="width:96px;flex:none" aria-label="Nilai target ' + esc(st.name) + '" /></div>';
   }).join('');
@@ -4413,7 +4423,7 @@ function renderGenPreview(){
       var exact = avg != null && Math.abs(avg - r.target) < 0.051;
       var cells = r.vals.map(function(v, i){ return 'TP' + (i + 1) + ' <b>' + fmt(v) + '</b>'; }).join(' · ');
       return '<div style="padding:8px 0;border-bottom:1px dashed var(--line-soft)">' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px;font-weight:600">' + (idx + 1) + '. ' + esc(r.st.name) + '</b>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px;font-weight:600">' + (idx + 1) + '. ' + esc(r.st.name) + '</b>' + nickBadge(r.st) +
         '<span class="chip grey">Target ' + fmt(r.target) + '</span>' +
         '<span class="chip ' + (exact ? '' : 'red') + '">Rata-rata ' + fmt(avg) + (exact ? ' ✓ persis' : ' — tidak persis') + '</span></div>' +
         '<div class="small muted" style="margin-top:3px">' + cells + '</div></div>';
@@ -4483,7 +4493,7 @@ function cekItems(){
     if(!String(st.name || '').trim()) miss.push('nama');
     if(!String(st.nisn || '').trim()) miss.push('NISN');
     if(!String(st.birth || birthText(st.birthPlace, st.birthDate) || '').trim()) miss.push('tempat/tanggal lahir');
-    if(miss.length) badId.push(esc(st.name || '(tanpa nama)') + ' (' + miss.join(', ') + ')');
+    if(miss.length) badId.push(esc(st.name || '(tanpa nama)') + (nickOf(st) ? ' “' + esc(nickOf(st)) + '”' : '') + ' (' + miss.join(', ') + ')');
   });
   items.push({ label: 'Identitas siswa', ok: n > 0 && !badId.length, go: 'students',
     detail: !n ? 'Belum ada siswa sama sekali.' : (badId.length ? badId.length + ' dari ' + n + ' siswa belum lengkap: ' + badId.slice(0, 4).join(' · ') + (badId.length > 4 ? ' · dan ' + (badId.length - 4) + ' siswa lain.' : '.') : 'Identitas ' + n + ' siswa lengkap (nama, NISN, tempat-tanggal lahir).') });
