@@ -3971,9 +3971,9 @@ function identitasSiswaSheet(st){
     idRow('Alamat Wali', st.guardianAddress || st.address) +
     '</table>' +
     '<p style="margin-top:10px">' + (parentNamesText(st) ? 'Nama orang tua yang ditonjolkan di rapor &amp; surat mengikuti pilihan di menu Pengaturan — saat ini: <b>' + esc(parentNamesText(st)) + '</b>.' : 'Nama di blok tanda tangan Orang Tua/Wali dikosongkan — ditulis tangan saat penandatanganan.') + '</p>' +
-    '<div style="display:flex;width:100%;box-sizing:border-box;justify-content:space-between;margin-top:30px;align-items:flex-start;break-inside:avoid;page-break-inside:avoid">' +
+    '<div style="display:flex;width:100%;box-sizing:border-box;justify-content:flex-end;gap:6mm;margin-top:30px;align-items:flex-start;break-inside:avoid;page-break-inside:avoid">' +
     '<div style="flex:none;margin:0;padding:0">' + photo + '</div>' +
-    '<div style="flex:none;width:68mm;margin-left:auto;height:40mm;display:flex;flex-direction:column;justify-content:space-between;text-align:left">' +
+    '<div style="flex:none;width:68mm;height:40mm;display:flex;flex-direction:column;justify-content:space-between;text-align:left">' +
     '<div>' + (s.placeDate ? esc(s.placeDate) + '<br/>' : '') + 'Kepala Sekolah,</div>' +
     '<div style="flex:1;display:flex;align-items:flex-end">' + (s.sigPrincipal ? '<img src="' + s.sigPrincipal + '" alt="" style="max-height:15mm;max-width:55mm;object-fit:contain" />' : '') + '</div>' +
     '<div><b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div>' +
