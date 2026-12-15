@@ -269,6 +269,8 @@
   .kop .kop-logo{width:62px;height:62px;object-fit:contain;margin-bottom:2px}
   .signs{display:flex;justify-content:space-between;gap:30px;margin-top:26px;font-size:12.5px}
   .signs .sig{width:45%}
+  .signs-3{gap:18px}
+  .signs-3 .sig{width:31.5%}
   .sig-space{height:64px;display:flex;align-items:flex-end}
   .sig-space img{max-height:60px;max-width:160px;object-fit:contain}
   .cover-frame{border:3px solid #14453d;padding:9px;height:236mm;box-sizing:border-box}
@@ -2551,6 +2553,15 @@ function signsHTML(leftLabel){
   return '<div class="signs"><div class="sig">' + (leftLabel || '') + '<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div>' +
     '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>';
 }
+function signsWithParentHTML(st){
+  var s = DB.school;
+  var parentName = st ? parentNamesText(st) : '-';
+  var parentLine = (parentName && parentName !== '-') ? '<b><u>' + esc(parentName) + '</u></b>' : '( ................................ )';
+  return '<div class="signs signs-3">' +
+    '<div class="sig">Mengetahui,<br/>Orang Tua/Wali,' + sigSpaceHTML('') + parentLine + '</div>' +
+    '<div class="sig">&nbsp;<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div>' +
+    '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>';
+}
 function defaultEmblemSVG(){
   return '<svg width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Logo resmi RaporSaku"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
@@ -2608,7 +2619,7 @@ function raporSheet(st){
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:190px">Kegiatan</th><th style="width:104px">Predikat</th><th>Keterangan</th></tr>' + exRows + '</table>' +
     '<p style="margin:14px 0 6px"><b>D. Ketidakhadiran</b> — Sakit: ' + (st.absent.s||0) + ' hari · Izin: ' + (st.absent.i||0) + ' hari · Tanpa Keterangan: ' + (st.absent.a||0) + ' hari</p>' +
     '<p style="margin:10px 0 6px"><b>E. Catatan Wali Kelas</b></p><p style="border:1px solid #444;padding:8px 10px">' + esc(st.note || noteSuggestion(st)) + '</p>' +
-    promo + signsHTML('Mengetahui,') + '</div>';
+    promo + signsWithParentHTML(st) + '</div>';
 }
 function stsSheet(st){
   var s = DB.school, act = DB.subjects.filter(function(x){ return x.active; });
@@ -2622,7 +2633,7 @@ function stsSheet(st){
     idTableHTML(st) +
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:210px">Mata Pelajaran</th><th style="width:70px">Nilai STS</th><th>Catatan Perkembangan</th></tr>' + rows + '</table>' +
     '<p style="margin-top:12px">Nilai STS adalah hasil sumatif tengah semester dan bukan nilai akhir rapor. Nilai akhir dihitung dari gabungan nilai lingkup materi (SLM), STS, dan SAS sesuai bobot yang ditetapkan sekolah.</p>' +
-    signsHTML('Mengetahui,') + '</div>';
+    signsWithParentHTML(st) + '</div>';
 }
 function sampulSheet(st){
   var s = DB.school;
@@ -2718,7 +2729,7 @@ var SHEET_CSS = 'body{font-family:Georgia,serif;color:#111;margin:0}.sheet{paddi
   '.sheet-title{text-align:center;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}.sheet-sub{text-align:center;font-size:12px;margin-bottom:14px}' +
   'table.pt{width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif}table.pt th,table.pt td{border:1px solid #444;padding:5px 7px;vertical-align:top}table.pt th{background:#f0ead9;text-align:left}' +
   'table.idt{width:100%;font-size:12.5px;margin-bottom:12px}table.idt td{padding:2px 4px;vertical-align:top}' +
-  '.signs{display:flex;justify-content:space-between;gap:30px;margin-top:26px;font-size:12.5px}.signs .sig{width:45%}.sig-space{height:64px;display:flex;align-items:flex-end}.sig-space img{max-height:60px;max-width:160px;object-fit:contain}' +
+  '.signs{display:flex;justify-content:space-between;gap:30px;margin-top:26px;font-size:12.5px}.signs .sig{width:45%}.signs-3{gap:18px}.signs-3 .sig{width:31.5%}.sig-space{height:64px;display:flex;align-items:flex-end}.sig-space img{max-height:60px;max-width:160px;object-fit:contain}' +
   '.cover-frame{border:3px solid #14453d;padding:9px;height:236mm;box-sizing:border-box}.cover-inner{border:1.5px solid #b98a1c;height:100%;position:relative;text-align:center;padding:34px 30px 26px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}' +
   '.cover-inner .orn{position:absolute;font-size:20px;color:#b98a1c;line-height:1}.cover-inner .orn.tl{top:8px;left:12px}.cover-inner .orn.tr{top:8px;right:12px}.cover-inner .orn.bl{bottom:8px;left:12px}.cover-inner .orn.br{bottom:8px;right:12px}' +
   '.cover-logo{width:118px;height:118px;object-fit:contain;margin-top:6px}.cover-title{font-size:34px;font-weight:600;letter-spacing:.34em;margin:26px 0 0 18px}.cover-sub{font-size:21px;font-weight:600;letter-spacing:.22em;margin-top:8px}.cover-sub2{font-size:16px;letter-spacing:.18em;margin-top:6px}' +
@@ -3791,7 +3802,7 @@ function projekRaporSheet(st, tahunan){
     '<div class="sheet-sub">Penguat 8 Dimensi Profil Lulusan · Semester ' + s.semester + ' · Tahun Pelajaran ' + esc(s.year) + '</div>' +
     idBlockHTML(st) +
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:250px">Projek &amp; Skenario</th><th style="width:120px">Penilaian Projek</th><th>Catatan Proses</th></tr>' + rows + '</table>' +
-    signsHTML('Mengetahui,') + '</div>';
+    signsWithParentHTML(st) + '</div>';
 }
 function rekapSheet(kind){
   var s = DB.school;
