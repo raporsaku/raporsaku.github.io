@@ -275,11 +275,18 @@
   table.idt{width:100%;font-size:12.5px;margin-bottom:12px}
   table.idt td{padding:2px 4px;vertical-align:top}
   .kop .kop-logo{width:62px;height:62px;object-fit:contain;margin-bottom:2px}
-  .signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid}
-  .signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px}
+  .signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}
+  .signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px;width:100%;box-sizing:border-box}
   .signs-block .signs{margin-top:0}
-  .signs-block .signs+.signs{margin-top:10px}
-  .signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid}
+  .signs-block .signs+.signs{margin-top:14px}
+  .signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid;box-sizing:border-box}
+  .signs-block .signs-top{justify-content:flex-start;gap:0}
+  .signs-block .sig-parent{width:42%;flex:0 1 42%;margin-left:0;padding-left:0;text-align:left}
+  .signs-block .sig-teacher{width:40%;flex:0 1 40%;margin-left:auto;margin-right:10mm;padding-right:0;text-align:left}
+  .signs-block .signs-center{justify-content:center;gap:0}
+  .signs-block .sig-principal{width:56%;flex:0 1 56%;margin-left:auto;margin-right:auto;text-align:center}
+  .signs-block .sig-principal .sig-space{justify-content:center}
+  .signs-block .sig-principal .sig-space img{margin-left:auto;margin-right:auto}
   .signs-3{gap:18px}
   .signs-3 .sig{width:31.5%}
   .sig-space{height:48px;display:flex;align-items:flex-end}
@@ -2616,16 +2623,17 @@ function signsHTML(leftLabel){
 }
 function signsWithParentHTML(st){
   var s = DB.school;
-  /* Tata letak: baris atas Orang Tua/Wali (kiri) sejajar Wali Kelas (kanan, lengkap tempat/tanggal);
-     Kepala Sekolah di tengah bawah dengan label Mengetahui.
+  /* Tata letak presisi: Orang Tua/Wali menempel tepi kiri area cetak (margin-left:0);
+     Wali Kelas di sisi kanan tetapi digeser 10mm ke kiri dari tepi kanan agar tidak mepet;
+     Kepala Sekolah "Mengetahui" tepat di tengah bawah (kotak + teks rata tengah).
      Nama Orang Tua/Wali selalu dikosongkan — ditulis tangan saat tanda tangan,
      karena tidak semua siswa punya ayah dan ibu (ada yang ibu saja, ayah saja, atau wali). */
   var parentLine = '( ................................ )';
-  return '<div class="signs-block"><div class="signs">' +
-    '<div class="sig">Orang Tua/Wali,' + sigSpaceHTML('') + parentLine + '</div>' +
-    '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>' +
-    '<div class="signs" style="justify-content:center;margin-top:10px">' +
-    '<div class="sig">Mengetahui,<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div></div></div>';
+  return '<div class="signs-block"><div class="signs signs-top">' +
+    '<div class="sig sig-parent">Orang Tua/Wali,' + sigSpaceHTML('') + parentLine + '</div>' +
+    '<div class="sig sig-teacher">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>' +
+    '<div class="signs signs-center">' +
+    '<div class="sig sig-principal">Mengetahui,<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div></div></div>';
 }
 function defaultEmblemSVG(){
   return '<svg width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Logo resmi RaporSaku"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2794,7 +2802,7 @@ var SHEET_CSS = 'body{font-family:Georgia,serif;color:#111;margin:0}.sheet{paddi
   '.sheet-title{text-align:center;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}.sheet-sub{text-align:center;font-size:12px;margin-bottom:14px}' +
   'table.pt{width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif}table.pt th,table.pt td{border:1px solid #444;padding:5px 7px;vertical-align:top}table.pt th{background:#f0ead9;text-align:left}' +
   'table.idt{width:100%;font-size:12.5px;margin-bottom:12px}table.idt td{padding:2px 4px;vertical-align:top}' +
-  '.signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid}.signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px}.signs-block .signs{margin-top:0}.signs-block .signs+.signs{margin-top:10px}.signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid}.signs-3{gap:18px}.signs-3 .sig{width:31.5%}.sig-space{height:48px;display:flex;align-items:flex-end}.sig-space img{max-height:46px;max-width:160px;object-fit:contain}' +
+  '.signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}.signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px;width:100%;box-sizing:border-box}.signs-block .signs{margin-top:0}.signs-block .signs+.signs{margin-top:14px}.signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid;box-sizing:border-box}.signs-block .signs-top{justify-content:flex-start;gap:0}.signs-block .sig-parent{width:42%;flex:0 1 42%;margin-left:0;padding-left:0;text-align:left}.signs-block .sig-teacher{width:40%;flex:0 1 40%;margin-left:auto;margin-right:10mm;padding-right:0;text-align:left}.signs-block .signs-center{justify-content:center;gap:0}.signs-block .sig-principal{width:56%;flex:0 1 56%;margin-left:auto;margin-right:auto;text-align:center}.signs-block .sig-principal .sig-space{justify-content:center}.signs-block .sig-principal .sig-space img{margin-left:auto;margin-right:auto}.signs-3{gap:18px}.signs-3 .sig{width:31.5%}.sig-space{height:48px;display:flex;align-items:flex-end}.sig-space img{max-height:46px;max-width:160px;object-fit:contain}' +
   '.cover-frame{border:3px solid #14453d;padding:9px;height:236mm;box-sizing:border-box}.cover-inner{border:1.5px solid #b98a1c;height:100%;position:relative;text-align:center;padding:34px 30px 26px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}' +
   '.cover-inner .orn{position:absolute;font-size:20px;color:#b98a1c;line-height:1}.cover-inner .orn.tl{top:8px;left:12px}.cover-inner .orn.tr{top:8px;right:12px}.cover-inner .orn.bl{bottom:8px;left:12px}.cover-inner .orn.br{bottom:8px;right:12px}' +
   '.cover-logo{width:118px;height:118px;object-fit:contain;margin-top:6px}.cover-title{font-size:34px;font-weight:600;letter-spacing:.34em;margin:26px 0 0 18px}.cover-sub{font-size:21px;font-weight:600;letter-spacing:.22em;margin-top:8px}.cover-sub2{font-size:16px;letter-spacing:.18em;margin-top:6px}' +
