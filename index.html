@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23155E4B'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z'/%3E%3Ccircle cx='90' cy='90' r='14' fill='%23E3A008' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M83.5 90.5l4.5 4.5 8.5-9.5' fill='none' stroke='%23155E4B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <title>RaporSaku v6.4 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +56,8 @@
   header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
   .top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-  .brand-mark{width:40px;height:40px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;flex:none}
+  .brand-mark{width:42px;height:42px;flex:none;display:block}
+  .brand-mark svg{display:block;width:100%;height:100%}
   .brand b{font-size:1.12rem;letter-spacing:-.01em;display:block;line-height:1.1}
   .brand small{color:var(--ink-soft);font-size:.74rem;font-weight:600}
   .save-dot{font-size:.78rem;color:var(--ink-soft);display:flex;align-items:center;gap:6px;font-weight:600}
@@ -317,7 +318,7 @@
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <div class="brand-mark">R</div>
+      <div class="brand-mark" role="img" aria-label="Logo resmi RaporSaku: huruf R putih di kotak hijau papan, titik kunyit berisi centang di kaki R"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6.4</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
     </div>
     <span class="save-dot"><i></i><span id="saveState">Tersimpan otomatis di perangkat ini</span></span>
@@ -650,6 +651,10 @@
   </section>
 
   <footer class="foot">
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Logo resmi RaporSaku" style="width:44px;height:44px;flex:none"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p style="color:var(--ink-soft)"><b style="color:var(--ink)">Logo resmi RaporSaku — “Rapor yang selesai, di saku guru, dengan hangat.”</b><br/>Huruf <b>R</b> untuk Rapor: satu huruf besar yang langsung dikenali, karena aplikasi ini tidak ribet. Kotak <b>hijau papan tulis</b> (#155E4B) untuk ruang kelas yang guru lihat setiap hari. <b>Titik kunyit</b> (#E3A008) di kaki R berisi <b>centang hijau</b>: tanda pekerjaan wali kelas tuntas, siap cetak. Sudutnya membulat — ramah, tanpa kesan mengancam.</p>
+    </div>
     <p>RaporSaku v6.4 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.</p>
     <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <a class="btn btn-ghost btn-sm" href="https://github.com/raporsaku/raporsaku.github.io/raw/main/Template-Impor-RaporSaku.xlsx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:16px;height:16px"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Unduh Template Excel Impor</a>
@@ -2547,7 +2552,7 @@ function signsHTML(leftLabel){
     '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>';
 }
 function defaultEmblemSVG(){
-  return '<svg width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Lambang pendidikan"><path d="M60 6 104 22v34c0 28-18 46-44 58C34 102 16 84 16 56V22Z" fill="#14453d"/><path d="M60 14 96 27v29c0 23-15 38-36 48C39 94 24 79 24 56V27Z" fill="#f7f1de"/><path d="M60 34c-6-5-14-7-22-6v34c8-1 16 1 22 6 6-5 14-7 22-6V28c-8-1-16 1-22 6Z" fill="#14453d"/><path d="M60 34v34" stroke="#f7f1de" stroke-width="2.5"/><path d="M60 22c3 5 7 7 7 12a7 7 0 1 1-14 0c0-5 4-7 7-12Z" fill="#d98a16"/></svg>';
+  return '<svg width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Logo resmi RaporSaku"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function coverLogoHTML(){
   var s = DB.school;
