@@ -1,7 +1,27 @@
 # RaporSaku
 
-Aplikasi rapor Sekolah Dasar gratis untuk guru wali kelas. Buka link-nya, isi data, cetak rapor A4 portrait.
+![Logo RaporSaku](assets/logo-raporsaku.png)
 
-**Data tetap lokal.** Data siswa, nilai, foto, logo, dan tanda tangan hanya tersimpan di browser perangkat guru masing-masing. Tidak ada akun, tidak ada database server, dan tidak ada data anak yang dikirim ke GitHub atau pihak lain. Gunakan tombol Backup secara berkala dan simpan file backup di tempat aman.
+**Rapor di saku guru. Simpel, lengkap, gratis.**
+*Rapor yang selesai, di saku guru, dengan hangat.*
 
-Fitur: dashboard progres, profil sekolah, identitas siswa, impor siswa sekaligus (tanpa NIK), mapel & TP, nilai Sumatif TP/Lingkup Materi/SAS, deskripsi otomatis, kokurikuler 8 Dimensi Profil Lulusan, ekskul, absensi, catatan, leger, grafik, sampul dan identitas buku rapor, cetak paket lengkap, piagam, buku induk, dan form pindah sekolah.
+Aplikasi rapor SD Kelas 1-6 Kurikulum Merdeka Fase A-C untuk wali kelas: impor siswa, input nilai, kokurikuler 8 Dimensi Profil Lulusan, leger, cetak paket rapor A4, preset 17 bahasa daerah, template Excel impor.
+
+- Aplikasi: https://raporsaku.github.io/
+- Template Excel: Template-Impor-RaporSaku.xlsx
+- Lapor bug / usul fitur: https://github.com/raporsaku/raporsaku.github.io/issues/new/choose
+
+## Janji RaporSaku
+1. Gratis untuk guru.
+2. Tanpa akun. Data siswa, nilai, dan foto tersimpan lokal di perangkat guru, tidak naik ke server.
+3. Tanpa NIK anak.
+4. Bukan aplikasi resmi Kemendikdasmen; alat bantu wali kelas, pendamping e-Rapor/Dapodik.
+5. Bank TP adalah contoh awal, wajib disesuaikan ATP dan dialek sekolah.
+
+## Dokumen
+- [Fondasi dan arah](docs/FONDASI.md)
+- [Panduan merek dan filosofi logo](docs/PANDUAN-MEREK.md)
+- [Strategi](docs/STRATEGI.md)
+- [UI/UX](docs/UI-UX.md)
+- [Bahasa daerah](docs/BAHASA-DAERAH.md)
+- [Privasi dan keamanan data](docs/PRIVASI.md)
