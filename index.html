@@ -1716,7 +1716,7 @@ function loadPhasePreset(phase, silent){
 function isAgamaSubj(s){ return !!s && /agama/i.test(s.name || ''); }
 function tpsFor(subj, st){
   if(isAgamaSubj(subj) && st && DB.relTPs && DB.relTPs[st.religion] && DB.relTPs[st.religion].length) return DB.relTPs[st.religion];
-  return subj.tps;
+  return subj.tps || [];
 }
 function subjDisplayName(s){
   if(!s) return '';
@@ -1825,7 +1825,11 @@ function migrateDB(){
       DB.subjects.push({ id: uid(), name: nm, group:'B', optional:true, active:false, tps:[{ id: uid(), code:'TP 1', text:'' }] });
     }
   });
+  DB.subjects.forEach(function(s){ if(!s.tps) s.tps = []; });
   DB.students.forEach(function(st){
+    if(!st.scores) st.scores = {};
+    if(!st.kokur) st.kokur = {};
+    if(!st.absent) st.absent = { s:0, i:0, a:0 };
     if(st.nickname===undefined) st.nickname = '';
     if(st.photo===undefined) st.photo = '';
     if(st.fatherJob===undefined) st.fatherJob = '';
@@ -1882,7 +1886,7 @@ function toast(msg){
 }
 
 /* ---------- perhitungan nilai ---------- */
-function getScore(st, subj){ return st.scores[subj.id] || { tp:{}, sts:'', sas:'', desc:'' }; }
+function getScore(st, subj){ return (st.scores && st.scores[subj.id]) || { tp:{}, sts:'', sas:'', desc:'' }; }
 function tpAvg(st, subj){
   var vals = tpsFor(subj, st).map(function(tp){ return num(getScore(st, subj).tp[tp.id]); }).filter(function(v){ return v!=null; });
   if(!vals.length) return null;
@@ -1919,12 +1923,14 @@ function autoDesc(st, subj){
   var ex = tpExtremes(st, subj);
   if(!ex.best) return '';
   var first = callName(st);
-  var hi = ex.best.tp.text.charAt(0).toLowerCase() + ex.best.tp.text.slice(1);
+  var hiText = ex.best.tp.text || '';
+  var hi = hiText.charAt(0).toLowerCase() + hiText.slice(1);
   var lead = (DB.settings.descLead || '').trim();
   var txt = lead ? lead.split('{nama}').join(first).split('{tp}').join(hi) : first + ' menunjukkan penguasaan yang sangat baik dalam ' + hi + '.';
   if(lead && !/[.!?]$/.test(txt)) txt += '.';
   if(ex.worst && ex.worst.tp.id !== ex.best.tp.id && ex.worst.v < DB.settings.kktp + 10){
-    var lo = ex.worst.tp.text.charAt(0).toLowerCase() + ex.worst.tp.text.slice(1);
+    var loText = ex.worst.tp.text || '';
+    var lo = loText.charAt(0).toLowerCase() + loText.slice(1);
     txt += ' Perlu bimbingan dan latihan lebih lanjut dalam ' + lo + '.';
   } else if(ex.worst && ex.worst.tp.id !== ex.best.tp.id){
     txt += ' Kemampuan ini perlu dipertahankan dan terus dikembangkan pada semester berikutnya.';
@@ -2764,7 +2770,7 @@ function downloadSheet(html, filename){
   syncPrintPreview(html);
   var base = String(filename || 'Dokumen').replace(/\.(pdf|html?|xhtml)$/i, '').replace(/\.+$/, '');
   if(!/^cetak_/i.test(base)) base = 'Cetak_' + base;
-  var doc = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(base) + '</title><style>' + SHEET_CSS + '</style></head><body><!-- File cetak RaporSaku berakhiran .html — BUKAN PDF. Buka file ini di browser, tekan Ctrl+P, pilih kertas A4, orientasi Portrait (Tegak), skala 100%/Pas, margin Bawaan, lalu cetak atau Simpan sebagai PDF. Jangan mengganti akhiran .html menjadi .pdf. -->' + html + '</body></html>';
+  var doc = standalonePrintDoc('<!-- File cetak RaporSaku berakhiran .html — BUKAN PDF. Buka file ini di browser, tekan Ctrl+P, pilih kertas A4, orientasi Portrait (Tegak), skala 100%/Pas, margin Bawaan, lalu cetak atau Simpan sebagai PDF. Jangan mengganti akhiran .html menjadi .pdf. -->' + html, base, false);
   downloadFile(base + '.html', doc, 'text/html');
   toast('File cetak (.html) terunduh ✓ Ini BUKAN PDF — buka file .html-nya di browser, lalu tekan Ctrl+P untuk mencetak / Simpan sebagai PDF.');
 }
@@ -2775,7 +2781,7 @@ function syncPrintPreview(html){
 function currentStudentForPrint(){
   var sel = document.getElementById('printStudent');
   var id = sel ? sel.value : '';
-  return DB.students.find(function(x){ return x.id===id; }) || DB.students[0] || null;
+  return ensureStudentShape(DB.students.find(function(x){ return x.id===id; }) || DB.students[0] || null);
 }
 function printBaseName(kind){
   var s = DB.school, st = currentStudentForPrint();
@@ -2790,11 +2796,58 @@ function printBaseName(kind){
   return label + '_' + nm + '_Kelas_' + cls + '_Semester_' + s.semester;
 }
 function showPrintHelp(){ openModal('modalPrintHelp'); }
+/* Dokumen cetak mandiri (CSS lembar + isi) — dipakai tab cetak baru & unduhan cadangan,
+   supaya hasil dan tampilannya selalu sama persis. */
+function standalonePrintDoc(html, base, forTab){
+  var bar = '';
+  if(forTab){
+    bar = '<div class="tabbar" style="font-family:Arial,sans-serif;background:#155E4B;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+      '<span style="flex:1;min-width:220px;font-size:14px;line-height:1.45">Dokumen cetak RaporSaku sudah siap dan dialog cetak seharusnya sudah terbuka. Bila belum, ketuk tombol di kanan. Di dialog cetak pilih: kertas <b>A4</b> · <b>Portrait (Tegak)</b> · skala <b>100%/Pas</b> · margin <b>Bawaan</b> — lalu pilih printer, atau “Simpan sebagai PDF” untuk mendapatkan PDF.</span>' +
+      '<button onclick="window.print()" style="background:#E3A008;border:none;color:#1c2420;font-weight:700;font-size:15px;padding:11px 18px;border-radius:10px;cursor:pointer">Cetak / Simpan PDF</button></div>' +
+      '<style>@media print{.tabbar{display:none !important}}</style>';
+  }
+  return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(base) + '</title><style>' + SHEET_CSS + '</style></head><body>' + bar + html +
+    (forTab ? '<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print();}catch(e){}},450);});<\/script>' : '') +
+    '</body></html>';
+}
 function printDirect(html, baseName){
   /* Selalu bangun ulang dari state terbaru (termasuk logo terbaru) tepat sebelum cetak */
   syncPrintPreview(html);
+  var base = String(baseName || 'RaporSaku');
+  /* Jalur utama: buka dokumen cetak di TAB BARU lalu picu dialog cetak di sana.
+     Tab baru adalah halaman teratas biasa, jadi dialog cetaknya tidak tertelan diam-diam
+     oleh bingkai/webview tempat halaman aplikasi kebetulan dibuka, dan pratinjau cetaknya
+     hanya memuat lembar dokumen — jauh lebih ringan daripada mencetak seluruh halaman
+     aplikasi yang memuat semua data & foto. */
+  var win = null;
+  try { win = window.open('', '_blank'); } catch(e){ win = null; }
+  if(win){
+    try {
+      win.document.open();
+      win.document.write(standalonePrintDoc(html, base, true));
+      win.document.close();
+      try { win.focus(); } catch(e){}
+      var hintT = document.getElementById('printHint'); if(hintT) hintT.style.display = '';
+      toast('Dokumen cetak dibuka di tab baru — dialog cetak muncul di tab itu. Bila tabnya belum terlihat, periksa tab paling kanan di browser Anda.');
+      return;
+    } catch(e){
+      try { win.close(); } catch(e2){}
+      win = null;
+    }
+  }
+  /* Tab baru tidak bisa dibuka. Bila halaman ini sedang tertanam di bingkai lain
+     (webview/iframe), window.print() dari sini memang sering tertelan tanpa reaksi —
+     jangan gagal diam-diam: unduh file cetaknya dan tampilkan petunjuknya. */
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch(e){ embedded = true; }
+  if(embedded){
+    downloadSheet(html, base);
+    showPrintHelp();
+    return;
+  }
+  /* Halaman teratas biasa dan tab baru terblokir pengaya browser: cetak dari halaman ini. */
   var oldTitle = document.title;
-  document.title = baseName || 'RaporSaku';
+  document.title = base;
   var restored = false;
   function restore(){ if(restored) return; restored = true; document.title = oldTitle; }
   if(window.addEventListener) window.addEventListener('afterprint', restore);
@@ -2802,16 +2855,37 @@ function printDirect(html, baseName){
   var printed = false;
   try { window.focus(); window.print(); printed = true; } catch(e){ printed = false; }
   if(!printed){
-    /* Hanya tampilkan petunjuk bila window.print benar-benar melempar error/gagal */
+    downloadSheet(html, base);
     showPrintHelp();
-    toast('Dialog cetak tidak bisa dibuka dari sini — ikuti petunjuk di layar.');
+    toast('Dialog cetak tidak bisa dibuka dari sini — file cetak diunduh, ikuti petunjuk di layar.');
   } else {
-    /* Print tidak melempar error: anggap dialog terbuka. Petunjuk hanya ditawarkan
-       lewat tautan kecil, bukan modal otomatis — supaya pengguna yang dialognya
-       memang terbuka tidak menerima peringatan yang menyesatkan. */
     var hint = document.getElementById('printHint'); if(hint) hint.style.display = '';
     toast('Dialog cetak dibuka — pilih printer atau “Simpan sebagai PDF”. Bila tidak muncul, ketuk “Lihat petunjuk cetak”.');
   }
+}
+/* Bangun lembar per siswa dengan isolasi error: satu data siswa yang rusak tidak boleh
+   membatalkan seluruh cetakan satu kelas tanpa suara — lembar lain tetap dicetak dan
+   pengguna diberi tahu siswa mana yang terlewat. */
+function ensureStudentShape(st){
+  if(!st) return st;
+  if(!st.scores) st.scores = {};
+  if(!st.kokur) st.kokur = {};
+  if(!st.absent) st.absent = { s:0, i:0, a:0 };
+  if(!st.extra) st.extra = [];
+  return st;
+}
+function mapSheetsSafe(list, fn){
+  var parts = [], failed = [];
+  (list || []).forEach(function(st){
+    try { parts.push(fn(ensureStudentShape(st))); }
+    catch(e){ failed.push(st && st.name ? st.name : '(tanpa nama)'); }
+  });
+  if(failed.length){
+    setTimeout(function(){
+      toast('Sebagian lembar gagal dibuat untuk ' + failed.length + ' siswa (' + failed.slice(0, 3).join(', ') + (failed.length > 3 ? ', …' : '') + ') — lembar siswa lain tetap dicetak. Coba periksa data siswa itu, atau unduh Backup lalu laporkan bila berulang.');
+    }, 3200);
+  }
+  return parts.join('');
 }
 function doPrint(html){ printDirect(html, printBaseName()); }
 function refreshPrintLogoBar(){
@@ -3062,11 +3136,11 @@ function init(){
   document.getElementById('btnDoPrint').addEventListener('click', function(){ doPrint(buildPrintHTML()); });
   document.getElementById('btnPrintAll').addEventListener('click', function(){
     if(!DB.students.length){ toast('Belum ada siswa.'); return; }
-    printDirect(DB.students.map(raporSheet).join(''), printBaseName('raporAll'));
+    printDirect(mapSheetsSafe(DB.students, raporSheet), printBaseName('raporAll'));
   });
   document.getElementById('btnPrintCovers').addEventListener('click', function(){
     if(!DB.students.length){ toast('Belum ada siswa.'); return; }
-    printDirect(DB.students.map(sampulSheet).join(''), printBaseName('sampulAll'));
+    printDirect(mapSheetsSafe(DB.students, sampulSheet), printBaseName('sampulAll'));
   });
   var phBtn = document.getElementById('btnPrintHelp');
   if(phBtn) phBtn.addEventListener('click', showPrintHelp);
@@ -3075,7 +3149,7 @@ function init(){
   var dlCov = document.getElementById('btnDownloadCoversHtml');
   if(dlCov) dlCov.addEventListener('click', function(){
     if(!DB.students.length){ toast('Belum ada siswa.'); return; }
-    downloadSheet(DB.students.map(sampulSheet).join(''), printBaseName('sampulAll'));
+    downloadSheet(mapSheetsSafe(DB.students, sampulSheet), printBaseName('sampulAll'));
   });
 
   renderAll();
@@ -3884,6 +3958,7 @@ function pktOpts(){
 }
 function pktPageCount(o){ return (o.sampul ? 1 : 0) + (o.idSekolah ? 1 : 0) + (o.idSiswa ? 1 : 0) + (o.rapor ? 1 : 0) + (o.piagam ? 1 : 0); }
 function buildPaketHTML(st, o){
+  st = ensureStudentShape(st);
   var parts = [];
   if(o.sampul) parts.push(sampulSheet(st));
   if(o.idSekolah) parts.push(identitasSekolahSheet());
@@ -4054,13 +4129,13 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!DB.students.length){ toast('Belum ada siswa.'); return; }
     var o = pktOpts(); if(!pktPageCount(o)){ toast('Centang minimal satu dokumen dulu ya.'); return; }
     var cls = String(DB.school.className || 'Kelas').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_');
-    printDirect(DB.students.map(function(st){ return buildPaketHTML(st, o); }).join(''), 'Paket_Lengkap_Satu_Kelas_' + cls);
+    printDirect(mapSheetsSafe(DB.students, function(st){ return buildPaketHTML(st, o); }), 'Paket_Lengkap_Satu_Kelas_' + cls);
   });
   var pia = document.getElementById('btnPrintIdentAll');
   if(pia) pia.addEventListener('click', function(){
     if(!DB.students.length){ toast('Belum ada siswa.'); return; }
     var cls = String(DB.school.className || 'Kelas').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_');
-    printDirect(DB.students.map(identitasDoc).join(''), 'Dokumen_Identitas_Satu_Kelas_' + cls);
+    printDirect(mapSheetsSafe(DB.students, identitasDoc), 'Dokumen_Identitas_Satu_Kelas_' + cls);
   });
 
   /* Navigasi bawah HP */
