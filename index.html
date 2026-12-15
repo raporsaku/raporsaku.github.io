@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#155E4B" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="RaporSaku" />
+<meta name="application-name" content="RaporSaku" />
+<meta name="description" content="RaporSaku — alat bantu wali kelas SD Kelas 1–6 Kurikulum Merdeka (Fase A–C): isi nilai, deskripsi otomatis, sampai cetak rapor. Data tersimpan di perangkat guru sendiri." />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23155E4B'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z'/%3E%3Ccircle cx='90' cy='90' r='14' fill='%23E3A008' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M83.5 90.5l4.5 4.5 8.5-9.5' fill='none' stroke='%23155E4B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <title>RaporSaku v6.4 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -314,7 +321,7 @@
     @page leger{size:A4 landscape;margin:10mm; @bottom-right{content:"Halaman " counter(page) " dari " counter(pages); font-size:10px; color:#666; font-family:Arial,sans-serif}}
   }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 
 <header class="top">
@@ -2531,7 +2538,7 @@ function exportExcel(){
       return '<tr><td>' + (r.avg!=null?r.rank:'') + '</td><td>' + esc(r.st.name) + '</td><td>' + esc(r.st.nis||'') + '</td>' +
         r.scores.map(function(v){ return '<td>' + (v==null?'':fmt(v).replace(',','.')) + '</td>'; }).join('') +
         '<td>' + (r.avg==null?'':fmt(r.avg).replace(',','.')) + '</td></tr>';
-    }).join('') + '</table></body></html>';
+    }).join('') + '</table><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>';
   downloadFile('Leger_Kelas_' + DB.school.className + '_Semester_' + DB.school.semester + '.xls', html, 'application/vnd.ms-excel');
   toast('File leger terunduh ✓');
 }
@@ -4202,6 +4209,456 @@ document.addEventListener('DOMContentLoaded', function(){
 
   renderSchoolWarn();
   updatePrintJobInfo();
+});
+</script>
+<script>
+'use strict';
+/* ================= RaporSaku v6.5 — Generator Variasi Nilai TP, Cek Siap Cetak, Pasang di Layar Utama (PWA) ================= */
+
+/* ---------- PWA: ikon digambar dari logo resmi, manifest inline, prompt pasang ---------- */
+function rsIcon(size, maskable){
+  var c = document.createElement('canvas'); c.width = size; c.height = size;
+  var x = c.getContext('2d');
+  var s = size / 120;
+  x.fillStyle = '#155E4B';
+  if(maskable){ x.fillRect(0, 0, size, size); }
+  else {
+    var r = 26 * s;
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(size - r, 0); x.arcTo(size, 0, size, r, r);
+    x.lineTo(size, size - r); x.arcTo(size, size, size - r, size, r);
+    x.lineTo(r, size); x.arcTo(0, size, 0, size - r, r);
+    x.lineTo(0, r); x.arcTo(0, 0, r, 0, r); x.closePath(); x.fill();
+  }
+  x.save();
+  if(maskable){ x.translate(size * 0.11, size * 0.11); x.scale(s * 0.78, s * 0.78); } else { x.scale(s, s); }
+  var rp = new Path2D('M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z');
+  x.fillStyle = '#ffffff'; x.fill(rp, 'evenodd');
+  x.beginPath(); x.arc(90, 90, 14, 0, Math.PI * 2); x.fillStyle = '#E3A008'; x.fill();
+  x.lineWidth = 3; x.strokeStyle = '#ffffff'; x.stroke();
+  var chk = new Path2D('M83.5 90.5l4.5 4.5 8.5-9.5');
+  x.strokeStyle = '#155E4B'; x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(chk);
+  x.restore();
+  return c.toDataURL('image/png');
+}
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall = e; renderPwaCard(); });
+window.addEventListener('appinstalled', function(){ deferredInstall = null; renderPwaCard(); toast('RaporSaku terpasang di layar utama ✓ Buka dari ikon R titik kunyit di HP Anda.'); });
+(function setupPWA(){
+  try {
+    var man = {
+      name: 'RaporSaku — Rapor SD Kurikulum Merdeka',
+      short_name: 'RaporSaku',
+      description: 'Alat bantu wali kelas SD Kelas 1–6: isi nilai, deskripsi otomatis, sampai cetak rapor. Data tersimpan di perangkat guru sendiri.',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#faf6ef',
+      theme_color: '#155E4B',
+      icons: [
+        { src: rsIcon(192, false), sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: rsIcon(512, false), sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: rsIcon(512, true), sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ]
+    };
+    var blob = new Blob([JSON.stringify(man)], { type: 'application/json' });
+    var lk = document.createElement('link'); lk.rel = 'manifest'; lk.href = URL.createObjectURL(blob);
+    document.head.appendChild(lk);
+    var at = document.createElement('link'); at.rel = 'apple-touch-icon'; at.href = rsIcon(180, false);
+    document.head.appendChild(at);
+  } catch(e){}
+})();
+
+/* ---------- Kartu Beranda: Cek Siap Cetak & Pasang di Layar Utama ---------- */
+function ensureHomeMounts(){
+  var dash = document.getElementById('dashBoard');
+  if(!dash || !dash.parentNode) return null;
+  var cek = document.getElementById('cekMount');
+  if(!cek){ cek = document.createElement('div'); cek.id = 'cekMount'; dash.parentNode.insertBefore(cek, dash.nextSibling); }
+  var pwa = document.getElementById('pwaMount');
+  if(!pwa){ pwa = document.createElement('div'); pwa.id = 'pwaMount'; cek.parentNode.insertBefore(pwa, cek.nextSibling); }
+  return { cek: cek, pwa: pwa };
+}
+function renderCekCard(){
+  var m = ensureHomeMounts(); if(!m) return;
+  m.cek.innerHTML = '<div class="card mb" style="border-color:var(--amber-mid)">' +
+    '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">' +
+    '<div style="flex:1;min-width:240px"><h3 style="margin-bottom:6px">Mau mencetak? Cek dulu kesiapannya</h3>' +
+    '<p class="small muted">Satu tombol memeriksa semua yang masih kosong — profil sekolah, identitas siswa, bunyi TP, nilai TP/LM/SAS tiap mapel, kokurikuler, ekskul, absensi, catatan, sampai keputusan naik kelas — lalu menunjukkan daftarnya dan jalan pintas ke menu yang perlu dilengkapi. Tidak ada lagi rapor tercetak baru ketahuan bolong.</p></div>' +
+    '<div style="flex:none"><button class="btn btn-amber" id="btnCekHome">Cek Siap Cetak</button></div></div></div>';
+  var b = document.getElementById('btnCekHome');
+  if(b) b.addEventListener('click', runCekCetak);
+}
+function renderPwaCard(){
+  var m = ensureHomeMounts(); if(!m) return;
+  if(isStandalone()){
+    m.pwa.innerHTML = '<div class="card mb" style="border-color:var(--teal-mid);background:var(--teal-soft)">' +
+      '<p class="small"><b>RaporSaku sudah terpasang di layar utama perangkat ini.</b> Buka dari ikon R titik kunyit — tampil penuh seperti aplikasi biasa dan tetap jalan tanpa internet, karena seluruh aplikasi satu file dan data tersimpan di perangkat ini.</p></div>';
+    return;
+  }
+  var ua = navigator.userAgent || '';
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && 'ontouchend' in document);
+  var hint = isIOS ? 'Di iPhone/iPad: ketuk tombol di bawah untuk melihat caranya (menu Bagikan → Tambah ke Layar Utama).'
+    : (deferredInstall ? 'Ketuk tombol di bawah — browser akan menawarkan pemasangan langsung.'
+    : 'Di Android: ketuk tombol di bawah untuk melihat caranya (menu ⋮ Chrome → Instal aplikasi / Tambahkan ke Layar Utama).');
+  m.pwa.innerHTML = '<div class="card mb" style="border-color:var(--teal-mid);background:var(--teal-soft)">' +
+    '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">' +
+    '<svg viewBox="0 0 120 120" role="img" aria-label="Ikon RaporSaku" style="width:54px;height:54px;flex:none"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<div style="flex:1;min-width:240px"><h3 style="margin-bottom:6px">Pasang RaporSaku di layar utama HP</h3>' +
+    '<p class="small" style="color:var(--ink-soft)">Seperti aplikasi biasa: ada ikon R titik kunyit di layar utama, dibuka penuh tanpa bilah alamat, dan <b style="color:var(--ink)">tetap jalan tanpa internet</b> sesudah dimuat — seluruh aplikasi satu file dan data tersimpan di perangkat ini. Tidak perlu ingat alamat link lagi.</p>' +
+    '<p class="small muted" style="margin-top:4px">' + esc(hint) + '</p></div>' +
+    '<div style="flex:none;display:flex;flex-direction:column;gap:8px"><button class="btn btn-teal" id="btnInstall">Pasang di Layar Utama</button>' +
+    '<button class="btn btn-ghost btn-sm" id="btnInstallHow">Lihat Caranya</button></div></div></div>';
+  var bi = document.getElementById('btnInstall');
+  if(bi) bi.addEventListener('click', onInstallClick);
+  var bh = document.getElementById('btnInstallHow');
+  if(bh) bh.addEventListener('click', function(){ openModal('modalInstall'); });
+}
+function onInstallClick(){
+  if(deferredInstall){
+    var p = deferredInstall; deferredInstall = null;
+    try {
+      p.prompt();
+      if(p.userChoice && p.userChoice.then) p.userChoice.then(function(){ renderPwaCard(); });
+      return;
+    } catch(e){ /* tawaran pasang tidak tersedia di jendela ini — tampilkan petunjuk manual */ }
+  }
+  openModal('modalInstall');
+}
+var _renderHomeV65 = renderHome;
+renderHome = function(){
+  _renderHomeV65();
+  renderCekCard();
+  renderPwaCard();
+};
+
+/* ---------- Generator Variasi Nilai TP ---------- */
+var genCtx = { subjId: null, spread: 4, rows: null };
+function genVariation(target, n, spread){
+  /* Aritmetika persepuluhan: jumlah nilai selalu persis target × n, jadi rata-ratanya persis target. */
+  var T = Math.round(target * 10), sp = spread * 10;
+  var lo = Math.max(0, T - sp), hi = Math.min(1000, T + sp);
+  var vals = [], i;
+  for(i = 0; i < n; i++) vals.push(T);
+  if(n >= 2 && sp >= 10){
+    for(var k = 0; k < n * 12; k++){
+      var a = Math.floor(Math.random() * n), b = Math.floor(Math.random() * n);
+      if(a === b) continue;
+      var d = 10 * (1 + Math.floor(Math.random() * (sp / 10)));
+      if(vals[a] + d > hi || vals[b] - d < lo) continue;
+      vals[a] += d; vals[b] -= d;
+    }
+    var allSame = vals.every(function(v){ return v === T; });
+    if(allSame){
+      for(var a2 = 0; a2 < n; a2++){
+        var done = false;
+        for(var b2 = 0; b2 < n; b2++){
+          if(a2 !== b2 && T + 10 <= hi && T - 10 >= lo){ vals[a2] += 10; vals[b2] -= 10; done = true; break; }
+        }
+        if(done) break;
+      }
+    }
+  }
+  return vals.map(function(v){ return v / 10; });
+}
+function currentScoreSubj(){
+  var act = DB.subjects.filter(function(s){ return s.active; });
+  if(!act.length) return null;
+  return act.find(function(s){ return s.id === scoreSubjId; }) || act[0];
+}
+function openGenerator(){
+  var subj = currentScoreSubj();
+  if(!subj){ toast('Belum ada mapel aktif. Aktifkan dulu di menu Mapel & TP.'); return; }
+  if(!DB.students.length){ toast('Belum ada siswa. Tambahkan dulu di menu Siswa.'); return; }
+  var nTp = tpsFor(subj, DB.students[0]).length;
+  if(!nTp){ toast('Mapel ini belum punya TP — tambahkan dulu bunyi TP di menu Mapel & TP.'); return; }
+  genCtx.subjId = subj.id; genCtx.rows = null;
+  document.getElementById('genSubjLine').innerHTML = 'Mapel yang sedang dipilih di halaman Nilai: <b>' + esc(subjDisplayName(subj)) + '</b> · ' + nTp + ' TP. Isi <b>nilai target</b> (rata-rata TP yang diinginkan) tiap siswa, lalu aplikasi membuatkan sebaran nilai TP1–TP' + nTp + ' yang rata-ratanya <b>persis</b> target itu. Siswa yang targetnya dikosongkan dilewati.';
+  document.getElementById('genTargets').innerHTML = DB.students.map(function(st, idx){
+    var a = tpAvg(st, subj);
+    return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line-soft)">' +
+      '<span style="flex:1;min-width:0"><b style="font-weight:600">' + (idx + 1) + '. ' + esc(st.name) + '</b>' +
+      (a != null ? ' <span class="faint small">· rata-rata TP sekarang ' + fmt(a) + '</span>' : '') + '</span>' +
+      '<input type="number" min="0" max="100" inputmode="decimal" data-gen-target="' + st.id + '" value="' + (a != null ? Math.round(a) : '') + '" placeholder="target" style="width:96px;flex:none" aria-label="Nilai target ' + esc(st.name) + '" /></div>';
+  }).join('');
+  document.getElementById('genAll').value = '';
+  document.getElementById('genStep1').style.display = '';
+  document.getElementById('genStep2').style.display = 'none';
+  openModal('modalGenTP');
+}
+function buildGenRows(){
+  var subj = DB.subjects.find(function(s){ return s.id === genCtx.subjId; });
+  if(!subj) return null;
+  var rows = [];
+  document.querySelectorAll('[data-gen-target]').forEach(function(inp){
+    var t = num(inp.value);
+    if(t == null) return;
+    t = Math.max(0, Math.min(100, t));
+    var st = DB.students.find(function(x){ return x.id === inp.getAttribute('data-gen-target'); });
+    if(!st) return;
+    var n = tpsFor(subj, st).length;
+    if(!n) return;
+    rows.push({ st: st, target: t, vals: genVariation(t, n, genCtx.spread) });
+  });
+  return rows;
+}
+function renderGenPreview(){
+  var subj = DB.subjects.find(function(s){ return s.id === genCtx.subjId; });
+  document.getElementById('genPreview').innerHTML = '<p class="small muted mb">Pratinjau untuk <b style="color:var(--ink)">' + esc(subjDisplayName(subj)) + '</b> — periksa dulu, belum ada yang berubah. Rata-rata tiap baris persis targetnya.</p>' +
+    genCtx.rows.map(function(r, idx){
+      var sum = r.vals.reduce(function(a, b){ return a + b; }, 0);
+      var avg = r.vals.length ? sum / r.vals.length : null;
+      var exact = avg != null && Math.abs(avg - r.target) < 0.051;
+      var cells = r.vals.map(function(v, i){ return 'TP' + (i + 1) + ' <b>' + fmt(v) + '</b>'; }).join(' · ');
+      return '<div style="padding:8px 0;border-bottom:1px dashed var(--line-soft)">' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px;font-weight:600">' + (idx + 1) + '. ' + esc(r.st.name) + '</b>' +
+        '<span class="chip grey">Target ' + fmt(r.target) + '</span>' +
+        '<span class="chip ' + (exact ? '' : 'red') + '">Rata-rata ' + fmt(avg) + (exact ? ' ✓ persis' : ' — tidak persis') + '</span></div>' +
+        '<div class="small muted" style="margin-top:3px">' + cells + '</div></div>';
+    }).join('');
+}
+function makeGenPreview(){
+  var rows = buildGenRows();
+  if(!rows || !rows.length){ toast('Isi dulu nilai target minimal satu siswa ya.'); return; }
+  genCtx.rows = rows;
+  renderGenPreview();
+  document.getElementById('genStep1').style.display = 'none';
+  document.getElementById('genStep2').style.display = '';
+}
+function applyGenerator(){
+  var subj = DB.subjects.find(function(s){ return s.id === genCtx.subjId; });
+  if(!subj || !genCtx.rows){ closeModals(); return; }
+  /* Jaminan Urungkan: daftarkan keadaan persis sebelum pemasangan ini sebagai satu langkah
+     Urungkan, supaya tombol Urungkan selalu memulihkan nilai TP lama (termasuk sel yang
+     tadinya kosong) persis seperti sebelum generator dipasang — tidak bergantung pada
+     jeda waktu snapshot otomatis. */
+  try {
+    undoStack.push(JSON.stringify(DB));
+    if(undoStack.length > 12) undoStack.shift();
+    lastSnapTime = Date.now();
+  } catch(e){}
+  var nStu = 0, nCell = 0;
+  genCtx.rows.forEach(function(r){
+    var tps = tpsFor(subj, r.st);
+    if(!r.st.scores[subj.id]) r.st.scores[subj.id] = { tp: {}, sts: '', sas: '', desc: '' };
+    r.vals.forEach(function(v, i){ if(tps[i]){ r.st.scores[subj.id].tp[tps[i].id] = v; nCell++; } });
+    nStu++;
+  });
+  genCtx.rows = null;
+  save(); closeModals(); renderScores();
+  toast('Variasi nilai TP terpasang: ' + nCell + ' nilai untuk ' + nStu + ' siswa di ' + shortSubj(subj) + ' ✓ Masih bisa disunting satu-satu — tombol Urungkan membatalkan pemasangan ini.');
+}
+var _renderScoresV65 = renderScores;
+renderScores = function(){
+  _renderScoresV65();
+  var bar = document.getElementById('scoreTools');
+  if(bar && !document.getElementById('stGen')){
+    var row = bar.querySelector('.row-btns');
+    if(row){
+      var b = document.createElement('button');
+      b.className = 'btn btn-amber btn-sm'; b.id = 'stGen'; b.textContent = 'Generator Variasi TP';
+      var undoBtn = row.querySelector('[data-undo]');
+      if(undoBtn) row.insertBefore(b, undoBtn); else row.appendChild(b);
+      b.addEventListener('click', openGenerator);
+    }
+  }
+};
+
+/* ---------- Cek Siap Cetak ---------- */
+function cekItems(){
+  var items = [];
+  var sch = DB.school, n = DB.students.length;
+  var act = DB.subjects.filter(function(s){ return s.active; });
+  /* Profil sekolah — daftar kolom yang sama dengan Beranda */
+  var schFields = [['name','nama sekolah'],['npsn','NPSN'],['address','alamat'],['village','desa/kelurahan'],['district','kecamatan'],['city','kabupaten/kota'],['principal','nama kepala sekolah'],['teacher','nama wali kelas'],['className','nama kelas/rombel'],['year','tahun pelajaran'],['placeDate','tempat & tanggal tanda tangan']];
+  var missSch = schFields.filter(function(f){ return !String(sch[f[0]] || '').trim(); }).map(function(f){ return f[1]; });
+  items.push({ label: 'Profil sekolah', ok: !missSch.length, go: 'school',
+    detail: missSch.length ? 'Masih kosong: ' + missSch.join(', ') + '.' : 'Semua ' + schFields.length + ' kolom penting terisi.' });
+  /* Identitas siswa */
+  var badId = [];
+  DB.students.forEach(function(st){
+    var miss = [];
+    if(!String(st.name || '').trim()) miss.push('nama');
+    if(!String(st.nisn || '').trim()) miss.push('NISN');
+    if(!String(st.birth || birthText(st.birthPlace, st.birthDate) || '').trim()) miss.push('tempat/tanggal lahir');
+    if(miss.length) badId.push(esc(st.name || '(tanpa nama)') + ' (' + miss.join(', ') + ')');
+  });
+  items.push({ label: 'Identitas siswa', ok: n > 0 && !badId.length, go: 'students',
+    detail: !n ? 'Belum ada siswa sama sekali.' : (badId.length ? badId.length + ' dari ' + n + ' siswa belum lengkap: ' + badId.slice(0, 4).join(' · ') + (badId.length > 4 ? ' · dan ' + (badId.length - 4) + ' siswa lain.' : '.') : 'Identitas ' + n + ' siswa lengkap (nama, NISN, tempat-tanggal lahir).') });
+  /* Bunyi TP per mapel aktif */
+  var tpIssues = [];
+  act.forEach(function(s){
+    if(!s.tps.length){ tpIssues.push(esc(shortSubj(s)) + ': belum punya TP'); return; }
+    var empty = s.tps.filter(function(tp){ return !String(tp.text || '').trim(); }).length;
+    if(empty) tpIssues.push(esc(shortSubj(s)) + ': ' + empty + ' dari ' + s.tps.length + ' TP belum berbunyi');
+  });
+  items.push({ label: 'Bunyi Tujuan Pembelajaran (TP)', ok: act.length > 0 && !tpIssues.length, go: 'subjects',
+    detail: !act.length ? 'Belum ada mapel aktif.' : (tpIssues.length ? tpIssues.join(' · ') + '.' : 'Semua TP di ' + act.length + ' mapel aktif sudah berbunyi.') });
+  /* Nilai per mapel aktif — satu baris per mapel, lompat langsung ke mapelnya */
+  if(!act.length){
+    items.push({ label: 'Nilai TP / LM / SAS', ok: false, go: 'scores', detail: 'Belum ada mapel aktif.' });
+  }
+  act.forEach(function(s){
+    var missTp = 0, missSts = 0, missSas = 0, stuHit = {};
+    DB.students.forEach(function(st){
+      var sc = getScore(st, s), hit = false;
+      tpsFor(s, st).forEach(function(tp){ if(num(sc.tp[tp.id]) == null){ missTp++; hit = true; } });
+      if(num(sc.sts) == null){ missSts++; hit = true; }
+      if(num(sc.sas) == null){ missSas++; hit = true; }
+      if(hit) stuHit[st.id] = 1;
+    });
+    var missAll = missTp + missSts + missSas, nHit = Object.keys(stuHit).length;
+    var parts = [];
+    if(missTp) parts.push('TP ' + missTp);
+    if(missSts) parts.push('LM/STS ' + missSts);
+    if(missSas) parts.push('SAS ' + missSas);
+    items.push({ label: 'Nilai — ' + shortSubj(s), ok: n > 0 && !missAll, go: 'scores', subj: s.id,
+      detail: !n ? 'Belum ada siswa.' : (missAll ? missAll + ' kolom kosong (' + parts.join(' · ') + ') pada ' + nHit + ' siswa.' : 'Semua nilai TP, LM/STS, dan SAS terisi untuk ' + n + ' siswa.') });
+  });
+  /* Kokurikuler */
+  var kokTot = n * DIMENSI.length, kokFil = 0, kokStuBad = 0;
+  DB.students.forEach(function(st){
+    var bad = false;
+    DIMENSI.forEach(function(d){ if(st.kokur[d]) kokFil++; else bad = true; });
+    if(bad) kokStuBad++;
+  });
+  items.push({ label: 'Kokurikuler — 8 Dimensi Profil Lulusan', ok: n > 0 && kokFil === kokTot, go: 'kokur',
+    detail: !n ? 'Belum ada siswa.' : (kokFil === kokTot ? 'Semua ' + kokTot + ' penilaian dimensi terisi.' : (kokTot - kokFil) + ' dari ' + kokTot + ' penilaian dimensi masih kosong — ' + kokStuBad + ' siswa belum lengkap.') });
+  /* Ekskul */
+  var exBad = DB.students.filter(function(st){ return !st.extra.some(function(ex){ return !!String(ex.name || '').trim(); }); }).length;
+  items.push({ label: 'Ekstrakurikuler', ok: n > 0 && !exBad, go: 'extra',
+    detail: !n ? 'Belum ada siswa.' : (exBad ? exBad + ' dari ' + n + ' siswa belum punya ekskul wajib terisi.' : 'Semua siswa sudah punya ekskul wajib.') });
+  /* Absensi */
+  var absBad = DB.students.filter(function(st){ return !st.absentSet; }).length;
+  items.push({ label: 'Absensi (Sakit / Izin / Alpa)', ok: n > 0 && !absBad, go: 'extra',
+    detail: !n ? 'Belum ada siswa.' : (absBad ? absBad + ' dari ' + n + ' siswa absensinya belum diperiksa. Ketuk kolom S/I/A siswa itu di menu Ekskul & Absensi untuk menandai — termasuk bila semuanya 0 hari.' : 'Absensi semua siswa sudah diperiksa.') });
+  /* Catatan */
+  var noteBad = DB.students.filter(function(st){ return !String(st.note || '').trim(); }).length;
+  items.push({ label: 'Catatan wali kelas', ok: n > 0 && !noteBad, go: 'extra',
+    detail: !n ? 'Belum ada siswa.' : (noteBad ? noteBad + ' dari ' + n + ' catatan masih kosong — bisa ditulis sendiri atau pakai tombol saran otomatis.' : 'Catatan semua siswa terisi.') });
+  /* Naik kelas */
+  if(DB.school.semester === 2){
+    var proBad = DB.students.filter(function(st){ return !st.promotion; }).length;
+    var pi = promotionInfo();
+    items.push({ label: pi.isFinal ? 'Keputusan kelulusan (Kelas 6)' : 'Keputusan naik kelas', ok: n > 0 && !proBad, go: 'extra',
+      detail: !n ? 'Belum ada siswa.' : (proBad ? proBad + ' dari ' + n + ' siswa belum diputuskan (' + pi.naikLabel + ' / ' + pi.tinggalLabel + ').' : 'Keputusan akhir tahun semua siswa sudah diisi.') });
+  } else {
+    items.push({ label: 'Keputusan naik kelas', ok: true, go: 'extra',
+      detail: 'Diisi pada semester 2 — semester ini belum berlaku, tidak menghalangi cetak.' });
+  }
+  return items;
+}
+function runCekCetak(){
+  var items = cekItems();
+  var bad = items.filter(function(it){ return !it.ok; });
+  var sum = document.getElementById('cekSummary');
+  if(!bad.length){
+    sum.innerHTML = '<b style="color:var(--green)">Siap cetak.</b> Semua bagian lengkap — profil sekolah, identitas, TP, nilai, kokurikuler, ekskul, absensi, dan catatan sudah terisi. Silakan lanjut ke menu Rapor &amp; Cetak.';
+  } else {
+    sum.innerHTML = '<b style="color:var(--amber-deep)">Belum siap — ' + bad.length + ' bagian masih perlu dilengkapi.</b> Ketuk tombol <b>Buka</b> di tiap baris untuk lompat langsung ke menu terkait. Pemeriksaan ini hanya membaca data, tidak mengubah apa pun.';
+  }
+  document.getElementById('cekList').innerHTML = items.map(function(it, i){
+    return '<div class="checkline"><span class="ic ' + (it.ok ? 'done' : 'todo') + '">' + (it.ok ? '✓' : '!') + '</span>' +
+      '<div style="flex:1;min-width:0"><b>' + esc(it.label) + '</b><div class="small muted">' + it.detail + '</div></div>' +
+      (it.ok ? '' : '<button class="btn btn-ghost btn-sm" style="flex:none" data-cek-go="' + i + '">Buka</button>') + '</div>';
+  }).join('');
+  document.querySelectorAll('[data-cek-go]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = items[parseInt(b.getAttribute('data-cek-go'), 10)];
+      closeModals();
+      if(it.subj) scoreSubjId = it.subj;
+      showView(it.go);
+      if(it.go === 'scores') renderScores();
+    });
+  });
+  openModal('modalCekCetak');
+}
+
+/* ---------- Modal-modal fitur baru ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  var wrap = document.createElement('div');
+  wrap.innerHTML =
+    '<div class="modal-bg" id="modalGenTP"><div class="modal" style="max-width:640px">' +
+    '<h3>Generator Variasi Nilai TP</h3>' +
+    '<p class="hint" id="genSubjLine"></p>' +
+    '<div id="genStep1">' +
+      '<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">' +
+      '<div class="field" style="flex:1;min-width:180px;margin-bottom:0"><label>Target sama untuk semua siswa</label><input type="number" id="genAll" min="0" max="100" inputmode="decimal" placeholder="mis. 75" /></div>' +
+      '<button class="btn btn-ghost btn-sm" id="genApplyAll">Terapkan ke Semua</button></div>' +
+      '<div class="field"><label>Lebar variasi antar TP</label>' +
+      '<div class="seg" id="genSpread"><button data-spread="2">Halus ±2</button><button data-spread="4" class="on">Sedang ±4</button><button data-spread="6">Lebar ±6</button></div>' +
+      '<p class="small muted" style="margin-top:4px">Sebaran nilai TP tiap siswa dibatasi selebar pilihan ini dari targetnya — jadi tidak ada TP yang melonjak terlalu jauh dari rata-rata anak.</p></div>' +
+      '<div id="genTargets" style="max-height:44vh;overflow:auto"></div>' +
+      '<div class="row-btns mt"><button class="btn btn-teal" id="genMake">Buat Variasi &amp; Lihat Pratinjau</button><button class="btn btn-ghost" data-gclose>Batal</button></div>' +
+    '</div>' +
+    '<div id="genStep2" style="display:none">' +
+      '<div id="genPreview" style="max-height:52vh;overflow:auto"></div>' +
+      '<p class="small muted mt">Nilai TP lama siswa yang targetnya diisi akan <b>diganti</b> variasi ini. Nilai LM/STS dan SAS tidak berubah. Sesudah dipasang, nilai tetap bisa disunting satu per satu di halaman Nilai, dan tombol <b>Urungkan</b> di sana membatalkan pemasangan ini.</p>' +
+      '<div class="row-btns mt"><button class="btn btn-amber" id="genApply">Pasang ke Nilai TP</button><button class="btn btn-ghost" id="genReroll">Acak Ulang</button><button class="btn btn-ghost" id="genBack">Ubah Target</button></div>' +
+    '</div></div></div>' +
+
+    '<div class="modal-bg" id="modalCekCetak"><div class="modal" style="max-width:640px">' +
+    '<h3>Cek Siap Cetak</h3>' +
+    '<p class="hint" id="cekSummary"></p>' +
+    '<div id="cekList" style="max-height:56vh;overflow:auto"></div>' +
+    '<div class="row-btns mt"><button class="btn btn-amber" id="cekGoPrint">Ke Menu Rapor &amp; Cetak</button><button class="btn btn-ghost" data-gclose>Tutup</button></div>' +
+    '</div></div>' +
+
+    '<div class="modal-bg" id="modalInstall"><div class="modal" style="max-width:560px">' +
+    '<h3>Pasang RaporSaku di Layar Utama</h3>' +
+    '<p class="hint">Sesudah terpasang, RaporSaku muncul sebagai ikon <b>R titik kunyit</b> di layar utama, dibuka penuh seperti aplikasi biasa, dan tetap jalan tanpa internet sesudah dimuat — data memang tersimpan di perangkat ini. Pilih cara sesuai HP Anda:</p>' +
+    '<div class="checkline"><span class="ic done">A</span><div><b>Android — Chrome</b><div class="small muted">Ketuk menu <b>⋮</b> di kanan atas Chrome, pilih <b>“Instal aplikasi”</b> atau <b>“Tambahkan ke Layar Utama”</b>, lalu ketuk <b>Instal / Tambah</b>. Bila tombol “Pasang di Layar Utama” di Beranda memunculkan tawaran pemasangan langsung, itu jalan paling cepat.</div></div></div>' +
+    '<div class="checkline"><span class="ic done">B</span><div><b>iPhone / iPad — Safari</b><div class="small muted">Buka halaman ini di <b>Safari</b>, ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), gulir ke bawah, pilih <b>“Tambah ke Layar Utama”</b>, lalu ketuk <b>Tambah</b>.</div></div></div>' +
+    '<div class="checkline"><span class="ic todo">!</span><div><b>Catatan offline</b><div class="small muted">Membuka aplikasi, mengisi nilai, dan mencetak berjalan tanpa internet. Hanya dua hal yang sesekali butuh internet sekali: memuat pembaca file Excel (.xlsx) saat impor dan font tampilan — menempel nilai dari Excel dan semua pekerjaan harian tetap jalan offline.</div></div></div>' +
+    '<div class="row-btns mt"><button class="btn btn-teal" data-gclose>Tutup — Saya Mengerti</button></div>' +
+    '</div></div>';
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('[data-gclose]').forEach(function(b){ b.addEventListener('click', closeModals); });
+  wrap.querySelectorAll('.modal-bg').forEach(function(m){ m.addEventListener('click', function(e){ if(e.target === m) closeModals(); }); });
+
+  document.getElementById('genApplyAll').addEventListener('click', function(){
+    var v = document.getElementById('genAll').value;
+    if(v === ''){ toast('Isi dulu target bersamanya ya.'); return; }
+    document.querySelectorAll('[data-gen-target]').forEach(function(inp){ inp.value = v; });
+  });
+  document.querySelectorAll('#genSpread [data-spread]').forEach(function(b){
+    b.addEventListener('click', function(){
+      genCtx.spread = parseInt(b.getAttribute('data-spread'), 10) || 4;
+      document.querySelectorAll('#genSpread [data-spread]').forEach(function(x){ x.classList.toggle('on', x === b); });
+    });
+  });
+  document.getElementById('genMake').addEventListener('click', makeGenPreview);
+  document.getElementById('genReroll').addEventListener('click', function(){
+    if(!genCtx.rows) return;
+    var subj = DB.subjects.find(function(s){ return s.id === genCtx.subjId; });
+    genCtx.rows.forEach(function(r){ r.vals = genVariation(r.target, tpsFor(subj, r.st).length, genCtx.spread); });
+    renderGenPreview();
+    toast('Variasi diacak ulang — rata-rata tetap persis target.');
+  });
+  document.getElementById('genBack').addEventListener('click', function(){
+    document.getElementById('genStep2').style.display = 'none';
+    document.getElementById('genStep1').style.display = '';
+  });
+  document.getElementById('genApply').addEventListener('click', applyGenerator);
+  document.getElementById('cekGoPrint').addEventListener('click', function(){ closeModals(); showView('print'); });
+
+  /* Tombol Cek Siap Cetak di halaman Cetak */
+  var pv = document.getElementById('view-print');
+  var anchor = document.getElementById('schoolWarnPrint');
+  if(pv && anchor){
+    var d = document.createElement('div');
+    d.className = 'card mb';
+    d.style.cssText = 'border-color:var(--amber-mid);padding:14px 18px';
+    d.innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:230px"><b>Sudah lengkap semua?</b><div class="small muted">Periksa dulu yang masih kosong sebelum mencetak — satu tombol mengecek profil sekolah, identitas, TP, nilai, kokurikuler, ekskul, absensi, catatan, dan naik kelas.</div></div>' +
+      '<button class="btn btn-amber" id="btnCekPrint">Cek Siap Cetak</button></div>';
+    pv.insertBefore(d, anchor);
+    document.getElementById('btnCekPrint').addEventListener('click', runCekCetak);
+  }
+
+  renderCekCard();
+  renderPwaCard();
 });
 </script>
 </body>
