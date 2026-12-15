@@ -2587,7 +2587,7 @@ function exportExcel(){
       return '<tr><td>' + (r.avg!=null?r.rank:'') + '</td><td>' + esc(r.st.name) + '</td><td>' + esc(r.st.nis||'') + '</td>' +
         r.scores.map(function(v){ return '<td>' + (v==null?'':fmt(v).replace(',','.')) + '</td>'; }).join('') +
         '<td>' + (r.avg==null?'':fmt(r.avg).replace(',','.')) + '</td></tr>';
-    }).join('') + '</table><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>';
+    }).join('') + '</table></body></html>';
   if(downloadFile('Leger_Kelas_' + DB.school.className + '_Semester_' + DB.school.semester + '.xls', html, 'application/vnd.ms-excel')){
     toast('File leger terunduh ✓');
   }
@@ -4892,6 +4892,7 @@ window.addEventListener('error', function(ev){
       'Pesan error: <b>' + esc(ev.message) + '</b><br/>Data Anda <b>tidak hilang</b> — semua tersimpan otomatis di perangkat ini. Coba muat ulang halaman (Ctrl+R) lalu ulangi. Bila error yang sama muncul lagi, unduh Backup dari menu Data &amp; Backup, lalu laporkan pesan error ini lewat tombol Lapor Bug.', null);
   } catch(e){}
 });
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
 </html>
