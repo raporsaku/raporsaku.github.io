@@ -610,8 +610,8 @@
           <textarea id="set-descLead" rows="2" placeholder="{nama} menunjukkan penguasaan yang sangat baik dalam {tp}."></textarea>
           <p class="small muted" style="margin-top:4px">Dipakai deskripsi otomatis di rapor. Tulis <span class="kbd">{nama}</span> untuk nama depan anak dan <span class="kbd">{tp}</span> untuk tujuan pembelajaran dengan nilai tertinggi. Kosongkan untuk memakai kalimat bawaan.</p></div>
         <div class="field"><label>Nama orang tua yang tampil di rapor &amp; surat</label>
-          <select id="set-parentDisplay"><option value="keduanya">Ayah dan Ibu</option><option value="ayah">Ayah saja</option><option value="ibu">Ibu saja</option><option value="wali">Wali (bila ada)</option></select>
-          <p class="small muted" style="margin-top:4px">Dipakai di dokumen identitas, surat pindah, dan keterangan orang tua/wali.</p></div>
+          <select id="set-parentDisplay"><option value="kosong">Dikosongkan — tulis tangan saat tanda tangan</option><option value="keduanya">Ayah dan Ibu</option><option value="ayah">Ayah saja</option><option value="ibu">Ibu saja</option><option value="wali">Wali (bila ada)</option></select>
+          <p class="small muted" style="margin-top:4px">Nama di bawah tanda tangan <b>Orang Tua/Wali</b> pada rapor selalu dikosongkan untuk ditulis tangan saat penandatanganan — karena ada siswa yang hanya punya ibu, hanya ayah, atau diasuh wali. Pilihan ini mengatur nama orang tua/wali yang <i>tercetak</i> di surat pindah; pilih “Dikosongkan” bila di sana pun nama mau ditulis tangan.</p></div>
         <div class="field"><label>Teks footer dokumen cetak (opsional)</label>
           <input id="set-docFooter" placeholder="mis. Dokumen ini diterbitkan oleh SDN 01 Sukamaju" />
           <p class="small muted" style="margin-top:4px">Tampil kecil di kiri bawah setiap halaman cetak. Nomor halaman tampil otomatis di kanan bawah.</p></div>
@@ -1711,7 +1711,8 @@ function subjDisplayName(s){
   return s.name;
 }
 function parentNamesText(st){
-  var mode = (DB.settings && DB.settings.parentDisplay) || 'keduanya';
+  var mode = (DB.settings && DB.settings.parentDisplay) || 'kosong';
+  if(mode === 'kosong') return '';
   if(mode === 'ayah') return st.father || st.guardian || st.mother || '-';
   if(mode === 'ibu') return st.mother || st.guardian || st.father || '-';
   if(mode === 'wali') return st.guardian || st.father || st.mother || '-';
@@ -1763,7 +1764,7 @@ function defaultDB(){
       principal:'Bambang Sutrisno, S.Pd., M.Pd.', principalNip:'', teacher:'Ani Rahayu, S.Pd.', teacherNip:'',
       className:'1B', grade:1, phase:'A', semester:1, year:'2025/2026', placeDate:'Sukamaju, 19 Desember 2025',
       logo:'', sigPrincipal:'', sigTeacher:'' },
-    settings: { kktp:70, wSLM:25, wSTS:25, wSAS:50, noScore:false, paper:'A4', noteStyle:'saran', descLead:'', parentDisplay:'keduanya', docFooter:'', seniBranch:'Musik', bugisPreset:false, mulokPresetId:'', mulokPresetSubjId:'' },
+    settings: { kktp:70, wSLM:25, wSTS:25, wSAS:50, noScore:false, paper:'A4', noteStyle:'saran', descLead:'', parentDisplay:'kosong', docFooter:'', seniBranch:'Musik', bugisPreset:false, mulokPresetId:'', mulokPresetSubjId:'' },
     subjects: subs,
     relTPs: defaultRelTPs(),
     projek: [],
@@ -1790,7 +1791,7 @@ function migrateDB(){
   DB.settings.paper = 'A4'; /* semua dokumen rapor dikunci ke A4 portrait */
   if(!DB.settings.noteStyle) DB.settings.noteStyle = 'saran';
   if(DB.settings.descLead===undefined) DB.settings.descLead = '';
-  if(!DB.settings.parentDisplay) DB.settings.parentDisplay = 'keduanya';
+  if(!DB.settings.parentDisplay) DB.settings.parentDisplay = 'kosong';
   if(DB.settings.docFooter===undefined) DB.settings.docFooter = '';
   if(!DB.settings.seniBranch) DB.settings.seniBranch = 'Musik';
   if(DB.settings.bugisPreset===undefined) DB.settings.bugisPreset = !!findBugisSubj();
@@ -2555,12 +2556,16 @@ function signsHTML(leftLabel){
 }
 function signsWithParentHTML(st){
   var s = DB.school;
-  var parentName = st ? parentNamesText(st) : '-';
-  var parentLine = (parentName && parentName !== '-') ? '<b><u>' + esc(parentName) + '</u></b>' : '( ................................ )';
-  return '<div class="signs signs-3">' +
-    '<div class="sig">Mengetahui,<br/>Orang Tua/Wali,' + sigSpaceHTML('') + parentLine + '</div>' +
-    '<div class="sig">&nbsp;<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div>' +
-    '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>';
+  /* Tata letak: baris atas Orang Tua/Wali (kiri) sejajar Wali Kelas (kanan, lengkap tempat/tanggal);
+     Kepala Sekolah di tengah bawah dengan label Mengetahui.
+     Nama Orang Tua/Wali selalu dikosongkan — ditulis tangan saat tanda tangan,
+     karena tidak semua siswa punya ayah dan ibu (ada yang ibu saja, ayah saja, atau wali). */
+  var parentLine = '( ................................ )';
+  return '<div class="signs">' +
+    '<div class="sig">Orang Tua/Wali,' + sigSpaceHTML('') + parentLine + '</div>' +
+    '<div class="sig">' + esc(s.placeDate) + '<br/>Wali Kelas ' + esc(s.className) + ',' + sigSpaceHTML(s.sigTeacher) + '<b><u>' + esc(s.teacher) + '</u></b><br/>NIP. ' + esc(s.teacherNip || '-') + '</div></div>' +
+    '<div class="signs" style="justify-content:center;margin-top:24px">' +
+    '<div class="sig">Mengetahui,<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div></div>';
 }
 function defaultEmblemSVG(){
   return '<svg width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Logo resmi RaporSaku"><rect width="120" height="120" rx="26" fill="#155E4B"/><path fill="#ffffff" fill-rule="evenodd" d="M32 86V28h26c11 0 19 8 19 18 0 7-4 13-11 16l11 24H63L51.5 65H45v21H32Zm13-46v13h12.5c4 0 6.5-2.8 6.5-6.5S61.5 40 57.5 40H45Z"/><circle cx="90" cy="90" r="14" fill="#E3A008" stroke="#ffffff" stroke-width="3"/><path d="M83.5 90.5l4.5 4.5 8.5-9.5" fill="none" stroke="#155E4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2683,7 +2688,7 @@ function pindahSheet(st, dest){
     '<tr><td>NIS / NISN</td><td>: ' + esc(st.nis||'-') + ' / ' + esc(st.nisn||'-') + '</td></tr>' +
     '<tr><td>Tempat, Tanggal Lahir</td><td>: ' + esc(st.birth||'-') + '</td></tr>' +
     '<tr><td>Kelas</td><td>: ' + esc(s.className) + ' (Fase ' + esc(s.phase) + ')</td></tr>' +
-    '<tr><td>Nama Orang Tua / Wali</td><td>: ' + esc(parentNamesText(st)) + '</td></tr></table>' +
+    '<tr><td>Nama Orang Tua / Wali</td><td>: ' + (parentNamesText(st) ? esc(parentNamesText(st)) : '( ................................ )') + '</td></tr></table>' +
     '<p>Peserta didik tersebut pindah ke <b>' + esc(dest || 'sekolah tujuan') + '</b> atas permintaan orang tua/wali. Selama belajar di sekolah kami, yang bersangkutan berkelakuan baik dan telah menyelesaikan administrasi yang diperlukan.</p>' +
     '<p style="margin-top:10px">Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>' +
     '<div class="signs"><div class="sig"></div><div class="sig">' + esc(s.placeDate) + '<br/>Kepala Sekolah,' + sigSpaceHTML(s.sigPrincipal) + '<b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div></div></div>';
@@ -3780,7 +3785,7 @@ function identitasSiswaSheet(st){
     idRow('Pekerjaan Wali', st.guardianJob) +
     idRow('Alamat Wali', st.guardianAddress || st.address) +
     '</table>' +
-    '<p style="margin-top:10px">Nama orang tua yang ditonjolkan di rapor &amp; surat mengikuti pilihan di menu Pengaturan — saat ini: <b>' + esc(parentNamesText(st)) + '</b>.</p>' +
+    '<p style="margin-top:10px">' + (parentNamesText(st) ? 'Nama orang tua yang ditonjolkan di rapor &amp; surat mengikuti pilihan di menu Pengaturan — saat ini: <b>' + esc(parentNamesText(st)) + '</b>.' : 'Nama di blok tanda tangan Orang Tua/Wali dikosongkan — ditulis tangan saat penandatanganan.') + '</p>' +
     '<div style="display:flex;gap:26px;margin-top:30px;align-items:flex-start">' +
     '<div style="flex:none">' + photo + '</div>' +
     '<div style="flex:1;height:40mm;display:flex;flex-direction:column;justify-content:space-between">' +
@@ -3891,7 +3896,7 @@ printDirect = function(html, baseName){
 /* ---------- Pengaturan v5: deskripsi, orang tua, footer ---------- */
 function syncV5Settings(){
   var d = document.getElementById('set-descLead'); if(d) d.value = DB.settings.descLead || '';
-  var p = document.getElementById('set-parentDisplay'); if(p) p.value = DB.settings.parentDisplay || 'keduanya';
+  var p = document.getElementById('set-parentDisplay'); if(p) p.value = DB.settings.parentDisplay || 'kosong';
   var f = document.getElementById('set-docFooter'); if(f) f.value = DB.settings.docFooter || '';
 }
 var _showViewOrig = showView;
