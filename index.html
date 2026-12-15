@@ -640,6 +640,7 @@
           <button class="btn btn-teal" id="btnBackup">Unduh Backup (JSON)</button>
           <label class="btn btn-ghost" style="margin:0;cursor:pointer">Pulihkan dari File<input type="file" id="fileRestore" accept=".json,application/json" hidden /></label>
         </div>
+        <div id="backupFallback"></div>
         <div style="border-top:1px dashed var(--line-soft);margin-top:16px;padding-top:14px">
           <h3 style="margin-bottom:6px">Zona hati-hati</h3>
           <p class="small muted mb">Hapus semua data dan kembali ke contoh awal. Lakukan hanya jika sudah punya backup.</p>
@@ -2536,11 +2537,45 @@ function renderLeger(){
   wrap.innerHTML = '<div class="card" style="padding:6px 18px;overflow-x:auto"><table class="tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
     '<p class="small faint mt">Angka merah = di bawah KKTP ' + DB.settings.kktp + '. Peringkat dihitung dari rata-rata nilai akhir semua mapel aktif.</p>';
 }
+/* Pemicu unduhan dari URL blob: klik programatik pada tautan nyata yang terpasang di
+   dokumen. Mengembalikan true bila klik terkirim tanpa error. */
+function triggerDownload(url, name){
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a);
+  var ok = true;
+  try { a.click(); }
+  catch(e){
+    try { a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }
+    catch(e2){ ok = false; }
+  }
+  setTimeout(function(){ try { a.remove(); } catch(e){} }, 5000);
+  return ok;
+}
+/* Unduh berkas yang dibuat di browser (blob). Mengembalikan URL blob bila unduhan
+   terpicu, null bila gagal — kegagalan TIDAK diam: baner error tampil di halaman
+   lengkap dengan tautan unduh manual yang bisa diklik langsung oleh pengguna. */
 function downloadFile(name, content, type){
-  var blob = new Blob([content], { type: type || 'application/octet-stream' });
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  var url = null;
+  try {
+    var blob = new Blob([content], { type: type || 'application/octet-stream' });
+    url = URL.createObjectURL(blob);
+    if(!triggerDownload(url, name)) throw new Error('Browser menolak memulai unduhan.');
+    /* URL blob jangan buru-buru dicabut: file besar (backup berisi foto) bisa belum
+       selesai dibaca Chrome bila URL dicabut terlalu cepat — itu salah satu sebab
+       unduhan hilang diam-diam tanpa tercatat di histori unduhan. */
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 120000);
+    return url;
+  } catch(e){
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('error', 'Unduhan tidak dimulai',
+        'File <b>' + esc(name) + '</b> gagal diunduh' + (e && e.message ? ' — ' + esc(e.message) : '') +
+        '. Data Anda tidak berubah dan tidak hilang.' +
+        (url ? ' Coba klik tautan unduh manual ini (klik langsung dari Anda yang memicu unduhannya):' : ' Coba muat ulang halaman lalu ulangi.'),
+        url ? { url: url, name: name, label: 'Unduh ' + name } : null);
+    }
+    return null;
+  }
 }
 function exportExcel(){
   var act = DB.subjects.filter(function(s){ return s.active; });
@@ -2553,8 +2588,9 @@ function exportExcel(){
         r.scores.map(function(v){ return '<td>' + (v==null?'':fmt(v).replace(',','.')) + '</td>'; }).join('') +
         '<td>' + (r.avg==null?'':fmt(r.avg).replace(',','.')) + '</td></tr>';
     }).join('') + '</table><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>';
-  downloadFile('Leger_Kelas_' + DB.school.className + '_Semester_' + DB.school.semester + '.xls', html, 'application/vnd.ms-excel');
-  toast('File leger terunduh ✓');
+  if(downloadFile('Leger_Kelas_' + DB.school.className + '_Semester_' + DB.school.semester + '.xls', html, 'application/vnd.ms-excel')){
+    toast('File leger terunduh ✓');
+  }
 }
 </script>
 
@@ -2771,8 +2807,9 @@ function downloadSheet(html, filename){
   var base = String(filename || 'Dokumen').replace(/\.(pdf|html?|xhtml)$/i, '').replace(/\.+$/, '');
   if(!/^cetak_/i.test(base)) base = 'Cetak_' + base;
   var doc = standalonePrintDoc('<!-- File cetak RaporSaku berakhiran .html — BUKAN PDF. Buka file ini di browser, tekan Ctrl+P, pilih kertas A4, orientasi Portrait (Tegak), skala 100%/Pas, margin Bawaan, lalu cetak atau Simpan sebagai PDF. Jangan mengganti akhiran .html menjadi .pdf. -->' + html, base, false);
-  downloadFile(base + '.html', doc, 'text/html');
-  toast('File cetak (.html) terunduh ✓ Ini BUKAN PDF — buka file .html-nya di browser, lalu tekan Ctrl+P untuk mencetak / Simpan sebagai PDF.');
+  if(downloadFile(base + '.html', doc, 'text/html')){
+    toast('File cetak (.html) terunduh ✓ Ini BUKAN PDF — buka file .html-nya di browser, lalu tekan Ctrl+P untuk mencetak / Simpan sebagai PDF.');
+  }
 }
 function syncPrintPreview(html){
   var pb = document.getElementById('previewBox'); if(pb) pb.innerHTML = html;
@@ -2814,14 +2851,35 @@ function printDirect(html, baseName){
   /* Selalu bangun ulang dari state terbaru (termasuk logo terbaru) tepat sebelum cetak */
   syncPrintPreview(html);
   var base = String(baseName || 'RaporSaku');
-  /* Jalur utama: buka dokumen cetak di TAB BARU lalu picu dialog cetak di sana.
-     Tab baru adalah halaman teratas biasa, jadi dialog cetaknya tidak tertelan diam-diam
-     oleh bingkai/webview tempat halaman aplikasi kebetulan dibuka, dan pratinjau cetaknya
-     hanya memuat lembar dokumen — jauh lebih ringan daripada mencetak seluruh halaman
-     aplikasi yang memuat semua data & foto. */
-  var win = null;
-  try { win = window.open('', '_blank'); } catch(e){ win = null; }
-  if(win){
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch(e){ embedded = true; }
+
+  /* Jalur A — cetak dari HALAMAN INI. CSS @media print sudah menyembunyikan seluruh
+     aplikasi dan hanya menampilkan #printArea yang baru diisi lembar dokumen, jadi
+     dialog cetak browser langsung terbuka tanpa tab baru / pop-up sama sekali.
+     Jalur ini yang utama untuk halaman teratas biasa (Chrome/Edge langsung), karena
+     tidak bergantung pada window.open yang bisa tertelan pemblokir pop-up, pengaya
+     browser, atau jendela aplikasi (PWA) — penyebab tombol cetak “tidak bereaksi”. */
+  function viaPage(){
+    var oldTitle = document.title;
+    document.title = base;
+    var restored = false;
+    function restore(){ if(restored) return; restored = true; document.title = oldTitle; }
+    if(window.addEventListener) window.addEventListener('afterprint', restore);
+    setTimeout(restore, 60000);
+    try { window.focus(); window.print(); }
+    catch(e){ restore(); return false; }
+    var hint = document.getElementById('printHint'); if(hint) hint.style.display = '';
+    toast('Dialog cetak dibuka — pilih printer atau “Simpan sebagai PDF”. Bila tidak muncul, ketuk “Lihat petunjuk cetak”.');
+    return true;
+  }
+  /* Jalur B — dokumen cetak di TAB BARU yang memicu dialog cetaknya sendiri.
+     Dipakai bila halaman ini tertanam di bingkai lain (pratinjau/webview), tempat
+     window.print() dari dalam bingkai sering tertelan tanpa reaksi. */
+  function viaTab(){
+    var win = null;
+    try { win = window.open('', '_blank'); } catch(e){ win = null; }
+    if(!win) return false;
     try {
       win.document.open();
       win.document.write(standalonePrintDoc(html, base, true));
@@ -2829,39 +2887,30 @@ function printDirect(html, baseName){
       try { win.focus(); } catch(e){}
       var hintT = document.getElementById('printHint'); if(hintT) hintT.style.display = '';
       toast('Dokumen cetak dibuka di tab baru — dialog cetak muncul di tab itu. Bila tabnya belum terlihat, periksa tab paling kanan di browser Anda.');
-      return;
+      return true;
     } catch(e){
       try { win.close(); } catch(e2){}
-      win = null;
+      return false;
     }
   }
-  /* Tab baru tidak bisa dibuka. Bila halaman ini sedang tertanam di bingkai lain
-     (webview/iframe), window.print() dari sini memang sering tertelan tanpa reaksi —
-     jangan gagal diam-diam: unduh file cetaknya dan tampilkan petunjuknya. */
-  var embedded = false;
-  try { embedded = window.self !== window.top; } catch(e){ embedded = true; }
-  if(embedded){
+  /* Jalur C — semua jalur dialog gagal: JANGAN diam. Unduh file cetaknya, tampilkan
+     petunjuk, dan pasang baner error yang jelas di halaman. */
+  function viaFile(){
     downloadSheet(html, base);
     showPrintHelp();
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('error', 'Dialog cetak tidak bisa dibuka otomatis',
+        'Browser menolak membuka dialog cetak dari tombol tadi. Sebagai cadangan, <b>file cetak (.html) sudah diunduh</b> — buka file itu di browser, lalu tekan <b>Ctrl+P</b> untuk mencetak atau menyimpannya sebagai PDF. Dokumennya juga tetap tampil di Pratinjau di bawah. Data Anda tidak berubah.', null);
+    }
+  }
+  if(embedded){
+    if(viaTab()) return;
+    viaFile();
     return;
   }
-  /* Halaman teratas biasa dan tab baru terblokir pengaya browser: cetak dari halaman ini. */
-  var oldTitle = document.title;
-  document.title = base;
-  var restored = false;
-  function restore(){ if(restored) return; restored = true; document.title = oldTitle; }
-  if(window.addEventListener) window.addEventListener('afterprint', restore);
-  setTimeout(restore, 60000);
-  var printed = false;
-  try { window.focus(); window.print(); printed = true; } catch(e){ printed = false; }
-  if(!printed){
-    downloadSheet(html, base);
-    showPrintHelp();
-    toast('Dialog cetak tidak bisa dibuka dari sini — file cetak diunduh, ikuti petunjuk di layar.');
-  } else {
-    var hint = document.getElementById('printHint'); if(hint) hint.style.display = '';
-    toast('Dialog cetak dibuka — pilih printer atau “Simpan sebagai PDF”. Bila tidak muncul, ketuk “Lihat petunjuk cetak”.');
-  }
+  if(viaPage()) return;
+  if(viaTab()) return;
+  viaFile();
 }
 /* Bangun lembar per siswa dengan isolasi error: satu data siswa yang rusak tidak boleh
    membatalkan seluruh cetakan satu kelas tanpa suara — lembar lain tetap dicetak dan
@@ -2910,13 +2959,55 @@ function confirmDo(title, text, cb){
 }
 
 /* ================= pengaturan & backup ================= */
+var _backupUrl = null;
 function doBackup(){
-  downloadFile('Backup_RaporSaku_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(DB, null, 2), 'application/json');
-  if(DB.meta){ DB.meta.lastBackup = Date.now(); DB.meta.needBackup = false; }
-  save(true);
-  updateBackupInfo();
-  if(currentView === 'home') renderHome();
-  toast('Backup terunduh ✓ Simpan baik-baik ya — file ini ikut memuat foto siswa.');
+  var name = 'Backup_RaporSaku_' + new Date().toISOString().slice(0,10) + '.json';
+  var json = null;
+  try { json = JSON.stringify(DB, null, 2); }
+  catch(e){
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('error', 'Backup gagal dibuat',
+        'Terjadi error saat menyiapkan file backup: <b>' + esc(e && e.message ? e.message : String(e)) + '</b>. Data Anda masih tersimpan di perangkat ini dan tidak berubah. Coba muat ulang halaman lalu klik Unduh Backup lagi; bila berulang, catat pesan error ini.', null);
+    }
+    return;
+  }
+  if(!json){
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('error', 'Backup gagal dibuat', 'Data backup kosong sehingga tidak ada file yang diunduh. Data Anda tidak berubah — coba muat ulang halaman lalu ulangi.', null);
+    }
+    return;
+  }
+  var url = null, ok = false, errMsg = '';
+  try {
+    if(_backupUrl){ try { URL.revokeObjectURL(_backupUrl); } catch(e){} _backupUrl = null; }
+    url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    _backupUrl = url;
+    ok = triggerDownload(url, name);
+  } catch(e){ errMsg = e && e.message ? e.message : String(e); ok = false; }
+  /* Tautan unduh manual selalu dipasang di kartu Backup: klik langsung dari pengguna
+     adalah pemicu unduhan yang tidak bisa ditelan pemblokir unduhan otomatis. */
+  if(typeof renderBackupFallback === 'function') renderBackupFallback(url, name, json.length, ok);
+  if(ok){
+    if(DB.meta){ DB.meta.lastBackup = Date.now(); DB.meta.needBackup = false; }
+    save(true);
+    updateBackupInfo();
+    if(currentView === 'home') renderHome();
+    toast('Backup terunduh ✓ Simpan baik-baik ya — file ini ikut memuat foto siswa.');
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('info', 'File backup disiapkan & unduhan dimulai',
+        'File <b>' + esc(name) + '</b> (±' + Math.max(1, Math.round(json.length / 1024)) + ' KB) seharusnya sudah masuk histori unduhan Chrome. <b>Bila file-nya tidak ada di sana</b>, klik tautan unduh manual di bawah ini — klik langsung dari Anda yang memicunya.',
+        { url: url, name: name, label: 'Unduh ' + name });
+    }
+  } else {
+    if(typeof showActionBanner === 'function'){
+      showActionBanner('error', 'Unduhan backup tidak dimulai',
+        'Browser tidak memulai unduhan otomatis untuk file <b>' + esc(name) + '</b>' + (errMsg ? ' — ' + esc(errMsg) : '') +
+        '. File backup-nya sendiri berhasil dibuat dan data Anda tidak berubah. Klik tautan unduh manual di bawah ini (klik langsung dari Anda yang memicu unduhannya):',
+        url ? { url: url, name: name, label: 'Unduh ' + name } : null);
+    } else {
+      toast('Unduhan backup tidak dimulai — coba lagi, atau muat ulang halaman.');
+    }
+  }
 }
 function updateBackupInfo(){
   var el = document.getElementById('backupInfo'); if(!el) return;
@@ -4744,6 +4835,62 @@ document.addEventListener('DOMContentLoaded', function(){
 
   renderCekCard();
   renderPwaCard();
+});
+</script>
+<script>
+'use strict';
+/* ================= Baner pesan di halaman + jaring pengaman error =================
+   Kegagalan unduhan/cetak tidak boleh diam lagi: semua kegagalan tampil sebagai
+   baner yang terlihat jelas di halaman, lengkap dengan jalan keluar yang bisa
+   diklik langsung oleh pengguna. */
+function showActionBanner(kind, title, html, action){
+  var old = document.getElementById('actionBanner');
+  if(old) old.remove();
+  var isErr = kind === 'error';
+  var box = document.createElement('div');
+  box.id = 'actionBanner';
+  box.setAttribute('role', 'alert');
+  box.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(680px,94vw);z-index:120;' +
+    'background:' + (isErr ? '#fdf0ec' : '#e9f4ec') + ';border:2px solid ' + (isErr ? '#c0392b' : '#155E4B') + ';' +
+    'border-radius:14px;box-shadow:0 14px 40px rgba(20,25,20,.28);padding:14px 16px;font-family:inherit;color:#1c2420';
+  var act = '';
+  if(action && action.url){
+    act = '<div style="margin-top:10px"><a href="' + action.url + '" download="' + esc(action.name || 'unduhan') + '"' +
+      ' style="display:inline-block;background:#E3A008;color:#1c2420;font-weight:800;font-size:.95rem;padding:11px 18px;border-radius:10px;text-decoration:none">' +
+      esc(action.label || 'Unduh file') + '</a></div>';
+  }
+  box.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start">' +
+    '<span style="width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;background:' + (isErr ? '#c0392b' : '#155E4B') + '">' + (isErr ? '!' : '✓') + '</span>' +
+    '<div style="flex:1;min-width:200px"><b style="font-size:1rem">' + esc(title) + '</b>' +
+    '<div style="font-size:.9rem;line-height:1.5;margin-top:3px">' + html + '</div>' + act + '</div>' +
+    '<button type="button" aria-label="Tutup pesan" style="flex:none;background:transparent;border:1px solid rgba(20,25,20,.25);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;line-height:1">✕</button></div>';
+  box.querySelector('button').addEventListener('click', function(){ box.remove(); });
+  document.body.appendChild(box);
+}
+function renderBackupFallback(url, name, size, ok){
+  var el = document.getElementById('backupFallback');
+  if(!el) return;
+  if(!url){
+    el.innerHTML = '<div style="border:2px solid var(--red);background:var(--red-soft);border-radius:12px;padding:12px 14px;margin-top:14px" class="small"><b>File backup gagal dibuat.</b> Coba muat ulang halaman lalu klik Unduh Backup lagi.</div>';
+    return;
+  }
+  el.innerHTML = '<div style="border:2px solid ' + (ok ? 'var(--teal)' : 'var(--red)') + ';background:var(--card);border-radius:12px;padding:12px 14px;margin-top:14px" class="small">' +
+    '<b>' + (ok ? 'File backup disiapkan:' : 'File backup berhasil dibuat, tetapi unduhan otomatis tidak dimulai:') + '</b> ' + esc(name) + ' (±' + Math.max(1, Math.round((size || 0) / 1024)) + ' KB).' +
+    '<div style="margin-top:8px"><a class="btn btn-amber" href="' + url + '" download="' + esc(name) + '">Unduh file backup ini</a></div>' +
+    '<div class="muted" style="margin-top:8px">Tautan di atas adalah unduh manual: klik bila file tidak muncul di histori unduhan Chrome. Simpan file backup di tempat aman — isinya memuat foto siswa.</div></div>';
+}
+/* Error JavaScript apa pun yang lolos dari klik tombol tampil di halaman, tidak diam. */
+var _errLastMsg = '', _errShownAt = 0;
+window.addEventListener('error', function(ev){
+  try {
+    if(!ev || !ev.message) return;
+    if(/ResizeObserver loop/i.test(ev.message)) return;
+    var now = Date.now();
+    if(ev.message === _errLastMsg && now - _errShownAt < 15000) return;
+    _errLastMsg = ev.message; _errShownAt = now;
+    showActionBanner('error', 'Ada tombol yang gagal jalan',
+      'Pesan error: <b>' + esc(ev.message) + '</b><br/>Data Anda <b>tidak hilang</b> — semua tersimpan otomatis di perangkat ini. Coba muat ulang halaman (Ctrl+R) lalu ulangi. Bila error yang sama muncul lagi, unduh Backup dari menu Data &amp; Backup, lalu laporkan pesan error ini lewat tombol Lapor Bug.', null);
+  } catch(e){}
 });
 </script>
 </body>
