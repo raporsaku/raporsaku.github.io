@@ -1,0 +1,31 @@
+name: Usul Fitur / Perbaikan
+description: Ada fitur yang perlu ditambah atau diubah supaya lebih gampang? Usulkan di sini.
+title: "[Usul] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih usulnya. **Jangan tulis nama siswa, NISN, foto, atau data anak apa pun di usul ini.**
+  - type: input
+    id: judul
+    attributes:
+      label: Fitur yang diusulkan
+      placeholder: Contoh — cetak rapor STS satu kelas
+    validations: { required: true }
+  - type: textarea
+    id: kebutuhan
+    attributes:
+      label: Kenapa fitur ini dibutuhkan?
+      placeholder: Ceritakan pekerjaan guru yang akan terbantu.
+    validations: { required: true }
+  - type: textarea
+    id: bayangan
+    attributes:
+      label: Bayangan cara kerjanya
+      placeholder: Kalau bisa, jelaskan tombol/menu yang diharapkan.
+  - type: input
+    id: kelas
+    attributes:
+      label: Kelas yang Bapak/Ibu ampu
+      placeholder: Contoh — Kelas 4

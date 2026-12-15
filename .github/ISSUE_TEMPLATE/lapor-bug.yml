@@ -1,0 +1,36 @@
+name: Lapor Bug / Kendala
+description: Ada yang error, tidak tampil, atau hasil cetak tidak sesuai? Laporkan di sini.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melapor. **Jangan tulis nama siswa, NISN, foto, atau data anak apa pun di laporan ini.**
+  - type: dropdown
+    id: bagian
+    attributes:
+      label: Bagian yang bermasalah
+      options: [Beranda, Profil Sekolah, Identitas Siswa, Mapel & TP, Input Nilai, Kokurikuler, Ekskul & Absensi, Leger, Cetak / PDF, Sampul & Identitas, Backup, Lainnya]
+    validations: { required: true }
+  - type: textarea
+    id: kejadian
+    attributes:
+      label: Apa yang terjadi?
+      placeholder: Contoh — tombol Cetak Paket tidak membuka dialog cetak.
+    validations: { required: true }
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah sebelum masalah muncul
+      placeholder: 1. Buka menu ... 2. Klik ... 3. Hasilnya ...
+  - type: input
+    id: perangkat
+    attributes:
+      label: Perangkat dan browser
+      placeholder: Contoh — HP Android, Chrome / Laptop Windows, Edge
+  - type: input
+    id: kelas
+    attributes:
+      label: Kelas dan semester
+      placeholder: Contoh — Kelas 1B, Semester 1
