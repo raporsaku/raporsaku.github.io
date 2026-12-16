@@ -263,6 +263,7 @@
   /* ---------- Print sheet ---------- */
   #printArea{display:none}
   .sheet{background:#fff;color:#111;font-family:var(--serif);padding:34px 38px;font-size:12.5px;line-height:1.5}
+  .sheet.identitas-page{padding-top:54px}
   .sheet h1,.sheet h2,.sheet h3{font-family:var(--serif)}
   .kop{text-align:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:16px}
   .kop .sch{font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
@@ -325,6 +326,7 @@
     body>*:not(#printArea){display:none !important}
     #printArea{display:block !important}
     #printArea .sheet{padding:4mm 2mm;page-break-after:auto;break-after:auto;box-shadow:none}
+    #printArea .sheet.identitas-page{padding-top:12mm}
     #printArea .sheet:not(:last-child){page-break-after:always;break-after:page}
     #printArea .sheet:last-child{page-break-after:auto;break-after:auto}
     #printArea .sheet.leger-doc{page:leger}
@@ -4332,7 +4334,7 @@ function idRow(label, val){
 }
 function identitasSekolahSheet(){
   var s = DB.school;
-  return '<div class="sheet"><div style="text-align:center;margin-bottom:18px"><div style="font-size:17px;font-weight:600;letter-spacing:.1em">RAPOR</div>' +
+  return '<div class="sheet identitas-page"><div style="text-align:center;margin-bottom:18px"><div style="font-size:17px;font-weight:600;letter-spacing:.1em">RAPOR</div>' +
     '<div style="font-size:17px;font-weight:600;letter-spacing:.18em">PESERTA DIDIK</div>' +
     '<div style="font-size:15px;font-weight:600;letter-spacing:.12em">SEKOLAH DASAR</div>' +
     '<div style="font-size:14px;font-weight:600">(SD)</div></div>' +
@@ -4347,13 +4349,12 @@ function identitasSekolahSheet(){
     idRow('Kecamatan', s.district) +
     idRow('Kabupaten / Kota', s.city) +
     idRow('Provinsi', s.province) +
-    '</table>' +
-    '<p style="margin-top:16px" class="small">Halaman identitas sekolah — lengkapi datanya di menu Sekolah. NPSN dan NIS/NSS tampil juga di kop dokumen lain.</p></div>';
+    '</table></div>';
 }
 function identitasSiswaSheet(st){
   var s = DB.school;
   var photo = st.photo ? '<img class="idphoto" style="width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;object-fit:cover;object-position:center center;display:block" src="' + st.photo + '" alt="Foto siswa" />' : '<div class="idphoto-empty">Foto<br/>3 × 4</div>';
-  return '<div class="sheet"><div class="sheet-title">Identitas Peserta Didik</div>' +
+  return '<div class="sheet identitas-page"><div class="sheet-title">Identitas Peserta Didik</div>' +
     '<table class="idt">' +
     idRow('Nama Peserta Didik', st.name) +
     idRow('NIS / NISN', (st.nis || '-') + ' / ' + (st.nisn || '-')) +
