@@ -4373,7 +4373,6 @@ function identitasSiswaSheet(st){
     idRow('Pekerjaan Wali', st.guardianJob) +
     idRow('Alamat Wali', st.guardianAddress || st.address) +
     '</table>' +
-    '<p style="margin-top:10px">' + (parentNamesText(st) ? 'Nama orang tua yang ditonjolkan di rapor &amp; surat mengikuti pilihan di menu Pengaturan — saat ini: <b>' + esc(parentNamesText(st)) + '</b>.' : 'Nama di blok tanda tangan Orang Tua/Wali dikosongkan — ditulis tangan saat penandatanganan.') + '</p>' +
     '<div style="display:flex;width:100%;box-sizing:border-box;justify-content:flex-end;gap:6mm;margin-top:30px;align-items:flex-start;break-inside:avoid;page-break-inside:avoid">' +
     '<div style="flex:none;margin:0;padding:0">' + photo + '</div>' +
     '<div style="flex:none;width:68mm;height:40mm;display:flex;flex-direction:column;justify-content:space-between;text-align:left">' +
@@ -4412,7 +4411,7 @@ function rekapSheet(kind){
     '<div class="sheet-title">Rekap Nilai ' + esc(kind === 'seni' ? subjDisplayName(subj) : subj.name) + '</div>' +
     '<div class="sheet-sub">Kelas ' + esc(s.className) + ' · Semester ' + s.semester + ' · Tahun Pelajaran ' + esc(s.year) + ' · KKTP ' + DB.settings.kktp + '</div>' +
     '<table class="pt"><tr><th>No</th><th>Nama Siswa</th>' + (kind === 'agama' ? '<th>Agama Siswa</th>' : '') + '<th>Rata-rata Sumatif TP</th><th>LM / STS</th><th>SAS</th><th>Nilai Akhir</th></tr>' + rows + '</table>' +
-    (kind === 'seni' ? '<p style="margin-top:10px">Cabang seni yang diajarkan: <b>Seni ' + esc(DB.settings.seniBranch || 'Musik') + '</b> — ganti cabangnya di menu Mapel &amp; TP.</p>' : '<p style="margin-top:10px">Nilai Agama dihitung dari TP agama masing-masing siswa (6 agama tersedia di menu Mapel &amp; TP).</p>') +
+    (kind === 'seni' ? '<p style="margin-top:10px">Cabang seni yang diajarkan: <b>Seni ' + esc(DB.settings.seniBranch || 'Musik') + '</b>.</p>' : '') +
     signsHTML('') + '</div>';
 }
 
