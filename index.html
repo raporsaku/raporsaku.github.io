@@ -486,6 +486,7 @@
       <a class="btn btn-ghost" href="https://github.com/raporsaku/raporsaku.github.io/raw/main/Template-Impor-RaporSaku.xlsx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Unduh Template Excel Impor</a>
       <button class="btn btn-ghost" id="btnBulk">Tempel Banyak Nama</button>
       <button class="btn btn-ghost" id="btnBulkPhotos">Unggah Banyak Foto</button>
+      <button class="btn btn-red" id="btnRedAll">Latar Merah Semua Foto</button>
       <span class="chip grey" id="studentCount"></span>
     </div>
     <p class="small muted mb">Pakai template? <b>Isi sheet SISWA dan NILAI di Excel, lalu impor di sini</b> lewat tombol “Impor Sekaligus (Tempel / Excel)”. Hapus baris CONTOH di template sebelum impor, dan jangan isi NIK anak.</p>
@@ -718,6 +719,11 @@
         </div>
       </div>
       <p class="small faint" style="margin-top:6px">Foto dipotong persegi di tengah &amp; diperkecil otomatis (maks 400×400). Foto hanya tersimpan di perangkat ini — tidak diunggah ke server mana pun.</p>
+      <label style="display:flex;gap:7px;align-items:flex-start;font-weight:600;color:var(--ink);margin:8px 0 0;cursor:pointer">
+        <input type="checkbox" id="msPhotoRed" style="width:auto;margin-top:3px" />
+        <span>Beri latar merah pada foto ini</span>
+      </label>
+      <p class="small faint" style="margin-top:4px">Latar diganti otomatis dengan mengenali warna dari tepi foto — paling rapi untuk foto berlatar polos satu warna. Foto berlatar ramai tidak bisa diganti bersih secara otomatis, hasilnya bisa kurang rapi; periksa pratinjaunya di atas sebelum menyimpan.</p>
     </div>
     <div class="grid g2">
       <div class="field"><label>NIS</label><input id="ms-nis" /></div>
@@ -784,12 +790,29 @@
 
 <!-- Modal unggah banyak foto -->
 <div class="modal-bg" id="modalPhotos">
-  <div class="modal">
+  <div class="modal" style="max-width:660px">
     <h3>Unggah Banyak Foto Siswa</h3>
-    <p class="hint">Pilih beberapa foto sekaligus dari galeri/HP. Nama file harus sama dengan nama siswa, misalnya <span class="kbd">Andini Prameswari.jpg</span>. Foto otomatis dipotong persegi &amp; diperkecil, dan hanya tersimpan di perangkat ini — tidak diunggah ke server mana pun.</p>
+    <p class="hint">Pilih beberapa foto sekaligus dari galeri/HP. Nama file bisa berupa <b>nomor urut</b> sesuai urutan siswa di daftar — misalnya <span class="kbd">1.jpg</span>, <span class="kbd">02.png</span>, atau <span class="kbd">3 - Andini.jpg</span> — atau <b>nama siswa</b>, misalnya <span class="kbd">Andini Prameswari.jpg</span>. Sesudah dipilih, Anda melihat dulu <b>pratinjau pasangannya</b>: periksa, ubah lewat daftar di tiap baris bila ada yang keliru, lalu ketuk <b>Pasang Foto</b>. Foto dipotong persegi &amp; diperkecil otomatis, dan hanya tersimpan di perangkat ini — tidak diunggah ke server mana pun.</p>
+    <label style="display:flex;gap:7px;align-items:flex-start;font-weight:600;color:var(--ink);margin:0 0 10px;cursor:pointer">
+      <input type="checkbox" id="bulkRedChk" checked style="width:auto;margin-top:3px" />
+      <span>Beri latar merah pada foto yang dipasang <span class="small muted" style="font-weight:400">(berlaku saat foto dipilih — centang dulu, baru pilih foto)</span></span>
+    </label>
     <label class="btn btn-teal" style="margin:0;cursor:pointer">Pilih Foto-foto<input type="file" id="bulkPhotoFiles" accept="image/*" multiple hidden /></label>
     <div id="bulkPhotoResult" class="mt"></div>
-    <div class="row-btns mt"><button class="btn btn-ghost" data-close>Selesai</button></div>
+    <div class="row-btns mt">
+      <button class="btn btn-amber" id="bulkApplyBtn" style="display:none">Pasang Foto</button>
+      <button class="btn btn-ghost" data-close>Tutup</button>
+    </div>
+    <div style="border-top:1px dashed var(--line-soft);margin-top:16px;padding-top:14px">
+      <h4 style="margin-bottom:6px">Foto sudah terpasang? Ganti latarnya semua jadi merah</h4>
+      <p class="small muted mb">Satu klik mengganti latar <b>semua foto siswa yang sudah terpasang</b> menjadi merah. Hasilnya tersimpan dan langsung tampil di daftar siswa, sampul, halaman identitas, dan buku induk.</p>
+      <button class="btn btn-red" id="btnRedAllModal">Ganti Semua Latar Jadi Merah</button>
+      <div id="redAllResult" class="mt"></div>
+    </div>
+    <div class="note-box mt">
+      <b>Soal latar merah, jujur saja:</b><br/>
+      <span class="small">Latar diganti otomatis dengan mengenali warna latar dari tepi foto. Cara ini bekerja baik pada foto <b>berlatar polos satu warna</b> (tembok, kain, latar studio). Foto berlatar ramai — di kelas, di halaman, banyak benda dan warna — <b>tidak bisa diganti bersih secara otomatis</b>. Untuk foto seperti itu aplikasi tetap memasang hasil terbaik yang bisa dibuat, tetapi tepian rambut/bahu bisa tampak kurang rapi atau sebagian latar tertinggal. Periksa hasilnya pada gambar kecil hasil pemasangan atau di daftar siswa; untuk hasil paling rapi, pakai foto berlatar polos.</span>
+    </div>
   </div>
 </div>
 
@@ -2241,7 +2264,7 @@ function renderStudents(){
     '<p class="small faint mt">Di layar HP, geser tabel ini ke samping bila perlu — atau sunting data lewat tombol Sunting.</p>';
   wrap.querySelectorAll('[data-edit-student]').forEach(function(b){ b.addEventListener('click', function(){ openStudentModal(b.getAttribute('data-edit-student')); }); });
 }
-var msPhoto = '';
+var msPhoto = '', msPhotoOrig = '';
 function refreshMsPhoto(){
   var img = document.getElementById('msPhotoImg'), del = document.getElementById('msPhotoDel'), emp = document.getElementById('msPhotoEmpty');
   if(!img) return;
@@ -2271,6 +2294,8 @@ function openStudentModal(id){
   document.getElementById('ms-address').value = st ? (st.address||'') : '';
   document.getElementById('ms-guardianAddress').value = st ? (st.guardianAddress||'') : '';
   msPhoto = st ? (st.photo||'') : '';
+  msPhotoOrig = msPhoto;
+  var msRedChk = document.getElementById('msPhotoRed'); if(msRedChk) msRedChk.checked = false;
   refreshMsPhoto();
   document.getElementById('msDelete').style.display = st ? '' : 'none';
   openModal('modalStudent');
@@ -3474,45 +3499,212 @@ function setImpPane(mode){
 }
 
 /* ================= Foto siswa ================= */
-function processPhoto(file, cb){
+var RED_RGB = [227, 6, 19]; /* merah latar pas foto */
+
+/* Ganti latar foto pada canvas menjadi merah. Warna latar dikenali dari tepi
+   foto: flood-fill dari pinggir memakai warna acuan rata-rata empat sudut.
+   Mengembalikan true bila latar tampak TIDAK polos (kurang dari 60% piksel
+   tepi dekat warna acuan) — hasil untuk foto seperti itu dipasang apa adanya
+   sebagai hasil terbaik, tetapi mungkin kurang rapi. */
+function redBgCanvas(c){
+  var w = c.width, h = c.height; if(!w || !h) return true;
+  var ctx = c.getContext('2d'), id;
+  try { id = ctx.getImageData(0, 0, w, h); } catch(e){ return true; }
+  var d = id.data, n = w * h;
+  function px(i){ var o = i * 4; return [d[o], d[o + 1], d[o + 2]]; }
+  function dist2(a, b){ var dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return dr * dr + dg * dg + db * db; }
+  var ref = [0, 0, 0], cnt = 0, P = Math.min(6, w, h), corners = [[0, 0], [w - P, 0], [0, h - P], [w - P, h - P]];
+  corners.forEach(function(cn){
+    for(var y = cn[1]; y < cn[1] + P; y++) for(var x = cn[0]; x < cn[0] + P; x++){ var p = px(y * w + x); ref[0] += p[0]; ref[1] += p[1]; ref[2] += p[2]; cnt++; }
+  });
+  if(cnt){ ref = [ref[0] / cnt, ref[1] / cnt, ref[2] / cnt]; }
+  var TOL2 = 52 * 52;
+  var edgeTot = 0, edgeHit = 0, i, x, y;
+  for(x = 0; x < w; x++){ edgeTot += 2; if(dist2(px(x), ref) < TOL2) edgeHit++; if(dist2(px((h - 1) * w + x), ref) < TOL2) edgeHit++; }
+  for(y = 1; y < h - 1; y++){ edgeTot += 2; if(dist2(px(y * w), ref) < TOL2) edgeHit++; if(dist2(px(y * w + w - 1), ref) < TOL2) edgeHit++; }
+  var messy = edgeTot ? (edgeHit / edgeTot) < 0.6 : true;
+  var fill = new Uint8Array(n), stack = [];
+  function seed(i){ if(!fill[i] && dist2(px(i), ref) < TOL2){ fill[i] = 1; stack.push(i); } }
+  for(x = 0; x < w; x++){ seed(x); seed((h - 1) * w + x); }
+  for(y = 0; y < h; y++){ seed(y * w); seed(y * w + w - 1); }
+  while(stack.length){
+    i = stack.pop(); x = i % w; y = (i / w) | 0;
+    if(x > 0) seed(i - 1);
+    if(x < w - 1) seed(i + 1);
+    if(y > 0) seed(i - w);
+    if(y < h - 1) seed(i + w);
+  }
+  for(i = 0; i < n; i++){
+    if(fill[i]){ var o = i * 4; d[o] = RED_RGB[0]; d[o + 1] = RED_RGB[1]; d[o + 2] = RED_RGB[2]; }
+  }
+  /* haluskan tepi: piksel di samping area merah yang warnanya masih dekat latar dibaurkan separuh */
+  var TOLB2 = TOL2 * 4;
+  for(y = 0; y < h; y++) for(x = 0; x < w; x++){
+    i = y * w + x; if(fill[i]) continue;
+    var adj = (x > 0 && fill[i - 1]) || (x < w - 1 && fill[i + 1]) || (y > 0 && fill[i - w]) || (y < h - 1 && fill[i + w]);
+    if(adj && dist2(px(i), ref) < TOLB2){ var o2 = i * 4; d[o2] = (d[o2] + RED_RGB[0]) / 2; d[o2 + 1] = (d[o2 + 1] + RED_RGB[1]) / 2; d[o2 + 2] = (d[o2 + 2] + RED_RGB[2]) / 2; }
+  }
+  ctx.putImageData(id, 0, 0);
+  return messy;
+}
+
+/* Olah file foto: potong persegi, perkecil, opsional latar merah.
+   cb menerima {data, messy} atau null bila file tidak bisa dibaca. */
+function processPhoto(file, cb, opts){
+  opts = opts || {};
   var url = URL.createObjectURL(file);
   var img = new Image();
   img.onload = function(){
     try {
-      var size = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
-      var sx = ((img.naturalWidth || img.width) - size) / 2, sy = ((img.naturalHeight || img.height) - size) / 2;
+      var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+      var size = Math.min(W, H);
+      var sx = (W - size) / 2, sy = (H - size) / 2;
       var out = Math.min(400, size);
       var c = document.createElement('canvas'); c.width = out; c.height = out;
       c.getContext('2d').drawImage(img, sx, sy, size, size, 0, 0, out, out);
       URL.revokeObjectURL(url);
-      cb(c.toDataURL('image/jpeg', 0.8));
+      var messy = opts.red ? redBgCanvas(c) : false;
+      cb({ data: c.toDataURL('image/jpeg', 0.85), messy: messy });
     } catch(e){ URL.revokeObjectURL(url); cb(null); }
   };
   img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
   img.src = url;
 }
-function handleBulkPhotos(files){
+
+/* Olah foto yang sudah tersimpan (data URL), misalnya untuk latar merah massal. */
+function processStoredPhoto(dataUrl, red, cb){
+  var img = new Image();
+  img.onload = function(){
+    try {
+      var c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      var messy = red ? redBgCanvas(c) : false;
+      cb({ data: c.toDataURL('image/jpeg', 0.85), messy: messy });
+    } catch(e){ cb(null); }
+  };
+  img.onerror = function(){ cb(null); };
+  img.src = dataUrl;
+}
+
+function lettersOnly(s){ return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+
+/* Cocokkan satu nama file (tanpa ekstensi) ke siswa: pertama dari nama siswa
+   pada nama file, lalu dari nomor urut (1, 02, 3, …) ke urutan daftar siswa. */
+function matchBulkFile(base){
+  var students = DB.students;
+  var key = lettersOnly(base);
+  if(key.length >= 3){
+    var st = students.find(function(s){ return lettersOnly(s.name) === key; });
+    if(st) return { student: st, via: 'nama file sama dengan nama siswa' };
+    st = students.find(function(s){ var nk = lettersOnly(s.name); return nk.length >= 4 && key.length >= 4 && (nk.indexOf(key) === 0 || key.indexOf(nk) === 0); });
+    if(st) return { student: st, via: 'nama file mirip nama siswa' };
+  }
+  var groups = base.match(/\d+/g);
+  if(groups){
+    for(var gi = 0; gi < groups.length; gi++){
+      var num = parseInt(groups[gi], 10);
+      if(num >= 1 && num <= students.length) return { student: students[num - 1], via: 'nomor urut ' + num + ' pada nama file' };
+    }
+    return { reason: 'nomor pada nama file (' + groups[0] + ') melebihi jumlah siswa (' + students.length + ')' };
+  }
+  return { reason: 'nama file tidak memuat nomor urut maupun nama siswa yang cocok' };
+}
+
+var bulkPlan = [];
+function buildBulkPlan(files){
   var res = document.getElementById('bulkPhotoResult');
   var queue = Array.prototype.slice.call(files || []);
-  var matched = [], unmatched = [];
+  bulkPlan = [];
+  document.getElementById('bulkApplyBtn').style.display = 'none';
   if(!queue.length) return;
+  if(!DB.students.length){ res.innerHTML = '<p class="small" style="color:var(--red)">Belum ada data siswa — tambahkan atau impor siswa dulu, baru unggah fotonya.</p>'; return; }
   res.innerHTML = '<p class="small muted">Memproses ' + queue.length + ' foto…</p>';
+  var red = document.getElementById('bulkRedChk').checked;
+  var claimed = {};
   function next(){
-    if(!queue.length){
-      save(); renderStudents();
-      res.innerHTML = '<p class="small" style="margin-bottom:6px"><b>Selesai:</b> ' + matched.length + ' foto terpasang' + (unmatched.length ? ', ' + unmatched.length + ' tidak cocok' : '') + '.</p>' +
-        (matched.length ? '<p class="small muted">Terpasang untuk: ' + matched.map(esc).join(', ') + '</p>' : '') +
-        (unmatched.length ? '<p class="small" style="color:var(--red)">Tidak cocok (nama file tidak sama dengan nama siswa mana pun): ' + unmatched.map(esc).join(', ') + '</p>' : '');
+    if(!queue.length){ renderBulkPreview(); return; }
+    var f = queue.shift();
+    var base = f.name.replace(/\.[^.]+$/, '');
+    var m = matchBulkFile(base);
+    var item = { fileName: f.name, data: null, messy: false, studentId: '', note: '', fail: '' };
+    if(m.student){
+      if(claimed[m.student.id]) item.note = 'Siswa ' + m.student.name + ' sudah dipasangkan dengan file “' + claimed[m.student.id] + '”. Pilih siswa lain di daftar baris ini, atau biarkan “Lewati” agar file ini tidak dipasang.';
+      else { claimed[m.student.id] = f.name; item.studentId = m.student.id; item.note = 'Cocok otomatis: ' + m.via + '.'; }
+    } else item.note = 'Tidak ketemu pasangannya: ' + m.reason + '. Pilih siswanya sendiri di daftar baris ini, atau biarkan “Lewati”.';
+    processPhoto(f, function(r){
+      if(r){ item.data = r.data; item.messy = r.messy; }
+      else item.fail = 'File tidak bisa dibaca browser ini — kemungkinan format HEIC (bawaan iPhone) atau file rusak. Simpan ulang sebagai JPG/PNG, lalu pilih lagi.';
+      bulkPlan.push(item); next();
+    }, { red: red });
+  }
+  next();
+}
+function renderBulkPreview(){
+  var res = document.getElementById('bulkPhotoResult');
+  var applyBtn = document.getElementById('bulkApplyBtn');
+  if(!bulkPlan.length){ res.innerHTML = ''; applyBtn.style.display = 'none'; return; }
+  var rows = bulkPlan.map(function(it, i){
+    if(it.fail) return '<div class="checkline"><span class="ic" style="background:var(--bg2);color:var(--red)">!</span><div style="flex:1;min-width:160px"><b>' + esc(it.fileName) + '</b><div class="small" style="color:var(--red)">' + esc(it.fail) + '</div></div></div>';
+    var st = DB.students.find(function(s){ return s.id === it.studentId; });
+    var opts = '<option value="">— Lewati file ini —</option>' + DB.students.map(function(s, si){ return '<option value="' + s.id + '"' + (s.id === it.studentId ? ' selected' : '') + '>' + (si + 1) + '. ' + esc(s.name) + '</option>'; }).join('');
+    return '<div class="checkline" style="flex-wrap:wrap"><img src="' + it.data + '" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none" /><div style="flex:1;min-width:170px"><b>' + esc(it.fileName) + '</b><div class="small muted">' + esc(it.note) + (st && st.photo ? ' Foto lama siswa ini akan diganti.' : '') + (it.messy ? ' <b>Perhatian:</b> latar foto ini tampak tidak polos — hasil latar merahnya mungkin kurang rapi, periksa sesudah dipasang.' : '') + '</div></div><select data-bulk-sel="' + i + '" style="max-width:240px;flex:1;min-width:170px">' + opts + '</select></div>';
+  }).join('');
+  var okCount = bulkPlan.filter(function(it){ return !it.fail; }).length;
+  res.innerHTML = '<p class="small" style="margin-bottom:4px"><b>Pratinjau pasangan foto → siswa</b> (' + okCount + ' foto siap). Periksa tiap baris, lalu ketuk <b>Pasang Foto</b> di bawah. Baris yang dibiarkan “Lewati” tidak dipasang.</p>' + rows;
+  applyBtn.style.display = '';
+  applyBtn.textContent = 'Pasang Foto (' + okCount + ')';
+}
+function applyBulkPlan(){
+  var res = document.getElementById('bulkPhotoResult');
+  var applied = [], skipped = [], used = {};
+  bulkPlan.forEach(function(it, i){
+    if(it.fail){ skipped.push(it.fileName + ' — ' + it.fail); return; }
+    var sel = document.querySelector('[data-bulk-sel="' + i + '"]');
+    var sid = sel ? sel.value : it.studentId;
+    if(!sid){ skipped.push(it.fileName + ' — dilewati (siswanya tidak dipilih)'); return; }
+    var st = DB.students.find(function(s){ return s.id === sid; });
+    if(!st){ skipped.push(it.fileName + ' — siswa tidak ditemukan'); return; }
+    if(used[sid]){ skipped.push(it.fileName + ' — siswa ' + st.name + ' sudah dipasangi file lain di daftar ini'); return; }
+    used[sid] = true; st.photo = it.data;
+    applied.push(st.name + (it.messy ? ' (latar tidak polos — periksa hasilnya)' : ''));
+  });
+  bulkPlan = [];
+  document.getElementById('bulkApplyBtn').style.display = 'none';
+  if(applied.length){ save(); renderStudents(); }
+  res.innerHTML = '<p class="small" style="margin-bottom:6px"><b>Selesai:</b> ' + applied.length + ' foto terpasang' + (skipped.length ? ', ' + skipped.length + ' tidak terpasang' : '') + '.</p>' +
+    (applied.length ? '<p class="small muted">Terpasang untuk: ' + applied.map(esc).join(', ') + '</p>' : '') +
+    (skipped.length ? '<div class="small" style="color:var(--red);margin-top:6px"><b>Tidak terpasang:</b><ul style="margin:4px 0 0 16px;padding:0">' + skipped.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '') +
+    '<p class="small muted" style="margin-top:6px">Periksa hasilnya pada gambar kecil di daftar siswa, atau buka menu Rapor &amp; Cetak untuk melihat foto di sampul dan halaman identitas.</p>';
+  toast(applied.length ? applied.length + ' foto terpasang ✓' : 'Tidak ada foto yang terpasang.');
+}
+
+/* Satu klik: ganti latar SEMUA foto siswa yang sudah terpasang menjadi merah.
+   Hasil terbaik tetap dipasang walau latar asli tidak polos; nama siswa yang
+   latarnya tidak polos dilaporkan supaya guru bisa memeriksa hasilnya. */
+function applyRedToAll(){
+  var res = document.getElementById('redAllResult');
+  var targets = DB.students.filter(function(s){ return !!s.photo; });
+  if(!targets.length){ res.innerHTML = '<p class="small muted">Belum ada foto siswa yang terpasang — unggah foto dulu (sekaligus di atas, atau satu-satu lewat tombol Sunting pada siswa).</p>'; return; }
+  var btns = [document.getElementById('btnRedAll'), document.getElementById('btnRedAllModal')];
+  btns.forEach(function(b){ if(b) b.disabled = true; });
+  var doneSt = [], messyNames = [], failed = [], i = 0;
+  function next(){
+    if(i >= targets.length){
+      btns.forEach(function(b){ if(b) b.disabled = false; });
+      if(doneSt.length){ save(); renderStudents(); }
+      res.innerHTML = '<p class="small" style="margin-bottom:6px"><b>Selesai:</b> latar ' + doneSt.length + ' foto diganti merah dan tersimpan — langsung tampil di daftar siswa, sampul, halaman identitas, dan buku induk.</p>' +
+        (messyNames.length ? '<p class="small" style="margin-bottom:6px"><b>Hasil terbaik tetap dipasang</b> untuk ' + messyNames.length + ' foto berlatar tidak polos (' + messyNames.map(esc).join(', ') + ') — tepian fotonya mungkin kurang rapi. Periksa lewat gambar kecil di bawah ini; bila kurang bagus, ganti foto siswa itu dengan foto berlatar polos, lalu ulangi tombol ini.</p>' : '') +
+        (failed.length ? '<p class="small" style="color:var(--red)">Gagal dibaca: ' + failed.map(esc).join(', ') + '.</p>' : '') +
+        (doneSt.length ? '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' + doneSt.map(function(st){ return '<div style="text-align:center;width:64px"><img src="' + st.photo + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px" /><div class="small faint" style="margin-top:2px">' + esc(String(st.name || '').split(' ')[0]) + '</div></div>'; }).join('') + '</div>' : '') +
+        '<p class="small muted" style="margin-top:8px">Tidak jadi? Ketuk tombol <b>↩ Urungkan</b> di Beranda untuk mengembalikan foto seperti sebelumnya.</p>';
+      if(doneSt.length) toast('Latar merah selesai: ' + doneSt.length + ' foto ✓');
       return;
     }
-    var f = queue.shift();
-    var key = normName(f.name.replace(/\.[^.]+$/, ''));
-    var st = DB.students.find(function(s){ return normName(s.name) === key; });
-    if(!st) st = DB.students.find(function(s){ var nk = normName(s.name); return nk.length >= 5 && key.length >= 5 && (nk.indexOf(key) === 0 || key.indexOf(nk) === 0); });
-    if(!st){ unmatched.push(f.name); next(); return; }
-    processPhoto(f, function(data){
-      if(data){ st.photo = data; matched.push(st.name); }
-      else unmatched.push(f.name + ' (gagal dibaca)');
+    var st = targets[i++];
+    res.innerHTML = '<p class="small muted">Mengganti latar foto ' + i + ' dari ' + targets.length + ' (' + esc(st.name) + ')…</p>';
+    processStoredPhoto(st.photo, true, function(r){
+      if(r){ st.photo = r.data; doneSt.push(st); if(r.messy) messyNames.push(st.name); }
+      else failed.push(st.name);
       next();
     });
   }
@@ -3542,22 +3734,45 @@ document.addEventListener('DOMContentLoaded', function(){
   });
   document.getElementById('impApply').addEventListener('click', applyImport);
   document.getElementById('btnBulkPhotos').addEventListener('click', function(){
+    bulkPlan = [];
     document.getElementById('bulkPhotoResult').innerHTML = '';
+    document.getElementById('bulkApplyBtn').style.display = 'none';
     openModal('modalPhotos');
   });
   document.getElementById('bulkPhotoFiles').addEventListener('change', function(e){
-    handleBulkPhotos(e.target.files);
+    buildBulkPlan(e.target.files);
     e.target.value = '';
   });
+  document.getElementById('bulkApplyBtn').addEventListener('click', applyBulkPlan);
+  document.getElementById('btnRedAll').addEventListener('click', function(){
+    openModal('modalPhotos');
+    applyRedToAll();
+  });
+  document.getElementById('btnRedAllModal').addEventListener('click', applyRedToAll);
   document.getElementById('msPhotoFile').addEventListener('change', function(e){
     var f = e.target.files[0]; e.target.value = '';
     if(!f) return;
-    processPhoto(f, function(data){
-      if(data){ msPhoto = data; refreshMsPhoto(); toast('Foto siap — jangan lupa ketuk Simpan.'); }
-      else toast('Foto tidak bisa dibaca. Coba foto lain ya.');
+    processPhoto(f, function(r){
+      if(!r){ toast('Foto tidak bisa dibaca. Coba foto lain ya.'); return; }
+      msPhotoOrig = r.data; msPhoto = r.data;
+      var redChk = document.getElementById('msPhotoRed');
+      if(redChk && redChk.checked){
+        processStoredPhoto(r.data, true, function(r2){
+          if(r2){ msPhoto = r2.data; refreshMsPhoto(); toast(r2.messy ? 'Foto siap dengan latar merah — latar aslinya tidak polos, periksa pratinjaunya ya. Jangan lupa Simpan.' : 'Foto siap dengan latar merah — jangan lupa ketuk Simpan.'); }
+          else { refreshMsPhoto(); toast('Foto siap — jangan lupa ketuk Simpan.'); }
+        });
+      } else { refreshMsPhoto(); toast('Foto siap — jangan lupa ketuk Simpan.'); }
     });
   });
-  document.getElementById('msPhotoDel').addEventListener('click', function(){ msPhoto = ''; refreshMsPhoto(); });
+  document.getElementById('msPhotoRed').addEventListener('change', function(e){
+    if(!msPhoto) return;
+    if(e.target.checked){
+      processStoredPhoto(msPhotoOrig || msPhoto, true, function(r2){
+        if(r2){ msPhoto = r2.data; refreshMsPhoto(); if(r2.messy) toast('Latar merah dipasang — latar foto ini tidak polos, periksa pratinjaunya ya.'); }
+      });
+    } else if(msPhotoOrig){ msPhoto = msPhotoOrig; refreshMsPhoto(); }
+  });
+  document.getElementById('msPhotoDel').addEventListener('click', function(){ msPhoto = ''; msPhotoOrig = ''; refreshMsPhoto(); });
 });
 </script>
 
