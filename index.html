@@ -4332,15 +4332,16 @@ renderKokur = function(){
 function idRow(label, val){
   return '<tr><td style="width:190px">' + esc(label) + '</td><td style="width:12px">:</td><td>' + esc(val || '-') + '</td></tr>';
 }
-function identitasSekolahSheet(){
+function identitasSekolahSheet(st){
   var s = DB.school;
+  var nisnNisNss = st ? [st.nisn, st.nis, s.nss].filter(Boolean).join(' / ') : (s.nss || '');
   return '<div class="sheet identitas-page"><div style="text-align:center;margin-bottom:18px"><div style="font-size:17px;font-weight:600;letter-spacing:.1em">RAPOR</div>' +
     '<div style="font-size:17px;font-weight:600;letter-spacing:.18em">PESERTA DIDIK</div>' +
     '<div style="font-size:15px;font-weight:600;letter-spacing:.12em">SEKOLAH DASAR</div>' +
     '<div style="font-size:14px;font-weight:600">(SD)</div></div>' +
     '<table class="idt">' +
     idRow('Nama Sekolah', s.name) +
-    idRow('NISN / NIS / NSS', [s.npsn, s.nss].filter(Boolean).join(' / ')) +
+    idRow('NISN / NIS / NSS', nisnNisNss) +
     idRow('NPSN', s.npsn) +
     idRow('Alamat Sekolah', s.address) +
     idRow('Kode Pos', s.zip) +
@@ -4381,7 +4382,7 @@ function identitasSiswaSheet(st){
     '<div><b><u>' + esc(s.principal) + '</u></b><br/>NIP. ' + esc(s.principalNip || '-') + '</div>' +
     '</div></div></div>';
 }
-function identitasDoc(st){ return sampulSheet(st) + identitasSekolahSheet() + identitasSiswaSheet(st); }
+function identitasDoc(st){ return sampulSheet(st) + identitasSekolahSheet(st) + identitasSiswaSheet(st); }
 function projekRaporSheet(st, tahunan){
   var s = DB.school;
   var rows = DB.projek.length ? DB.projek.map(function(p, i){
@@ -4457,7 +4458,7 @@ function buildPaketHTML(st, o){
   st = ensureStudentShape(st);
   var parts = [];
   if(o.sampul) parts.push(sampulSheet(st));
-  if(o.idSekolah) parts.push(identitasSekolahSheet());
+  if(o.idSekolah) parts.push(identitasSekolahSheet(st));
   if(o.idSiswa) parts.push(identitasSiswaSheet(st));
   if(o.rapor) parts.push(raporSheet(st));
   if(o.piagam){ var rows = legerRows(); var r = rows.find(function(x){ return x.st.id === st.id; }); parts.push(piagamSheet(st, r ? r.rank : 1)); }
