@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AsetSaku — Inventaris Kelas & Sekolah SD</title>
+<meta name="description" content="Aplikasi inventaris barang kelas dan sekolah dasar. Lokal, tanpa akun, gratis.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hijau:#155E4B;--kunyit:#E3A008;--kertas:#F3F5EE;--tinta:#1B2A22;--garis:#D8DED2;--bata:#A63D22;--pulpen:#2456A6}
+*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--kertas);color:var(--tinta)}
+header{background:var(--hijau);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{width:52px;height:52px;border-radius:12px;background:#fff;padding:3px}
+header h1{margin:0;font-size:24px;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:13px;opacity:.88}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:16px}
+.kartu h2{margin:0 0 12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--garis);border-radius:9px;font:inherit;font-size:15px;background:#fff}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--hijau);color:#fff}
+button.kunyit{background:var(--kunyit);color:#241a00}
+button.garis{background:#fff;color:var(--hijau);border:1.5px solid var(--hijau)}
+button.merah{background:#fff;color:var(--bata);border:1.5px solid var(--bata);padding:7px 11px;font-size:13px}
+button.kecil{padding:7px 11px;font-size:13px}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.baris>*{flex:1 1 150px}.baris .tetap{flex:0 0 auto}
+.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.angka{background:#fff;border:1px solid var(--garis);border-top:5px solid var(--hijau);border-radius:12px;padding:14px;text-align:center}
+.angka b{font-size:30px;display:block}.angka span{font-size:13px;color:#4c5a50}
+.angka.kuning{border-top-color:var(--kunyit)}.angka.merah{border-top-color:var(--bata)}
+.bungkus-tabel{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{border-bottom:1px solid var(--garis);padding:9px 8px;text-align:left;vertical-align:top}
+th{background:#EAF0E4}
+.lencana{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.b-baik{background:#DDEEDD;color:#14532d}.b-ringan{background:#FBEBC2;color:#7a5200}.b-berat{background:#F6D9D2;color:#7c2d12}
+.kosong{text-align:center;color:#5a6a5f;padding:26px 10px}
+.kecil-teks{font-size:13px;color:#4c5a50}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;display:none;z-index:9;max-width:92vw;text-align:center}
+footer{text-align:center;font-size:13px;color:#5a6a5f;padding:0 14px 30px}
+#cetak{display:none}
+@media(max-width:560px){header h1{font-size:20px}main{padding:12px 10px 50px}.angka b{font-size:24px}}
+@media print{
+ body>*{display:none!important}
+ #cetak{display:block!important;color:#000;font-size:11pt}
+ #cetak h2{text-align:center;margin:0 0 4px}
+ #cetak .sub{text-align:center;margin:0 0 14px;font-size:10pt}
+ #cetak table{min-width:0;font-size:10pt}
+ #cetak th,#cetak td{border:1px solid #555;padding:5px 6px}
+ #cetak th{background:#eee}
+ .label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
+ .label-barang{border:1.5px solid #000;border-radius:3mm;padding:5mm 4mm;text-align:center;page-break-inside:avoid}
+ .label-barang .kode{font-size:15pt;font-weight:800;letter-spacing:.04em}
+ .label-barang .nama{font-size:10pt;margin-top:2mm}
+ .label-barang .sekolah{font-size:8.5pt;color:#333;margin-top:1mm}
+ .ttd{margin-top:16mm;display:flex;justify-content:space-between}
+ .ttd div{width:42%;text-align:center}
+ .ttd .ruang{height:22mm}
+ @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+<header>
+<img src="logo.svg" alt="Logo AsetSaku">
+<div><h1>AsetSaku</h1><p>Inventaris barang kelas &amp; sekolah SD — lokal, tanpa akun, gratis.</p></div>
+</header>
+<main>
+<section class="ringkas" aria-label="Ringkasan kondisi barang">
+<div class="angka"><b id="r-total">0</b><span>Total barang (unit)</span></div>
+<div class="angka"><b id="r-jenis">0</b><span>Jenis barang</span></div>
+<div class="angka"><b id="r-baik">0</b><span>Kondisi baik</span></div>
+<div class="angka kuning"><b id="r-ringan">0</b><span>Rusak ringan</span></div>
+<div class="angka merah"><b id="r-berat">0</b><span>Rusak berat</span></div>
+</section>
+
+<section class="kartu">
+<h2>Data sekolah</h2>
+<div class="baris">
+<div><label for="sekolah">Nama sekolah</label><input id="sekolah" placeholder="UPT SDN ..."></div>
+<div><label for="kepala">Kepala sekolah</label><input id="kepala" placeholder="Nama kepala sekolah"></div>
+<div><label for="pengelola">Pengelola barang / wali kelas</label><input id="pengelola" placeholder="Nama pengelola"></div>
+</div>
+</section>
+
+<section class="kartu">
+<h2 id="judul-form">Tambah barang</h2>
+<form id="form">
+<input type="hidden" id="f-id">
+<div class="grid">
+<div><label for="f-nama">Nama barang *</label><input id="f-nama" required placeholder="Meja siswa"></div>
+<div><label for="f-kode">Kode barang *</label><input id="f-kode" required placeholder="INV-001"></div>
+<div><label for="f-jumlah">Jumlah (unit) *</label><input id="f-jumlah" type="number" min="1" value="1" required></div>
+<div><label for="f-kondisi">Kondisi</label><select id="f-kondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option></select></div>
+<div><label for="f-lokasi">Lokasi</label><input id="f-lokasi" placeholder="Ruang Kelas 1"></div>
+<div><label for="f-sumber">Sumber dana</label><select id="f-sumber"><option>BOS</option><option>APBD</option><option>APBN</option><option>Komite / orang tua</option><option>Hibah / bantuan</option><option>Lainnya</option></select></div>
+<div><label for="f-tahun">Tahun perolehan</label><input id="f-tahun" type="number" min="1990" max="2100" placeholder="2026"></div>
+<div><label for="f-catatan">Catatan</label><input id="f-catatan" placeholder="Opsional"></div>
+</div>
+<div class="baris" style="margin-top:14px">
+<button type="submit" class="tetap" id="btn-simpan">Simpan barang</button>
+<button type="button" class="garis tetap" id="btn-batal" hidden>Batal ubah</button>
+<button type="button" class="garis tetap" id="btn-kode">Buat kode otomatis</button>
+</div>
+</form>
+</section>
+
+<section class="kartu">
+<h2>Daftar barang</h2>
+<div class="baris">
+<div><label for="cari">Cari nama / kode / lokasi</label><input id="cari" placeholder="Ketik untuk mencari..."></div>
+<div><label for="saring-kondisi">Saring kondisi</label><select id="saring-kondisi"><option value="">Semua kondisi</option><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option></select></div>
+<div><label for="saring-lokasi">Saring lokasi</label><select id="saring-lokasi"><option value="">Semua lokasi</option></select></div>
+</div>
+<div class="bungkus-tabel" style="margin-top:14px">
+<table><thead><tr><th>No</th><th>Kode</th><th>Nama barang</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>Sumber dana</th><th>Tahun</th><th>Aksi</th></tr></thead>
+<tbody id="tbody"></tbody></table>
+<div class="kosong" id="kosong" hidden>Belum ada barang. Tambahkan barang pertama di formulir atas, atau muat data contoh di bawah.</div>
+</div>
+<p class="kecil-teks" id="info-tampil"></p>
+</section>
+
+<section class="kartu">
+<h2>Cetak &amp; cadangan data</h2>
+<div class="baris">
+<button class="tetap" id="btn-cetak-daftar">Cetak daftar inventaris A4</button>
+<button class="kunyit tetap" id="btn-cetak-label">Cetak label nomor barang A4</button>
+<button class="garis tetap" id="btn-backup">Unduh backup (JSON)</button>
+<label class="tetap" style="margin:0"><button type="button" class="garis" id="btn-pulih">Pulihkan dari backup</button><input type="file" id="file-pulih" accept=".json,application/json" hidden></label>
+<button class="garis tetap" id="btn-contoh">Muat data contoh</button>
+</div>
+<p class="kecil-teks">Data hanya tersimpan di browser perangkat ini (localStorage), tidak naik ke server. Unduh backup berkala dan simpan aman.</p>
+</section>
+</main>
+<footer>AsetSaku — keluarga Saku. Barang tercatat, sekolah tertata.</footer>
+<div id="toast" role="status"></div>
+<div id="cetak"></div>
+
+<script>
+'use strict';
+var KUNCI='asetsaku-v1';
+var data={sekolah:'',kepala:'',pengelola:'',barang:[]};
+try{var mentah=localStorage.getItem(KUNCI)||localStorage.getItem('inventarissaku-v1');if(mentah){var p=JSON.parse(mentah);if(p&&Array.isArray(p.barang))data=p;}}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(pesan){var t=$('toast');t.textContent=pesan;t.style.display='block';setTimeout(function(){t.style.display='none';},2600);}
+function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(data));}catch(e){toast('Penyimpanan penuh, unduh backup sekarang.');}}
+function lencana(k){var cls=k==='Baik'?'b-baik':(k==='Rusak ringan'?'b-ringan':'b-berat');return '<span class="lencana '+cls+'">'+esc(k)+'</span>';}
+function tersaring(){
+ var q=$('cari').value.trim().toLowerCase(),k=$('saring-kondisi').value,l=$('saring-lokasi').value;
+ return data.barang.filter(function(b){
+  if(k&&b.kondisi!==k)return false;
+  if(l&&b.lokasi!==l)return false;
+  if(q&&(b.nama+' '+b.kode+' '+b.lokasi).toLowerCase().indexOf(q)<0)return false;
+  return true;
+ });
+}
+function render(){
+ $('sekolah').value=data.sekolah||'';$('kepala').value=data.kepala||'';$('pengelola').value=data.pengelola||'';
+ var total=0,baik=0,ringan=0,berat=0;
+ data.barang.forEach(function(b){var j=+b.jumlah||0;total+=j;if(b.kondisi==='Baik')baik+=j;else if(b.kondisi==='Rusak ringan')ringan+=j;else berat+=j;});
+ $('r-total').textContent=total;$('r-jenis').textContent=data.barang.length;
+ $('r-baik').textContent=baik;$('r-ringan').textContent=ringan;$('r-berat').textContent=berat;
+ var lokasi=[];data.barang.forEach(function(b){if(b.lokasi&&lokasi.indexOf(b.lokasi)<0)lokasi.push(b.lokasi);});
+ lokasi.sort();
+ var pilih=$('saring-lokasi'),sekarang=pilih.value;
+ pilih.innerHTML='<option value="">Semua lokasi</option>'+lokasi.map(function(l){return '<option'+(l===sekarang?' selected':'')+'>'+esc(l)+'</option>';}).join('');
+ var daftar=tersaring();
+ $('tbody').innerHTML=daftar.map(function(b,i){
+  return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(b.kode)+'</strong></td><td>'+esc(b.nama)+(b.catatan?'<br><span class="kecil-teks">'+esc(b.catatan)+'</span>':'')+'</td><td>'+esc(b.jumlah)+'</td><td>'+lencana(b.kondisi)+'</td><td>'+esc(b.lokasi)+'</td><td>'+esc(b.sumber)+'</td><td>'+esc(b.tahun||'-')+'</td>'+
+  '<td style="white-space:nowrap"><button type="button" class="garis kecil" data-ubah="'+b.id+'">Ubah</button> <button type="button" class="merah" data-hapus="'+b.id+'">Hapus</button></td></tr>';
+ }).join('');
+ $('kosong').hidden=daftar.length>0;
+ $('info-tampil').textContent='Menampilkan '+daftar.length+' dari '+data.barang.length+' jenis barang.';
+}
+['sekolah','kepala','pengelola'].forEach(function(id){
+ $(id).addEventListener('input',function(){data[id]=this.value;simpan();});
+});
+['cari','saring-kondisi','saring-lokasi'].forEach(function(id){$(id).addEventListener('input',render);});
+function kodeOtomatis(){
+ var n=data.barang.length+1,kode;
+ do{kode='INV-'+String(n).padStart(3,'0');n++;}while(data.barang.some(function(b){return b.kode===kode;}));
+ return kode;
+}
+$('btn-kode').addEventListener('click',function(){$('f-kode').value=kodeOtomatis();});
+function resetForm(){
+ $('form').reset();$('f-id').value='';$('f-jumlah').value=1;
+ $('judul-form').textContent='Tambah barang';$('btn-simpan').textContent='Simpan barang';$('btn-batal').hidden=true;
+}
+$('btn-batal').addEventListener('click',resetForm);
+$('form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var id=$('f-id').value;
+ var b={id:id||('b'+Date.now()),nama:$('f-nama').value.trim(),kode:$('f-kode').value.trim().toUpperCase(),
+  jumlah:Math.max(1,parseInt($('f-jumlah').value,10)||1),kondisi:$('f-kondisi').value,
+  lokasi:$('f-lokasi').value.trim(),sumber:$('f-sumber').value,tahun:$('f-tahun').value,catatan:$('f-catatan').value.trim()};
+ if(!b.nama||!b.kode){toast('Nama dan kode barang wajib diisi.');return;}
+ if(data.barang.some(function(x){return x.kode===b.kode&&x.id!==b.id;})){toast('Kode '+b.kode+' sudah dipakai barang lain.');return;}
+ if(id){data.barang=data.barang.map(function(x){return x.id===id?b:x;});toast('Barang diperbarui.');}
+ else{data.barang.push(b);toast('Barang tersimpan.');}
+ simpan();resetForm();render();
+});
+$('tbody').addEventListener('click',function(ev){
+ var ubah=ev.target.getAttribute('data-ubah'),hapus=ev.target.getAttribute('data-hapus');
+ if(ubah){
+  var b=data.barang.find(function(x){return x.id===ubah;});if(!b)return;
+  $('f-id').value=b.id;$('f-nama').value=b.nama;$('f-kode').value=b.kode;$('f-jumlah').value=b.jumlah;
+  $('f-kondisi').value=b.kondisi;$('f-lokasi').value=b.lokasi;$('f-sumber').value=b.sumber;
+  $('f-tahun').value=b.tahun||'';$('f-catatan').value=b.catatan||'';
+  $('judul-form').textContent='Ubah barang';$('btn-simpan').textContent='Simpan perubahan';$('btn-batal').hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ if(hapus){
+  var h=data.barang.find(function(x){return x.id===hapus;});
+  if(h&&confirm('Hapus "'+h.nama+'" ('+h.kode+') dari inventaris?')){
+   data.barang=data.barang.filter(function(x){return x.id!==hapus;});simpan();render();toast('Barang dihapus.');
+  }
+ }
+});
+function tanggalHariIni(){
+ return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
+function cetak(html){
+ $('cetak').innerHTML=html;
+ setTimeout(function(){window.print();},60);
+}
+$('btn-cetak-daftar').addEventListener('click',function(){
+ var daftar=tersaring();
+ if(!daftar.length){toast('Tidak ada barang untuk dicetak.');return;}
+ var total=0,baik=0,ringan=0,berat=0;
+ daftar.forEach(function(b){var j=+b.jumlah||0;total+=j;if(b.kondisi==='Baik')baik+=j;else if(b.kondisi==='Rusak ringan')ringan+=j;else berat+=j;});
+ var baris=daftar.map(function(b,i){
+  return '<tr><td>'+(i+1)+'</td><td>'+esc(b.kode)+'</td><td>'+esc(b.nama)+'</td><td>'+esc(b.jumlah)+'</td><td>'+esc(b.kondisi)+'</td><td>'+esc(b.lokasi)+'</td><td>'+esc(b.sumber)+'</td><td>'+esc(b.tahun||'-')+'</td></tr>';
+ }).join('');
+ cetak('<h2>DAFTAR INVENTARIS BARANG</h2><p class="sub">'+esc(data.sekolah||'Sekolah Dasar')+' &middot; '+tanggalHariIni()+'</p>'+
+ '<table><thead><tr><th>No</th><th>Kode</th><th>Nama barang</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>Sumber dana</th><th>Tahun</th></tr></thead><tbody>'+baris+'</tbody></table>'+
+ '<p>Total '+total+' unit: baik '+baik+', rusak ringan '+ringan+', rusak berat '+berat+'.</p>'+
+ '<div class="ttd"><div>Pengelola Barang<div class="ruang"></div><strong>'+esc(data.pengelola||'........................')+'</strong></div>'+
+ '<div>Kepala Sekolah<div class="ruang"></div><strong>'+esc(data.kepala||'........................')+'</strong></div></div>');
+});
+$('btn-cetak-label').addEventListener('click',function(){
+ var daftar=tersaring();
+ if(!daftar.length){toast('Tidak ada barang untuk dibuatkan label.');return;}
+ var label='';
+ daftar.forEach(function(b){
+  for(var i=1;i<=(+b.jumlah||1);i++){
+   label+='<div class="label-barang"><div class="kode">'+esc(b.kode)+(+b.jumlah>1?' / '+i:'')+'</div><div class="nama">'+esc(b.nama)+'</div><div class="sekolah">'+esc(data.sekolah||'AsetSaku')+(b.lokasi?' &middot; '+esc(b.lokasi):'')+'</div></div>';
+  }
+ });
+ cetak('<h2>LABEL NOMOR BARANG</h2><p class="sub">Gunting mengikuti kotak, tempel pada barang.</p><div class="label-grid">'+label+'</div>');
+});
+$('btn-backup').addEventListener('click',function(){
+ var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='Backup-AsetSaku-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+ toast('Backup diunduh.');
+});
+$('btn-pulih').addEventListener('click',function(){$('file-pulih').click();});
+$('file-pulih').addEventListener('change',function(){
+ var f=this.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var p=JSON.parse(r.result);
+   if(!p||!Array.isArray(p.barang))throw new Error('format');
+   if(!confirm('Pulihkan '+p.barang.length+' jenis barang dari backup? Data sekarang diganti.'))return;
+   data=p;simpan();render();toast('Backup dipulihkan.');
+  }catch(e){toast('File backup tidak terbaca.');}
+ };
+ r.readAsText(f);this.value='';
+});
+$('btn-contoh').addEventListener('click',function(){
+ if(data.barang.length&&!confirm('Tambahkan data contoh ke daftar sekarang?'))return;
+ var contoh=[
+  ['Meja siswa','INV-001',30,'Baik','Ruang Kelas 1','BOS',2024],
+  ['Kursi siswa','INV-002',30,'Baik','Ruang Kelas 1','BOS',2024],
+  ['Papan tulis putih','INV-003',1,'Baik','Ruang Kelas 1','BOS',2023],
+  ['Lemari buku','INV-004',1,'Rusak ringan','Perpustakaan','APBD',2020],
+  ['Proyektor LCD','INV-005',1,'Baik','Ruang Guru','BOS',2025],
+  ['Kipas angin dinding','INV-006',2,'Rusak berat','Ruang Kelas 2','Komite / orang tua',2019]
+ ];
+ contoh.forEach(function(c,i){
+  if(!data.barang.some(function(b){return b.kode===c[1];}))
+   data.barang.push({id:'c'+Date.now()+i,nama:c[0],kode:c[1],jumlah:c[2],kondisi:c[3],lokasi:c[4],sumber:c[5],tahun:c[6],catatan:''});
+ });
+ simpan();render();toast('Data contoh dimuat.');
+});
+render();
+</script>
+</body>
+</html>
