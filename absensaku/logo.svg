@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo AbsenSaku">
+  <rect width="512" height="512" rx="112" fill="#155E4B"/>
+  <path d="M256 108 L392 404 L322 404 L256 238 L190 404 L120 404 Z" fill="#FFFFFF"/>
+  <rect x="196" y="318" width="120" height="34" rx="17" fill="#FFFFFF"/>
+  <circle cx="392" cy="404" r="52" fill="#E3A008"/>
+  <path d="M366 404 L386 424 L420 384" fill="none" stroke="#155E4B" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

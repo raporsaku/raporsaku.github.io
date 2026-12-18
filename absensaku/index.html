@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AbsenSaku — Absensi Murid, Guru & Dokumentasi Harian</title>
+<meta name="description" content="AbsenSaku: absensi murid dan guru serta dokumentasi harian ber-GPS untuk guru SD. Simpel, lengkap, gratis. Data tersimpan lokal di perangkat guru.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kertas:#F3F5EE; --tinta:#1B2A22; --hijau:#155E4B; --hijau-tua:#0E4636;
+  --kunyit:#E3A008; --pulpen:#2456A6; --bata:#A63D22; --garis:#D8DECF;
+  --kartu:#FFFFFF; --redup:#5A6B5E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--kertas); color:var(--tinta); line-height:1.5;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(21,94,75,.05) 32px);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--kunyit);outline-offset:2px}
+header.top{
+  background:var(--hijau); color:#fff; padding:14px 16px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+header.top .logo{width:44px;height:44px;flex:0 0 auto}
+header.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em}
+header.top p{margin:0;font-size:13px;opacity:.9}
+header.top .spacer{flex:1}
+.badge-simpan{font-size:12px;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px}
+nav.tabs{
+  display:flex; gap:6px; padding:10px 12px 0; max-width:1100px; margin:0 auto; flex-wrap:wrap;
+}
+nav.tabs button{
+  border:1.5px solid var(--hijau); background:transparent; color:var(--hijau);
+  padding:9px 16px; border-radius:999px; font-weight:700; min-height:44px;
+}
+nav.tabs button.aktif{background:var(--hijau);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 90px}
+section.panel{display:none}
+section.panel.aktif{display:block}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:14px}
+.kartu h2{margin:0 0 10px;font-size:18px}
+.kartu h3{margin:14px 0 8px;font-size:15px}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.baris .tumbuh{flex:1 1 180px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=date],input[type=month],input[type=search],textarea,select{
+  width:100%;padding:11px 12px;border:1.5px solid var(--garis);border-radius:10px;background:#fff;color:var(--tinta);
+}
+textarea{min-height:110px;resize:vertical}
+.btn{
+  border:none;border-radius:10px;padding:11px 18px;font-weight:800;min-height:48px;
+  background:var(--hijau);color:#fff;
+}
+.btn:hover{background:var(--hijau-tua)}
+.btn.kunyit{background:var(--kunyit);color:#2A1D00}
+.btn.garis{background:transparent;color:var(--hijau);border:1.5px solid var(--hijau)}
+.btn.bahaya{background:transparent;color:var(--bata);border:1.5px solid var(--bata)}
+.btn.kecil{padding:7px 12px;min-height:40px;font-size:13px}
+.ringkasan{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+.ringkasan .kotak{background:var(--kertas);border:1px solid var(--garis);border-radius:12px;padding:10px;text-align:center}
+.ringkasan .angka{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.ringkasan .label{font-size:12px;color:var(--redup);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.siswa-baris{
+  display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--garis);flex-wrap:wrap;
+}
+.siswa-baris:last-child{border-bottom:none}
+.nomor{width:30px;text-align:right;color:var(--redup);font-variant-numeric:tabular-nums;font-weight:700}
+.nama{flex:1 1 160px;min-width:0}
+.nama .lengkap{font-weight:700;overflow-wrap:anywhere}
+.nama .panggilan{display:inline-block;background:var(--kunyit);color:#2A1D00;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.pilihan{display:flex;gap:6px}
+.pilihan button{
+  width:48px;height:48px;border-radius:12px;border:1.5px solid var(--garis);
+  background:#fff;font-weight:800;font-size:16px;color:var(--redup);
+}
+.pilihan button[data-st=H].pilih{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.pilihan button[data-st=S].pilih{background:var(--kunyit);border-color:var(--kunyit);color:#2A1D00}
+.pilihan button[data-st=I].pilih{background:var(--pulpen);border-color:var(--pulpen);color:#fff}
+.pilihan button[data-st=A].pilih{background:var(--bata);border-color:var(--bata);color:#fff}
+.pilihan button[data-st=D].pilih{background:#7A4E00;border-color:#7A4E00;color:#fff}
+.jam{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jam label{margin:0;font-size:12px}
+.jam input{width:118px;padding:8px}
+input[type=time]{padding:8px;border:1.5px solid var(--garis);border-radius:10px;background:#fff}
+.dok-kartu{border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+.dok-kartu img{max-width:100%;border-radius:10px;display:block}
+.dok-meta{font-size:13px;color:var(--redup)}
+.pratinjau-foto{max-width:320px;width:100%;border-radius:12px;display:none;margin-top:10px}
+.catatan-privasi{background:#FFF7E0;border:1px solid var(--kunyit);border-radius:12px;padding:12px;font-size:14px}
+.legenda{font-size:13px;color:var(--redup)}
+.kosong{text-align:center;padding:28px 12px;color:var(--redup)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--garis);padding:8px;text-align:center}
+th{background:var(--hijau);color:#fff;font-size:13px}
+td.nama-kol,th.nama-kol{text-align:left}
+tbody tr:nth-child(even){background:#F8FAF3}
+.gulir{overflow-x:auto}
+.persen{font-weight:800}
+.persen.rendah{color:var(--bata)}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);
+  background:var(--tinta);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;
+  transition:transform .25s;z-index:50;max-width:92vw;text-align:center;
+}
+.toast.tampil{transform:translateX(-50%) translateY(0)}
+footer{max-width:1100px;margin:0 auto;padding:0 12px 40px;color:var(--redup);font-size:13px}
+#cetak{display:none}
+@media (max-width:560px){
+  header.top h1{font-size:19px}
+  .pilihan button{width:44px;height:44px}
+  .nama{flex-basis:calc(100% - 46px)}
+  .pilihan{margin-left:40px}
+  main{padding-bottom:70px}
+}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body{background:#fff}
+  header.top,nav.tabs,main,footer,.toast{display:none !important}
+  #cetak{display:block;color:#000;font-size:11pt}
+  #cetak h1{font-size:16pt;text-align:center;margin:0 0 2mm}
+  #cetak .sub{text-align:center;margin:0 0 5mm}
+  #cetak table{width:100%;border-collapse:collapse}
+  #cetak th,#cetak td{border:1px solid #444;padding:4px 6px;text-align:center}
+  #cetak th{background:#E8EFE6;color:#000}
+  #cetak td.nama-kol,#cetak th.nama-kol{text-align:left}
+  #cetak .ttd{margin-top:12mm;display:flex;justify-content:space-between}
+  #cetak .ttd div{width:60mm;text-align:center}
+  #cetak .ttd .ruang{height:22mm}
+  @page dok{size:A4 portrait;margin:14mm}
+  #cetak.dok{page:dok;font-size:11pt}
+  #cetak.dok .entri{break-inside:avoid;border-bottom:1px solid #999;padding:4mm 0}
+  #cetak.dok img{max-width:120mm;max-height:85mm;display:block;margin:2mm 0}
+  #cetak.dok h2{font-size:13pt;margin:0 0 1mm}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo.svg" alt="Logo AbsenSaku" width="44" height="44">
+  <div>
+    <h1>AbsenSaku</h1>
+    <p>Absensi di saku guru. Simpel, lengkap, gratis.</p>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge-simpan" id="badgeSimpan">Tersimpan otomatis di perangkat ini</span>
+</header>
+
+<nav class="tabs" aria-label="Menu AbsenSaku">
+  <button type="button" data-tab="hari" class="aktif">Absen Murid</button>
+  <button type="button" data-tab="guruhari">Absen Guru</button>
+  <button type="button" data-tab="dokumentasi">Dokumentasi Harian</button>
+  <button type="button" data-tab="siswa">Siswa</button>
+  <button type="button" data-tab="guru">Guru</button>
+  <button type="button" data-tab="rekap">Rekap Bulanan</button>
+  <button type="button" data-tab="data">Data &amp; Cadangan</button>
+</nav>
+
+<main>
+  <!-- ABSEN HARIAN -->
+  <section class="panel aktif" id="panel-hari">
+    <div class="kartu">
+      <h2>Absen Murid Hari Ini</h2>
+      <div class="baris">
+        <div class="tumbuh">
+          <label for="tanggal">Tanggal</label>
+          <input type="date" id="tanggal">
+        </div>
+        <div class="tumbuh">
+          <label for="cari">Cari siswa</label>
+          <input type="search" id="cari" placeholder="Nama lengkap atau panggilan">
+        </div>
+      </div>
+      <div class="ringkasan" id="ringkasanHari"></div>
+      <div class="baris">
+        <button type="button" class="btn kunyit" id="btnSemuaHadir">Semua Hadir</button>
+        <button type="button" class="btn garis" id="btnKosongkanHari">Kosongkan Hari Ini</button>
+      </div>
+      <p class="legenda">Ketuk hurufnya: <b>H</b> Hadir, <b>S</b> Sakit, <b>I</b> Izin, <b>A</b> Alpa. Ketuk sekali lagi untuk membatalkan. Tersimpan otomatis.</p>
+      <div id="daftarAbsen"></div>
+    </div>
+  </section>
+
+
+  <!-- ABSEN GURU HARIAN -->
+  <section class="panel" id="panel-guruhari">
+    <div class="kartu">
+      <h2>Absen Guru Hari Ini</h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="tanggalGuru">Tanggal</label><input type="date" id="tanggalGuru"></div>
+        <div class="tumbuh"><label for="cariGuru">Cari guru</label><input type="search" id="cariGuru" placeholder="Nama guru"></div>
+      </div>
+      <div class="ringkasan" id="ringkasanGuru"></div>
+      <p class="legenda">Ketuk hurufnya: <b>H</b> Hadir, <b>I</b> Izin, <b>S</b> Sakit, <b>D</b> Dinas Luar, <b>A</b> Alpa. Jam datang dan pulang opsional. Tersimpan otomatis.</p>
+      <div id="daftarAbsenGuru"></div>
+    </div>
+  </section>
+
+  <!-- DOKUMENTASI HARIAN -->
+  <section class="panel" id="panel-dokumentasi">
+    <div class="kartu">
+      <h2>Dokumentasi Harian &amp; Tugas Luar</h2>
+      <p class="catatan-privasi"><b>Privasi GPS:</b> lokasi hanya diambil saat Bapak/Ibu menekan tombol <b>Ambil Lokasi GPS Sekarang</b> dan mengizinkannya. AbsenSaku tidak melacak diam-diam, tidak berjalan di latar belakang, dan koordinat hanya tersimpan lokal di perangkat ini.</p>
+      <div class="baris">
+        <div class="tumbuh"><label for="dokTanggal">Tanggal kegiatan</label><input type="date" id="dokTanggal"></div>
+        <div class="tumbuh"><label for="dokGuru">Guru pelaksana</label><input type="text" id="dokGuru" placeholder="Nama guru"></div>
+      </div>
+      <div class="baris" style="margin-top:10px">
+        <div class="tumbuh"><label for="dokJudul">Judul kegiatan</label><input type="text" id="dokJudul" placeholder="Contoh: Kunjungan rumah siswa / rapat KKG"></div>
+        <div class="tumbuh"><label for="dokLokasi">Lokasi (nama tempat)</label><input type="text" id="dokLokasi" placeholder="Contoh: Kantor UPT / rumah siswa"></div>
+      </div>
+      <label for="dokUraian" style="margin-top:10px">Uraian kegiatan</label>
+      <textarea id="dokUraian" placeholder="Tulis ringkas apa yang dilakukan, hasil, dan tindak lanjut"></textarea>
+      <div class="baris" style="margin-top:10px">
+        <div class="tumbuh"><label for="dokFoto">Foto dokumentasi (kamera/galeri)</label>
+        <input type="file" id="dokFoto" accept="image/*" capture="environment"></div>
+        <button type="button" class="btn kunyit" id="btnGPS">Ambil Lokasi GPS Sekarang</button>
+      </div>
+      <img id="pratinjauFoto" class="pratinjau-foto" alt="Pratinjau foto dokumentasi">
+      <p class="legenda" id="infoGPS">Koordinat GPS belum diambil.</p>
+      <div class="baris">
+        <button type="button" class="btn" id="btnSimpanDok">Simpan Dokumentasi</button>
+        <button type="button" class="btn garis" id="btnBersihDok">Bersihkan Formulir</button>
+      </div>
+    </div>
+    <div class="kartu">
+      <h2>Laporan Dokumentasi</h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="dokBulan">Bulan laporan</label><input type="month" id="dokBulan"></div>
+        <div class="tumbuh"><label for="kepsek">Nama kepala sekolah (untuk tanda tangan)</label><input type="text" id="kepsek" placeholder="Nama kepala sekolah"></div>
+        <button type="button" class="btn" id="btnCetakDok">Cetak Laporan A4</button>
+      </div>
+      <div id="daftarDok" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- SISWA -->
+  <section class="panel" id="panel-siswa">
+    <div class="kartu">
+      <h2>Identitas Kelas</h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="sekolah">Nama sekolah</label><input type="text" id="sekolah" placeholder="SDN Contoh 01"></div>
+        <div class="tumbuh"><label for="kelas">Kelas</label><input type="text" id="kelas" placeholder="1A"></div>
+        <div class="tumbuh"><label for="wali">Wali kelas</label><input type="text" id="wali" placeholder="Nama wali kelas"></div>
+      </div>
+    </div>
+    <div class="kartu">
+      <h2>Daftar Siswa <span id="jumlahSiswa"></span></h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="namaBaru">Nama lengkap siswa</label><input type="text" id="namaBaru" placeholder="Nama lengkap"></div>
+        <div class="tumbuh"><label for="panggilanBaru">Nama panggilan (opsional)</label><input type="text" id="panggilanBaru" placeholder="Panggilan"></div>
+        <button type="button" class="btn" id="btnTambahSiswa">Tambah Siswa</button>
+      </div>
+      <h3>Impor tempel banyak nama</h3>
+      <p class="legenda">Satu siswa satu baris. Boleh dari Excel atau WhatsApp. Format: <i>Nama Lengkap</i> atau <i>Nama Lengkap, Panggilan</i>. Tanpa NIK, AbsenSaku tidak membutuhkannya.</p>
+      <label for="imporNama">Tempel daftar nama di sini</label>
+      <textarea id="imporNama" placeholder="Siti Aminah, Siti&#10;Budi Santoso, Budi&#10;Nur Hidayah, Nur"></textarea>
+      <div class="baris" style="margin-top:10px">
+        <button type="button" class="btn kunyit" id="btnImpor">Impor Nama</button>
+        <button type="button" class="btn garis" id="btnContoh">Muat Data Contoh</button>
+      </div>
+      <div id="daftarSiswa" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+
+  <!-- GURU -->
+  <section class="panel" id="panel-guru">
+    <div class="kartu">
+      <h2>Daftar Guru <span id="jumlahGuru"></span></h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="guruBaru">Nama guru</label><input type="text" id="guruBaru" placeholder="Nama lengkap guru"></div>
+        <div class="tumbuh"><label for="jabatanBaru">Jabatan</label><input type="text" id="jabatanBaru" placeholder="Wali Kelas 1 / Kepala Sekolah / Guru Mapel"></div>
+        <button type="button" class="btn" id="btnTambahGuru">Tambah Guru</button>
+      </div>
+      <h3>Impor tempel banyak nama guru</h3>
+      <p class="legenda">Satu guru satu baris. Format: <i>Nama Guru</i> atau <i>Nama Guru, Jabatan</i>.</p>
+      <label for="imporGuru">Tempel daftar guru di sini</label>
+      <textarea id="imporGuru" placeholder="Siti Aminah, Wali Kelas 1&#10;Budi Santoso, Guru PJOK"></textarea>
+      <div class="baris" style="margin-top:10px"><button type="button" class="btn kunyit" id="btnImporGuru">Impor Guru</button></div>
+      <div id="daftarGuru" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- REKAP -->
+  <section class="panel" id="panel-rekap">
+    <div class="kartu">
+      <h2>Rekap Bulanan</h2>
+      <div class="baris">
+        <div class="tumbuh"><label for="bulan">Bulan</label><input type="month" id="bulan"></div>
+        <div class="tumbuh"><label for="rekapJenis">Rekap untuk</label><select id="rekapJenis"><option value="murid">Murid</option><option value="guru">Guru</option></select></div>
+        <button type="button" class="btn" id="btnCetakRekap">Cetak Rekap A4</button>
+      </div>
+      <p class="legenda" id="keteranganRekap"></p>
+      <div class="gulir"><div id="tabelRekap"></div></div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section class="panel" id="panel-data">
+    <div class="kartu">
+      <h2>Data &amp; Cadangan</h2>
+      <p>Data murid, guru, absensi, foto, dan koordinat GPS dokumentasi hanya tersimpan lokal di browser perangkat ini. Tidak ada akun, tidak naik ke server. Unduh cadangan secara berkala supaya aman bila ganti HP atau laptop.</p>
+      <div class="baris">
+        <button type="button" class="btn" id="btnBackup">Unduh Backup (JSON)</button>
+        <div class="tumbuh">
+          <label for="filePulih">Pulihkan dari file backup</label>
+          <input type="file" id="filePulih" accept="application/json,.json">
+        </div>
+      </div>
+      <h3>Hapus semua data</h3>
+      <p class="legenda">Menghapus daftar murid, guru, seluruh absensi, dan dokumentasi beserta fotonya dari perangkat ini. Unduh backup dulu bila masih dibutuhkan.</p>
+      <button type="button" class="btn bahaya" id="btnHapusSemua">Hapus Semua Data</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  AbsenSaku — keluarga Saku. Absensi murid dan guru serta dokumentasi harian yang selesai, di saku guru, dengan hangat. Data lokal, tanpa akun, tanpa NIK.
+</footer>
+
+<div id="cetak" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var KUNCI = "absensaku_v1";
+var STATUS = ["H","S","I","A"];
+var NAMA_STATUS = {H:"Hadir",S:"Sakit",I:"Izin",A:"Alpa"};
+var STATUS_GURU = ["H","I","S","D","A"];
+var NAMA_STATUS_GURU = {H:"Hadir",I:"Izin",S:"Sakit",D:"Dinas Luar",A:"Alpa"};
+
+function uid(){ return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function hariIniISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function bulanIni(){ return hariIniISO().slice(0,7); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function labelBulan(ym){
+  var p = ym.split("-");
+  return NAMA_BULAN[parseInt(p[1],10)-1] + " " + p[0];
+}
+function labelTanggal(iso){
+  var p = iso.split("-");
+  return parseInt(p[2],10) + " " + NAMA_BULAN[parseInt(p[1],10)-1] + " " + p[0];
+}
+
+var state = muat();
+function kosong(){ return {sekolah:"",kelas:"",wali:"",kepsek:"",students:[],attendance:{},teachers:[],teacherAttendance:{},docs:[]}; }
+function muat(){
+  try{
+    var raw = localStorage.getItem(KUNCI);
+    if(!raw) return kosong();
+    var d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.students) || typeof d.attendance !== "object") return kosong();
+    d.sekolah = d.sekolah || ""; d.kelas = d.kelas || ""; d.wali = d.wali || ""; d.kepsek = d.kepsek || "";
+    if(!Array.isArray(d.teachers)) d.teachers = [];
+    if(!d.teacherAttendance || typeof d.teacherAttendance !== "object") d.teacherAttendance = {};
+    if(!Array.isArray(d.docs)) d.docs = [];
+    return d;
+  }catch(e){ return kosong(); }
+}
+function simpan(){
+  try{
+    localStorage.setItem(KUNCI, JSON.stringify(state));
+    simpan.ok = true;
+    var b = document.getElementById("badgeSimpan");
+    if(b) b.textContent = "Tersimpan otomatis " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){ simpan.ok = false; toast("Penyimpanan penuh: unduh backup, lalu hapus dokumentasi foto lama"); }
+}
+var toastTimer = null;
+function toast(pesan){
+  var t = document.getElementById("toast");
+  t.textContent = pesan;
+  t.classList.add("tampil");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("tampil"); }, 2600);
+}
+
+var elTanggal = document.getElementById("tanggal");
+var elCari = document.getElementById("cari");
+var elBulan = document.getElementById("bulan");
+elTanggal.value = hariIniISO();
+elBulan.value = bulanIni();
+var elTanggalGuru = document.getElementById("tanggalGuru");
+var elCariGuru = document.getElementById("cariGuru");
+var elDokTanggal = document.getElementById("dokTanggal");
+var elDokBulan = document.getElementById("dokBulan");
+elTanggalGuru.value = hariIniISO();
+elDokTanggal.value = hariIniISO();
+elDokBulan.value = bulanIni();
+document.getElementById("kepsek").value = state.kepsek || "";
+document.getElementById("kepsek").addEventListener("input", function(e){ state.kepsek = e.target.value; simpan(); });
+
+/* ---------- Tab ---------- */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){ b.classList.remove("aktif"); });
+    document.querySelectorAll("section.panel").forEach(function(p){ p.classList.remove("aktif"); });
+    btn.classList.add("aktif");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("aktif");
+    renderSemua();
+  });
+});
+
+/* ---------- Absen harian ---------- */
+function statusHari(tanggal, id){
+  var hari = state.attendance[tanggal];
+  return hari ? (hari[id] || "") : "";
+}
+function setStatus(tanggal, id, st){
+  if(!state.attendance[tanggal]) state.attendance[tanggal] = {};
+  if(state.attendance[tanggal][id] === st) delete state.attendance[tanggal][id];
+  else state.attendance[tanggal][id] = st;
+  if(Object.keys(state.attendance[tanggal]).length === 0) delete state.attendance[tanggal];
+  simpan(); renderAbsen();
+}
+function renderAbsen(){
+  var tanggal = elTanggal.value || hariIniISO();
+  var q = elCari.value.trim().toLowerCase();
+  var hitung = {H:0,S:0,I:0,A:0,belum:0};
+  state.students.forEach(function(s){
+    var st = statusHari(tanggal, s.id);
+    if(st) hitung[st]++; else hitung.belum++;
+  });
+  document.getElementById("ringkasanHari").innerHTML =
+    STATUS.map(function(st){
+      return '<div class="kotak"><div class="angka">' + hitung[st] + '</div><div class="label">' + NAMA_STATUS[st] + '</div></div>';
+    }).join("") +
+    '<div class="kotak"><div class="angka">' + hitung.belum + '</div><div class="label">Belum Diabsen</div></div>';
+
+  var wadah = document.getElementById("daftarAbsen");
+  if(state.students.length === 0){
+    wadah.innerHTML = '<div class="kosong">Belum ada siswa. Tambahkan di menu <b>Siswa</b>, bisa tempel banyak nama sekaligus.</div>';
+    return;
+  }
+  var tampil = state.students.filter(function(s){
+    if(!q) return true;
+    return s.name.toLowerCase().indexOf(q) >= 0 || (s.nickname || "").toLowerCase().indexOf(q) >= 0;
+  });
+  if(tampil.length === 0){
+    wadah.innerHTML = '<div class="kosong">Tidak ada siswa bernama “' + esc(elCari.value) + '”.</div>';
+    return;
+  }
+  wadah.innerHTML = tampil.map(function(s){
+    var asli = state.students.indexOf(s);
+    var st = statusHari(tanggal, s.id);
+    var tombol = STATUS.map(function(k){
+      return '<button type="button" data-st="' + k + '" data-id="' + s.id + '" class="' + (st === k ? "pilih" : "") +
+        '" aria-label="' + NAMA_STATUS[k] + ' untuk ' + esc(s.name) + '" aria-pressed="' + (st === k) + '">' + k + '</button>';
+    }).join("");
+    return '<div class="siswa-baris"><div class="nomor">' + (asli+1) + '</div>' +
+      '<div class="nama"><span class="lengkap">' + esc(s.name) + '</span>' +
+      (s.nickname ? '<span class="panggilan">' + esc(s.nickname) + '</span>' : '') + '</div>' +
+      '<div class="pilihan">' + tombol + '</div></div>';
+  }).join("");
+  wadah.querySelectorAll(".pilihan button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setStatus(elTanggal.value || hariIniISO(), btn.dataset.id, btn.dataset.st);
+    });
+  });
+}
+elTanggal.addEventListener("change", renderAbsen);
+elCari.addEventListener("input", renderAbsen);
+document.getElementById("btnSemuaHadir").addEventListener("click", function(){
+  if(state.students.length === 0){ toast("Belum ada siswa"); return; }
+  var tanggal = elTanggal.value || hariIniISO();
+  if(!state.attendance[tanggal]) state.attendance[tanggal] = {};
+  state.students.forEach(function(s){ state.attendance[tanggal][s.id] = "H"; });
+  simpan(); renderAbsen(); toast("Semua ditandai Hadir, tinggal ubah yang tidak hadir");
+});
+document.getElementById("btnKosongkanHari").addEventListener("click", function(){
+  var tanggal = elTanggal.value || hariIniISO();
+  if(!state.attendance[tanggal]){ toast("Hari ini memang masih kosong"); return; }
+  if(!confirm("Kosongkan absensi tanggal " + labelTanggal(tanggal) + "?")) return;
+  delete state.attendance[tanggal];
+  simpan(); renderAbsen(); toast("Absensi hari itu dikosongkan");
+});
+
+/* ---------- Siswa ---------- */
+["sekolah","kelas","wali"].forEach(function(k){
+  var el = document.getElementById(k);
+  el.value = state[k] || "";
+  el.addEventListener("input", function(){ state[k] = el.value; simpan(); });
+});
+function tambahSiswa(nama, panggilan){
+  nama = (nama || "").trim();
+  if(!nama) return false;
+  state.students.push({id:uid(), name:nama, nickname:(panggilan || "").trim()});
+  return true;
+}
+function urutSiswa(){
+  state.students.sort(function(a,b){ return a.name.localeCompare(b.name, "id"); });
+}
+document.getElementById("btnTambahSiswa").addEventListener("click", function(){
+  var nama = document.getElementById("namaBaru");
+  var panggilan = document.getElementById("panggilanBaru");
+  if(!tambahSiswa(nama.value, panggilan.value)){ toast("Isi nama siswa dulu"); nama.focus(); return; }
+  urutSiswa(); simpan();
+  nama.value = ""; panggilan.value = ""; nama.focus();
+  renderSemua(); toast("Siswa ditambahkan");
+});
+document.getElementById("namaBaru").addEventListener("keydown", function(e){
+  if(e.key === "Enter") document.getElementById("btnTambahSiswa").click();
+});
+document.getElementById("btnImpor").addEventListener("click", function(){
+  var teks = document.getElementById("imporNama").value;
+  var baris = teks.split(/\r?\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+  var masuk = 0;
+  baris.forEach(function(b){
+    var bagian = b.split(/[,;\t]/).map(function(x){ return x.trim(); });
+    var nama = bagian[0].replace(/^\d+[.)]\s*/, "");
+    if(tambahSiswa(nama, bagian[1] || "")) masuk++;
+  });
+  if(masuk === 0){ toast("Tidak ada nama yang bisa diimpor"); return; }
+  urutSiswa(); simpan();
+  document.getElementById("imporNama").value = "";
+  renderSemua(); toast(masuk + " siswa diimpor");
+});
+document.getElementById("btnContoh").addEventListener("click", function(){
+  if(state.students.length > 0 && !confirm("Data contoh ditambahkan ke daftar yang sudah ada. Lanjut?")) return;
+  [["Siti Aminah","Siti"],["Budi Santoso","Budi"],["Nur Hidayah","Nur"],["Andi Pratama","Andi"],["Dewi Lestari","Dewi"]]
+    .forEach(function(c){ tambahSiswa(c[0], c[1]); });
+  if(!state.sekolah){ state.sekolah = "SDN Contoh 01 Sukamaju"; document.getElementById("sekolah").value = state.sekolah; }
+  if(!state.kelas){ state.kelas = "1A"; document.getElementById("kelas").value = state.kelas; }
+  urutSiswa(); simpan(); renderSemua(); toast("Data contoh dimuat, hapus kapan saja");
+});
+function renderSiswa(){
+  document.getElementById("jumlahSiswa").textContent = state.students.length ? "(" + state.students.length + " siswa)" : "";
+  var wadah = document.getElementById("daftarSiswa");
+  if(state.students.length === 0){
+    wadah.innerHTML = '<div class="kosong">Daftar masih kosong.</div>';
+    return;
+  }
+  wadah.innerHTML = state.students.map(function(s, i){
+    return '<div class="siswa-baris"><div class="nomor">' + (i+1) + '</div>' +
+      '<div class="nama"><span class="lengkap">' + esc(s.name) + '</span>' +
+      (s.nickname ? '<span class="panggilan">' + esc(s.nickname) + '</span>' : '') + '</div>' +
+      '<button type="button" class="btn garis kecil" data-ubah="' + s.id + '">Ubah</button>' +
+      '<button type="button" class="btn bahaya kecil" data-hapus="' + s.id + '">Hapus</button></div>';
+  }).join("");
+  wadah.querySelectorAll("[data-hapus]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var s = state.students.find(function(x){ return x.id === btn.dataset.hapus; });
+      if(!s || !confirm("Hapus " + s.name + " beserta catatan absensinya?")) return;
+      state.students = state.students.filter(function(x){ return x.id !== s.id; });
+      Object.keys(state.attendance).forEach(function(t){ delete state.attendance[t][s.id]; });
+      simpan(); renderSemua(); toast("Siswa dihapus");
+    });
+  });
+  wadah.querySelectorAll("[data-ubah]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var s = state.students.find(function(x){ return x.id === btn.dataset.ubah; });
+      if(!s) return;
+      var nama = prompt("Nama lengkap siswa:", s.name);
+      if(nama === null || !nama.trim()) return;
+      var panggilan = prompt("Nama panggilan (boleh kosong):", s.nickname || "");
+      if(panggilan === null) return;
+      s.name = nama.trim(); s.nickname = panggilan.trim();
+      urutSiswa(); simpan(); renderSemua(); toast("Nama diperbarui");
+    });
+  });
+}
+
+
+/* ---------- Guru ---------- */
+function tambahGuru(nama, jabatan){
+  nama = (nama || "").trim();
+  if(!nama) return false;
+  state.teachers.push({id:uid(), name:nama, jabatan:(jabatan || "").trim()});
+  return true;
+}
+function urutGuru(){ state.teachers.sort(function(a,b){ return a.name.localeCompare(b.name, "id"); }); }
+document.getElementById("btnTambahGuru").addEventListener("click", function(){
+  var nama = document.getElementById("guruBaru"), jab = document.getElementById("jabatanBaru");
+  if(!tambahGuru(nama.value, jab.value)){ toast("Isi nama guru dulu"); nama.focus(); return; }
+  urutGuru(); simpan(); nama.value = ""; jab.value = ""; nama.focus();
+  renderSemua(); toast("Guru ditambahkan");
+});
+document.getElementById("btnImporGuru").addEventListener("click", function(){
+  var baris = document.getElementById("imporGuru").value.split(/\r?\n/).map(function(b){return b.trim();}).filter(Boolean);
+  var masuk = 0;
+  baris.forEach(function(b){
+    var bagian = b.split(/[,;\t]/).map(function(x){return x.trim();});
+    if(tambahGuru(bagian[0].replace(/^\d+[.)]\s*/, ""), bagian[1] || "")) masuk++;
+  });
+  if(!masuk){ toast("Tidak ada nama guru yang bisa diimpor"); return; }
+  urutGuru(); simpan(); document.getElementById("imporGuru").value = "";
+  renderSemua(); toast(masuk + " guru diimpor");
+});
+function renderGuru(){
+  document.getElementById("jumlahGuru").textContent = state.teachers.length ? "(" + state.teachers.length + " guru)" : "";
+  var wadah = document.getElementById("daftarGuru");
+  if(!state.teachers.length){ wadah.innerHTML = '<div class="kosong">Daftar guru masih kosong.</div>'; return; }
+  wadah.innerHTML = state.teachers.map(function(g,i){
+    return '<div class="siswa-baris"><div class="nomor">' + (i+1) + '</div><div class="nama"><span class="lengkap">' + esc(g.name) + '</span>' +
+      (g.jabatan ? '<span class="panggilan">' + esc(g.jabatan) + '</span>' : '') + '</div>' +
+      '<button type="button" class="btn garis kecil" data-ubah-guru="' + g.id + '">Ubah</button>' +
+      '<button type="button" class="btn bahaya kecil" data-hapus-guru="' + g.id + '">Hapus</button></div>';
+  }).join("");
+  wadah.querySelectorAll("[data-hapus-guru]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var g = state.teachers.find(function(x){return x.id===btn.dataset.hapusGuru;});
+      if(!g || !confirm("Hapus " + g.name + " beserta catatan absensinya?")) return;
+      state.teachers = state.teachers.filter(function(x){return x.id!==g.id;});
+      Object.keys(state.teacherAttendance).forEach(function(t){ delete state.teacherAttendance[t][g.id]; });
+      simpan(); renderSemua(); toast("Guru dihapus");
+    });
+  });
+  wadah.querySelectorAll("[data-ubah-guru]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var g = state.teachers.find(function(x){return x.id===btn.dataset.ubahGuru;});
+      if(!g) return;
+      var nama = prompt("Nama guru:", g.name);
+      if(nama === null || !nama.trim()) return;
+      var jab = prompt("Jabatan (boleh kosong):", g.jabatan || "");
+      if(jab === null) return;
+      g.name = nama.trim(); g.jabatan = jab.trim();
+      urutGuru(); simpan(); renderSemua(); toast("Data guru diperbarui");
+    });
+  });
+}
+function catatanGuru(tanggal, id){
+  var hari = state.teacherAttendance[tanggal];
+  return (hari && hari[id]) ? hari[id] : {st:"", datang:"", pulang:""};
+}
+function setCatatanGuru(tanggal, id, ubah){
+  if(!state.teacherAttendance[tanggal]) state.teacherAttendance[tanggal] = {};
+  var c = catatanGuru(tanggal, id);
+  Object.assign(c, ubah);
+  if(!c.st && !c.datang && !c.pulang) delete state.teacherAttendance[tanggal][id];
+  else state.teacherAttendance[tanggal][id] = c;
+  if(Object.keys(state.teacherAttendance[tanggal]).length === 0) delete state.teacherAttendance[tanggal];
+  simpan();
+}
+function renderAbsenGuru(){
+  var tanggal = elTanggalGuru.value || hariIniISO();
+  var q = elCariGuru.value.trim().toLowerCase();
+  var hitung = {H:0,I:0,S:0,D:0,A:0,belum:0};
+  state.teachers.forEach(function(g){
+    var st = catatanGuru(tanggal, g.id).st;
+    if(st) hitung[st]++; else hitung.belum++;
+  });
+  document.getElementById("ringkasanGuru").innerHTML =
+    STATUS_GURU.map(function(st){
+      return '<div class="kotak"><div class="angka">' + hitung[st] + '</div><div class="label">' + NAMA_STATUS_GURU[st] + '</div></div>';
+    }).join("") + '<div class="kotak"><div class="angka">' + hitung.belum + '</div><div class="label">Belum Diabsen</div></div>';
+  var wadah = document.getElementById("daftarAbsenGuru");
+  if(!state.teachers.length){
+    wadah.innerHTML = '<div class="kosong">Belum ada guru. Tambahkan di menu <b>Guru</b>, bisa tempel banyak nama sekaligus.</div>';
+    return;
+  }
+  var tampil = state.teachers.filter(function(g){
+    return !q || g.name.toLowerCase().indexOf(q) >= 0 || (g.jabatan||"").toLowerCase().indexOf(q) >= 0;
+  });
+  if(!tampil.length){ wadah.innerHTML = '<div class="kosong">Tidak ada guru yang cocok.</div>'; return; }
+  wadah.innerHTML = tampil.map(function(g){
+    var c = catatanGuru(tanggal, g.id);
+    var tombol = STATUS_GURU.map(function(k){
+      return '<button type="button" data-st="' + k + '" data-id="' + g.id + '" class="' + (c.st===k?"pilih":"") +
+        '" aria-label="' + NAMA_STATUS_GURU[k] + ' untuk ' + esc(g.name) + '" aria-pressed="' + (c.st===k) + '">' + k + '</button>';
+    }).join("");
+    return '<div class="siswa-baris"><div class="nomor">' + (state.teachers.indexOf(g)+1) + '</div>' +
+      '<div class="nama"><span class="lengkap">' + esc(g.name) + '</span>' +
+      (g.jabatan ? '<span class="panggilan">' + esc(g.jabatan) + '</span>' : '') + '</div>' +
+      '<div class="pilihan">' + tombol + '</div>' +
+      '<div class="jam"><label>Datang <input type="time" data-jam="datang" data-id="' + g.id + '" value="' + esc(c.datang||"") + '"></label>' +
+      '<label>Pulang <input type="time" data-jam="pulang" data-id="' + g.id + '" value="' + esc(c.pulang||"") + '"></label></div></div>';
+  }).join("");
+  wadah.querySelectorAll(".pilihan button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = elTanggalGuru.value || hariIniISO();
+      var c = catatanGuru(t, btn.dataset.id);
+      setCatatanGuru(t, btn.dataset.id, {st: c.st === btn.dataset.st ? "" : btn.dataset.st});
+      renderAbsenGuru();
+    });
+  });
+  wadah.querySelectorAll("input[data-jam]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var ubah = {}; ubah[inp.dataset.jam] = inp.value;
+      setCatatanGuru(elTanggalGuru.value || hariIniISO(), inp.dataset.id, ubah);
+      toast("Jam tersimpan");
+    });
+  });
+}
+elTanggalGuru.addEventListener("change", renderAbsenGuru);
+elCariGuru.addEventListener("input", renderAbsenGuru);
+
+/* ---------- Dokumentasi harian ber-GPS ---------- */
+var dokFotoData = "";
+var dokGPS = null;
+function teksGPS(g){
+  if(!g) return "Koordinat GPS belum diambil.";
+  return "GPS: " + g.lat.toFixed(6) + ", " + g.lng.toFixed(6) +
+    (g.akurasi ? " (±" + Math.round(g.akurasi) + " m)" : "") +
+    " — diambil " + new Date(g.waktu).toLocaleString("id-ID");
+}
+document.getElementById("btnGPS").addEventListener("click", function(){
+  var info = document.getElementById("infoGPS");
+  if(!navigator.geolocation){ info.textContent = "Perangkat/browser ini tidak menyediakan GPS."; return; }
+  info.textContent = "Mengambil lokasi GPS, izinkan bila diminta…";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    dokGPS = {lat:pos.coords.latitude, lng:pos.coords.longitude, akurasi:pos.coords.accuracy, waktu:Date.now()};
+    info.innerHTML = esc(teksGPS(dokGPS)) + ' — <a href="https://www.google.com/maps?q=' + dokGPS.lat + ',' + dokGPS.lng + '" target="_blank" rel="noopener">lihat di peta</a>';
+    toast("Lokasi GPS tercatat");
+  }, function(err){
+    info.textContent = "GPS gagal diambil (" + err.message + "). Periksa izin lokasi dan sinyal GPS, lalu coba lagi.";
+  }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+});
+document.getElementById("dokFoto").addEventListener("change", function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var img = new Image();
+  img.onload = function(){
+    var maks = 1024, skala = Math.min(1, maks / Math.max(img.width, img.height));
+    var c = document.createElement("canvas");
+    c.width = Math.round(img.width * skala); c.height = Math.round(img.height * skala);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    dokFotoData = c.toDataURL("image/jpeg", 0.75);
+    var pr = document.getElementById("pratinjauFoto");
+    pr.src = dokFotoData; pr.style.display = "block";
+    URL.revokeObjectURL(img.src);
+    toast("Foto siap, sudah dikompres lokal");
+  };
+  img.onerror = function(){ toast("Foto tidak terbaca, coba foto lain"); };
+  img.src = URL.createObjectURL(file);
+});
+function capFoto(dataURL, teks){
+  return new Promise(function(resolve){
+    if(!dataURL || !teks){ resolve(dataURL); return; }
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      var x = c.getContext("2d");
+      x.drawImage(img, 0, 0);
+      var fs = Math.max(15, Math.round(c.width * 0.026));
+      x.font = "bold " + fs + "px sans-serif";
+      var lebar = Math.min(c.width, x.measureText(teks).width + fs);
+      var tinggi = fs * 1.9;
+      x.fillStyle = "rgba(0,0,0,0.62)";
+      x.fillRect(0, c.height - tinggi, lebar, tinggi);
+      x.fillStyle = "#fff";
+      x.textBaseline = "middle";
+      x.fillText(teks, fs * 0.5, c.height - tinggi / 2, c.width - fs);
+      resolve(c.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = function(){ resolve(dataURL); };
+    img.src = dataURL;
+  });
+}
+function bersihFormDok(){
+  ["dokJudul","dokLokasi","dokUraian","dokGuru"].forEach(function(id){ document.getElementById(id).value = ""; });
+  document.getElementById("dokFoto").value = "";
+  var pr = document.getElementById("pratinjauFoto");
+  pr.removeAttribute("src"); pr.style.display = "none";
+  dokFotoData = ""; dokGPS = null;
+  document.getElementById("infoGPS").textContent = "Koordinat GPS belum diambil.";
+}
+document.getElementById("btnBersihDok").addEventListener("click", bersihFormDok);
+document.getElementById("btnSimpanDok").addEventListener("click", function(){
+  var judul = document.getElementById("dokJudul").value.trim();
+  if(!judul){ toast("Isi judul kegiatan dulu"); document.getElementById("dokJudul").focus(); return; }
+  var tanggal = elDokTanggal.value || hariIniISO();
+  var cap = labelTanggal(tanggal) + " " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) +
+    (dokGPS ? " • " + dokGPS.lat.toFixed(6) + ", " + dokGPS.lng.toFixed(6) : "");
+  capFoto(dokFotoData, dokFotoData ? cap : "").then(function(fotoFinal){
+    var entri = {
+      id:uid(), tanggal:tanggal, judul:judul,
+      uraian:document.getElementById("dokUraian").value.trim(),
+      lokasi:document.getElementById("dokLokasi").value.trim(),
+      guru:document.getElementById("dokGuru").value.trim(),
+      foto:fotoFinal || "", gps:dokGPS, dibuat:Date.now()
+    };
+    state.docs.push(entri);
+    simpan();
+    if(simpan.ok === false){
+      state.docs = state.docs.filter(function(d){ return d.id !== entri.id; });
+      toast("Penyimpanan penuh, dokumentasi belum tersimpan. Unduh backup dan hapus foto lama.");
+      return;
+    }
+    bersihFormDok(); renderDok(); toast("Dokumentasi tersimpan di perangkat ini");
+  });
+});
+function dokBulanIni(){
+  var ym = elDokBulan.value || bulanIni();
+  return state.docs.filter(function(d){ return d.tanggal.indexOf(ym) === 0; })
+    .sort(function(a,b){ return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : a.dibuat - b.dibuat; });
+}
+function renderDok(){
+  var daftar = dokBulanIni();
+  var wadah = document.getElementById("daftarDok");
+  if(!daftar.length){
+    wadah.innerHTML = '<div class="kosong">Belum ada dokumentasi pada bulan ' + labelBulan(elDokBulan.value || bulanIni()) + '.</div>';
+    return;
+  }
+  wadah.innerHTML = daftar.map(function(d){
+    return '<div class="dok-kartu"><h3 style="margin:0 0 4px">' + esc(d.judul) + '</h3>' +
+      '<div class="dok-meta">' + labelTanggal(d.tanggal) + (d.guru ? ' • ' + esc(d.guru) : '') + (d.lokasi ? ' • ' + esc(d.lokasi) : '') + '</div>' +
+      (d.foto ? '<img src="' + d.foto + '" alt="Foto ' + esc(d.judul) + '" style="margin:10px 0">' : '') +
+      (d.uraian ? '<p style="margin:6px 0">' + esc(d.uraian) + '</p>' : '') +
+      '<div class="dok-meta">' + (d.gps ? esc(teksGPS(d.gps)) + ' — <a href="https://www.google.com/maps?q=' + d.gps.lat + ',' + d.gps.lng + '" target="_blank" rel="noopener">lihat di peta</a>' : 'Tanpa koordinat GPS') + '</div>' +
+      '<button type="button" class="btn bahaya kecil" data-hapus-dok="' + d.id + '" style="margin-top:8px">Hapus</button></div>';
+  }).join("");
+  wadah.querySelectorAll("[data-hapus-dok]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(!confirm("Hapus entri dokumentasi ini beserta fotonya?")) return;
+      state.docs = state.docs.filter(function(d){ return d.id !== btn.dataset.hapusDok; });
+      simpan(); renderDok(); toast("Dokumentasi dihapus");
+    });
+  });
+}
+elDokBulan.addEventListener("change", renderDok);
+document.getElementById("btnCetakDok").addEventListener("click", function(){
+  var daftar = dokBulanIni();
+  if(!daftar.length){ toast("Belum ada dokumentasi bulan ini untuk dicetak"); return; }
+  var ym = elDokBulan.value || bulanIni();
+  var cetak = document.getElementById("cetak");
+  cetak.className = "dok";
+  cetak.innerHTML = '<h1>LAPORAN DOKUMENTASI HARIAN</h1>' +
+    '<p class="sub">' + esc(state.sekolah || "Sekolah") + '<br>Bulan ' + labelBulan(ym) + '</p>' +
+    daftar.map(function(d, i){
+      return '<div class="entri"><h2>' + (i+1) + '. ' + esc(d.judul) + '</h2>' +
+        '<div>Tanggal: ' + labelTanggal(d.tanggal) + (d.guru ? ' • Guru pelaksana: ' + esc(d.guru) : '') + '</div>' +
+        (d.lokasi ? '<div>Lokasi: ' + esc(d.lokasi) + '</div>' : '') +
+        (d.foto ? '<img src="' + d.foto + '" alt="">' : '') +
+        (d.uraian ? '<p>' + esc(d.uraian) + '</p>' : '') +
+        '<div>' + (d.gps ? esc(teksGPS(d.gps)) : 'Tanpa koordinat GPS') + '</div></div>';
+    }).join("") +
+    '<div class="ttd"><div>Mengetahui,<br>Kepala Sekolah<div class="ruang"></div>( ' + esc(state.kepsek || "............................") + ' )</div>' +
+    '<div>Guru Pelaksana<div class="ruang"></div>( ............................ )</div></div>';
+  window.print();
+});
+
+/* ---------- Rekap ---------- */
+function rekapBulan(ym){
+  var hariTercatat = Object.keys(state.attendance).filter(function(t){ return t.indexOf(ym) === 0; }).sort();
+  var baris = state.students.map(function(s){
+    var h = {H:0,S:0,I:0,A:0};
+    hariTercatat.forEach(function(t){
+      var st = state.attendance[t][s.id];
+      if(st) h[st]++;
+    });
+    var total = h.H + h.S + h.I + h.A;
+    return {siswa:s, h:h, total:total, persen: total ? Math.round(h.H / total * 100) : null};
+  });
+  return {hari:hariTercatat, baris:baris};
+}
+function tabelRekapHTML(ym){
+  var r = rekapBulan(ym);
+  var kepala = '<tr><th class="nama-kol">No</th><th class="nama-kol">Nama Siswa</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Hari Tercatat</th><th>% Hadir</th></tr>';
+  var isi = r.baris.map(function(b, i){
+    var persen = b.persen === null ? "—" : b.persen + "%";
+    var kelas = (b.persen !== null && b.persen < 80) ? ' class="persen rendah"' : ' class="persen"';
+    return '<tr><td>' + (i+1) + '</td><td class="nama-kol">' + esc(b.siswa.name) +
+      (b.siswa.nickname ? ' (' + esc(b.siswa.nickname) + ')' : '') + '</td>' +
+      '<td>' + b.h.H + '</td><td>' + b.h.S + '</td><td>' + b.h.I + '</td><td>' + b.h.A + '</td>' +
+      '<td>' + b.total + '</td><td' + kelas + '>' + persen + '</td></tr>';
+  }).join("");
+  return {html:'<table><thead>' + kepala + '</thead><tbody>' + isi + '</tbody></table>', hari:r.hari.length};
+}
+function tabelRekapGuruHTML(ym){
+  var hari = Object.keys(state.teacherAttendance).filter(function(t){ return t.indexOf(ym) === 0; }).sort();
+  var kepala = '<tr><th>No</th><th class="nama-kol">Nama Guru</th><th class="nama-kol">Jabatan</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Dinas Luar</th><th>Alpa</th><th>Hari Tercatat</th><th>% Hadir+Dinas</th></tr>';
+  var isi = state.teachers.map(function(g, i){
+    var h = {H:0,I:0,S:0,D:0,A:0};
+    hari.forEach(function(t){
+      var c = state.teacherAttendance[t][g.id];
+      if(c && c.st) h[c.st]++;
+    });
+    var total = h.H + h.I + h.S + h.D + h.A;
+    var persen = total ? Math.round((h.H + h.D) / total * 100) + "%" : "—";
+    return '<tr><td>' + (i+1) + '</td><td class="nama-kol">' + esc(g.name) + '</td><td class="nama-kol">' + esc(g.jabatan||"") + '</td>' +
+      '<td>' + h.H + '</td><td>' + h.I + '</td><td>' + h.S + '</td><td>' + h.D + '</td><td>' + h.A + '</td><td>' + total + '</td><td class="persen">' + persen + '</td></tr>';
+  }).join("");
+  return {html:'<table><thead>' + kepala + '</thead><tbody>' + isi + '</tbody></table>', hari:hari.length};
+}
+function renderRekap(){
+  var ym = elBulan.value || bulanIni();
+  var wadah = document.getElementById("tabelRekap");
+  var ket = document.getElementById("keteranganRekap");
+  var jenis = document.getElementById("rekapJenis").value;
+  if(jenis === "guru"){
+    if(state.teachers.length === 0){
+      wadah.innerHTML = '<div class="kosong">Belum ada guru.</div>'; ket.textContent = ""; return;
+    }
+    var tg = tabelRekapGuruHTML(ym);
+    wadah.innerHTML = tg.html;
+    ket.textContent = "Rekap guru bulan " + labelBulan(ym) + ": " + tg.hari + " hari absensi tercatat.";
+    return;
+  }
+  if(state.students.length === 0){
+    wadah.innerHTML = '<div class="kosong">Belum ada siswa.</div>';
+    ket.textContent = "";
+    return;
+  }
+  var t = tabelRekapHTML(ym);
+  wadah.innerHTML = t.html;
+  ket.textContent = "Bulan " + labelBulan(ym) + ": " + t.hari + " hari absensi tercatat. Persentase hadir dihitung dari hari yang tercatat untuk tiap siswa.";
+}
+elBulan.addEventListener("change", renderRekap);
+document.getElementById("rekapJenis").addEventListener("change", renderRekap);
+document.getElementById("btnCetakRekap").addEventListener("click", function(){
+  var jenis = document.getElementById("rekapJenis").value;
+  var ym = elBulan.value || bulanIni();
+  var cetak = document.getElementById("cetak");
+  cetak.className = "";
+  if(jenis === "guru"){
+    if(state.teachers.length === 0){ toast("Belum ada guru untuk dicetak"); return; }
+    var tg = tabelRekapGuruHTML(ym);
+    cetak.innerHTML = '<h1>REKAP ABSENSI GURU</h1>' +
+      '<p class="sub">' + esc(state.sekolah || "Sekolah") + '<br>Bulan ' + labelBulan(ym) + ' (' + tg.hari + ' hari tercatat)</p>' +
+      tg.html +
+      '<div class="ttd"><div>Mengetahui,<br>Kepala Sekolah<div class="ruang"></div>( ' + esc(state.kepsek || "............................") + ' )</div>' +
+      '<div>Tata Usaha / Piket<div class="ruang"></div>( ............................ )</div></div>';
+  } else {
+    if(state.students.length === 0){ toast("Belum ada siswa untuk dicetak"); return; }
+    var t = tabelRekapHTML(ym);
+    cetak.innerHTML = '<h1>REKAP ABSENSI SISWA</h1>' +
+      '<p class="sub">' + esc(state.sekolah || "Sekolah") + (state.kelas ? ' — Kelas ' + esc(state.kelas) : '') +
+      '<br>Bulan ' + labelBulan(ym) + ' (' + t.hari + ' hari tercatat)</p>' +
+      t.html +
+      '<div class="ttd"><div>Mengetahui,<br>Kepala Sekolah<div class="ruang"></div>( ' + esc(state.kepsek || "............................") + ' )</div>' +
+      '<div>Wali Kelas<div class="ruang"></div>( ' + esc(state.wali || "............................") + ' )</div></div>';
+  }
+  window.print();
+});
+
+/* ---------- Backup / pulih / hapus ---------- */
+document.getElementById("btnBackup").addEventListener("click", function(){
+  var isi = JSON.stringify({app:"AbsenSaku", versi:2, diekspor:new Date().toISOString(), data:state}, null, 2);
+  var blob = new Blob([isi], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Backup_AbsenSaku_" + hariIniISO() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("Backup diunduh, simpan di tempat aman");
+});
+document.getElementById("filePulih").addEventListener("change", function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var pembaca = new FileReader();
+  pembaca.onload = function(){
+    try{
+      var d = JSON.parse(pembaca.result);
+      var data = d && d.data ? d.data : d;
+      if(!data || !Array.isArray(data.students) || typeof data.attendance !== "object") throw new Error("format");
+      if(!confirm("Pulihkan backup ini? Data yang sekarang di perangkat akan diganti.")) return;
+      state = {sekolah:data.sekolah || "", kelas:data.kelas || "", wali:data.wali || "", kepsek:data.kepsek || "",
+               students:data.students, attendance:data.attendance,
+               teachers:Array.isArray(data.teachers) ? data.teachers : [],
+               teacherAttendance:(data.teacherAttendance && typeof data.teacherAttendance === "object") ? data.teacherAttendance : {},
+               docs:Array.isArray(data.docs) ? data.docs : []};
+      ["sekolah","kelas","wali","kepsek"].forEach(function(k){ document.getElementById(k).value = state[k]; });
+      simpan(); renderSemua();
+      toast("Backup dipulihkan: " + state.students.length + " murid, " + state.teachers.length + " guru, " + state.docs.length + " dokumentasi");
+    }catch(err){ toast("File backup tidak terbaca, pastikan file JSON AbsenSaku"); }
+    e.target.value = "";
+  };
+  pembaca.readAsText(file);
+});
+document.getElementById("btnHapusSemua").addEventListener("click", function(){
+  if(!confirm("Hapus SEMUA data AbsenSaku dari perangkat ini?")) return;
+  if(!confirm("Yakin? Tindakan ini tidak bisa dibatalkan tanpa file backup.")) return;
+  state = kosong();
+  ["sekolah","kelas","wali","kepsek"].forEach(function(k){ document.getElementById(k).value = ""; });
+  bersihFormDok();
+  simpan(); renderSemua(); toast("Semua data dihapus");
+});
+
+function renderSemua(){ renderAbsen(); renderSiswa(); renderAbsenGuru(); renderGuru(); renderDok(); renderRekap(); }
+renderSemua();
+</script>
+</body>
+</html>
