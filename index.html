@@ -258,28 +258,58 @@
     body>.wrap{margin-left:252px;max-width:1060px}
   }
   #printFoot{display:none}
-  @media print{ #printFoot{display:block;position:fixed;bottom:0;left:8mm;font-size:10px;color:#555;font-family:Arial,sans-serif} }
+  @media print{ #printFoot{display:block;position:fixed;bottom:4mm;left:12mm;font-size:10px;color:#555;font-family:Arial,sans-serif} }
 
-  /* ---------- Print sheet ---------- */
+  /* ---------- Cetak: sembunyikan aplikasi, tampilkan lembar ---------- */
   #printArea{display:none}
-  .sheet{background:#fff;color:#111;font-family:var(--serif);padding:34px 38px;font-size:12.5px;line-height:1.5}
-  .sheet.identitas-page{padding-top:54px}
-  .sheet h1,.sheet h2,.sheet h3{font-family:var(--serif)}
-  .kop{text-align:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:16px}
+  @media print{
+    body{background:#fff;padding-bottom:0}
+    header.top,main,footer.foot,.toast,.modal-bg,.wrap>main{display:none !important}
+    body>*:not(#printArea){display:none !important}
+    #printArea{display:block !important}
+  }
+</style>
+<style id="rs-sheet-css">
+  /* =====================================================================
+     SUMBER TUNGGAL CSS LEMBAR CETAK RaporSaku.
+     Blok ini dipakai apa adanya untuk DUA jalur: cetak langsung dari
+     aplikasi dan file unduhan .html / tab cetak (JS mengambil teks blok
+     ini sebagai SHEET_CSS). Jangan membuat salinan CSS lembar di tempat
+     lain — salinan ganda itulah penyebab margin cetak langsung dan file
+     unduhan berbeda-beda.
+     Geometri halaman: @page margin 0, margin kertas seluruhnya menjadi
+     padding lembar yang SERAGAM 12mm di semua halaman (sampul, identitas
+     sekolah, identitas peserta didik, rapor, piagam, leger). Tinggi
+     lembar portrait dikunci 297mm (leger mendatar 210mm); lembar yang
+     isinya panjang (rapor, leger, buku induk, rekap) boleh mengalir ke
+     halaman berikutnya dengan padding 12mm yang sama di tiap potongan
+     (box-decoration-break:clone), tanpa halaman kosong/sisipan.
+     ===================================================================== */
+  body{margin:0}
+  .sheet{background:#fff;color:#111;font-family:'Lora',Georgia,'Times New Roman',serif;padding:12mm;font-size:12.5px;line-height:1.45;box-sizing:border-box}
+  .sheet h1,.sheet h2,.sheet h3{font-family:'Lora',Georgia,'Times New Roman',serif}
+  /* Reset internal lembar: hasil cetak langsung dan file unduhan harus sama
+     persis, tidak bergantung gaya aplikasi di sekelilingnya. */
+  .sheet *{box-sizing:border-box}
+  .sheet p{margin:0}
+  .sheet h1,.sheet h2,.sheet h3{margin:0;line-height:1.25}
+  .sheet table{border-spacing:0}
+  .kop{text-align:center;border-bottom:3px double #111;padding-bottom:8px;margin-bottom:10px}
   .kop .sch{font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-  .kop .addr{font-size:11.5px;font-family:var(--font)}
-  .sheet-title{text-align:center;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
-  .sheet-sub{text-align:center;font-size:12px;margin-bottom:14px}
-  table.pt{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font)}
-  table.pt th,table.pt td{border:1px solid #444;padding:5px 7px;vertical-align:top}
+  .kop .addr{font-size:11.5px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif}
+  .sheet-title{text-align:center;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px}
+  .sheet-sub{text-align:center;font-size:12px;margin-bottom:10px}
+  table.pt{width:100%;border-collapse:collapse;font-size:11.5px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif}
+  table.pt th,table.pt td{border:1px solid #444;padding:3.5px 6px;vertical-align:top}
   table.pt th{background:#f0ead9;text-align:left}
-  table.idt{width:100%;font-size:12.5px;margin-bottom:12px}
-  table.idt td{padding:2px 4px;vertical-align:top}
+  table.pt tr{break-inside:avoid;page-break-inside:avoid}
+  table.idt{width:100%;font-size:12.5px;margin-bottom:8px}
+  table.idt td{padding:1.5px 4px;vertical-align:top}
   .kop .kop-logo{width:62px;height:62px;object-fit:contain;margin-bottom:2px}
-  .signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}
-  .signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px;width:100%;box-sizing:border-box}
+  .signs{display:flex;justify-content:space-between;gap:30px;margin-top:12px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}
+  .signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:12px;width:100%;box-sizing:border-box}
   .signs-block .signs{margin-top:0}
-  .signs-block .signs+.signs{margin-top:14px}
+  .signs-block .signs+.signs{margin-top:10px}
   .signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid;box-sizing:border-box}
   .signs-block .signs-top{justify-content:flex-start;gap:0}
   .signs-block .sig-parent{width:42%;flex:0 1 42%;margin-left:0;padding-left:0;text-align:left}
@@ -290,15 +320,15 @@
   .signs-block .sig-principal .sig-space img{margin-left:0;margin-right:0}
   .signs-3{gap:18px}
   .signs-3 .sig{width:31.5%}
-  .sig-space{height:48px;display:flex;align-items:flex-end}
-  .sig-space img{max-height:46px;max-width:160px;object-fit:contain}
-  .cover-frame{border:3px solid #14453d;padding:9px;height:236mm;box-sizing:border-box}
+  .sig-space{height:42px;display:flex;align-items:flex-end}
+  .sig-space img{max-height:40px;max-width:160px;object-fit:contain}
+  .cover-frame{border:3px solid #14453d;padding:9px;min-height:236mm;box-sizing:border-box}
   .sheet.leger-portrait table.pt{font-size:8.6px}
   .sheet.leger-portrait table.pt th,.sheet.leger-portrait table.pt td{padding:2.5px 3px}
   .sheet.induk-doc table.pt{font-size:10px}
   .sheet.induk-doc table.pt th,.sheet.induk-doc table.pt td{padding:3px 4px}
   .sheet img{max-width:100%}
-  .cover-inner{border:1.5px solid #b98a1c;height:100%;position:relative;text-align:center;padding:34px 30px 26px;display:flex;flex-direction:column;align-items:center}
+  .cover-inner{border:1.5px solid #b98a1c;height:100%;position:relative;text-align:center;padding:34px 30px 26px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}
   .cover-inner .orn{position:absolute;font-size:20px;color:#b98a1c;line-height:1}
   .cover-inner .orn.tl{top:8px;left:12px}.cover-inner .orn.tr{top:8px;right:12px}.cover-inner .orn.bl{bottom:8px;left:12px}.cover-inner .orn.br{bottom:8px;right:12px}
   .cover-logo{width:118px;height:118px;object-fit:contain;margin-top:6px}
@@ -308,32 +338,34 @@
   .cover-rule{width:180px;border-top:2.5px solid #14453d;margin:22px auto 0}
   .cover-class{margin-top:16px;font-size:13.5px;letter-spacing:.14em}
   .cover-photo{width:104px;height:104px;object-fit:cover;border:2px solid #14453d;margin-top:20px}
-  .cover-namebox{border:2px solid #14453d;padding:14px 26px 16px;margin-top:22px;min-width:68%}
+  .cover-namebox{border:2px solid #14453d;padding:14px 26px 16px;margin-top:22px;min-width:68%;box-sizing:border-box}
   .cover-namebox .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
   .cover-namebox .nm{font-size:22px;font-weight:600;margin-top:4px}
   .cover-nisn{margin-top:12px;font-size:13.5px}
   .cover-foot{margin-top:auto;padding-top:24px}
   .cover-foot .schname{font-size:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
-  .cover-foot .schaddr{font-size:12px;font-family:var(--font);margin-top:3px}
+  .cover-foot .schaddr{font-size:12px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;margin-top:3px}
   .cover-foot .schyear{font-size:13px;margin-top:8px;letter-spacing:.08em}
   .piagam{border:6px double #0e6b5e;padding:44px 40px;text-align:center}
   .piagam .big{font-size:30px;color:#0e6b5e;letter-spacing:.08em}
   .idphoto{width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;border:1.5px solid #111;object-fit:cover;object-position:center center;background:#fff;display:block;box-sizing:border-box;overflow:hidden}
-  .idphoto-empty{width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;text-align:center;font-family:var(--font);box-sizing:border-box}
+  .idphoto-empty{width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;text-align:center;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;box-sizing:border-box}
+  .sheet.leger-doc{page:leger}
+  @page{size:A4 portrait;margin:0}
+  @page leger{size:A4 landscape;margin:0}
   @media print{
-    body{background:#fff;padding-bottom:0}
-    header.top,main,footer.foot,.toast,.modal-bg,.wrap>main{display:none !important}
-    body>*:not(#printArea){display:none !important}
-    #printArea{display:block !important}
-    #printArea .sheet{padding:4mm 2mm;page-break-after:auto;break-after:auto;box-shadow:none}
-    #printArea .sheet.identitas-page{padding-top:12mm}
-    #printArea .sheet:not(:last-child){page-break-after:always;break-after:page}
-    #printArea .sheet:last-child{page-break-after:auto;break-after:auto}
-    #printArea .sheet.leger-doc{page:leger}
-    @page{size:A4 portrait;margin:10mm 10mm 12mm; @bottom-right{content:"Halaman " counter(page) " dari " counter(pages); font-size:10px; color:#666; font-family:Arial,sans-serif}}
-    @page leger{size:A4 landscape;margin:10mm; @bottom-right{content:"Halaman " counter(page) " dari " counter(pages); font-size:10px; color:#666; font-family:Arial,sans-serif}}
+    html,body{margin:0;padding:0;background:#fff}
+    .sheet{width:210mm;min-height:297mm;padding:12mm;box-shadow:none;break-after:page;page-break-after:always;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .sheet:last-child{break-after:auto;page-break-after:auto}
+    /* Sampul: tinggi lembar terkunci penuh, bingkai mengikuti tinggi lembar
+       (desain sampul tidak diubah selain bingkainya memanjang). */
+    .sheet.cover-sheet{height:297mm;overflow:hidden}
+    .sheet.cover-sheet .cover-frame{height:100%;min-height:0}
+    /* Leger mendatar: halaman bernama sendiri, margin/padding seragam 12mm. */
+    .sheet.leger-doc{width:297mm;min-height:210mm}
   }
 </style>
+
 </head>
 <body>
 
@@ -552,7 +584,7 @@
 
   <!-- CETAK -->
   <section class="view" id="view-print">
-    <div class="page-head"><h2>Cetak Dokumen</h2><p>Pilih dokumen &amp; siswa, periksa pratinjau, lalu ketuk <b>Cetak / Simpan PDF</b> — dialog cetak browser langsung terbuka, <b>tanpa mengunduh file HTML</b>. Di dialog itu pilih printer, atau pilih “Simpan sebagai PDF” untuk mendapatkan PDF asli. Semua dokumen rapor dikunci ke <b>kertas A4 · orientasi Portrait (Tegak) · skala 100% / Pas · margin Bawaan</b> — khusus Leger mendatar (landscape) karena tabelnya lebar.</p></div>
+    <div class="page-head"><h2>Cetak Dokumen</h2><p>Pilih dokumen &amp; siswa, periksa pratinjau, lalu ketuk <b>Cetak / Simpan PDF</b> — dialog cetak browser langsung terbuka, <b>tanpa mengunduh file HTML</b>. Di dialog itu pilih printer, atau pilih “Simpan sebagai PDF” untuk mendapatkan PDF asli. Semua dokumen rapor dikunci ke <b>kertas A4 · orientasi Portrait (Tegak) · Margin Bawaan (Default) · skala 100% · header &amp; footer browser dimatikan</b> — khusus Leger mendatar (landscape) karena tabelnya lebar. Paling stabil: <b>Simpan sebagai PDF dulu, baru cetak PDF-nya</b>.</p></div>
     <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6.4).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
     <div id="schoolWarnPrint"></div>
     <div class="card mb">
@@ -594,7 +626,7 @@
     </div>
     <div class="card mb">
       <h3 style="margin-bottom:6px">Cetak Paket Lengkap — sekali klik, dari sampul sampai rapor</h3>
-      <p class="small muted mb">Centang dokumen yang ikut dicetak. Urutan halaman selalu: <b>1 Sampul → 2 Identitas Sekolah → 3 Identitas Peserta Didik &amp; Wali → 4 Rapor Semester → Piagam (bila dicentang)</b>. Setiap halaman terpisah rapi di kertas A4 dan bernomor halaman otomatis di kanan bawah.</p>
+      <p class="small muted mb">Centang dokumen yang ikut dicetak. Urutan halaman selalu: <b>1 Sampul → 2 Identitas Sekolah → 3 Identitas Peserta Didik &amp; Wali → 4 Rapor Semester → Piagam (bila dicentang)</b>. Setiap halaman terpisah rapi di kertas A4 dengan margin seragam 12mm di semua halaman.</p>
       <div class="row-btns" style="align-items:center">
         <label style="display:flex;gap:7px;align-items:center;font-weight:600;color:var(--ink);margin:0"><input type="checkbox" class="pkt-chk" id="pktSampul" checked style="width:auto" /> Sampul</label>
         <label style="display:flex;gap:7px;align-items:center;font-weight:600;color:var(--ink);margin:0"><input type="checkbox" class="pkt-chk" id="pktIdSekolah" checked style="width:auto" /> Identitas Sekolah</label>
@@ -846,7 +878,7 @@
     <p class="hint">Aplikasi ini sedang dibuka di dalam jendela pratinjau, dan sebagian pratinjau memblokir dialog cetak. Dokumennya sudah disiapkan di Pratinjau di bawah — lakukan salah satu cara ini:</p>
     <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6.4 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
     <div class="checkline"><span class="ic done">2</span><div><b>Atau pakai opsi cadangan HTML</b><div class="small muted">Ketuk “Unduh file cetak (.html) — buka lalu Ctrl+P untuk jadi PDF”, buka file .html itu di browser (jangan diganti namanya menjadi .pdf), lalu tekan Ctrl+P dan pilih printer / Simpan sebagai PDF.</div></div></div>
-    <div class="checkline"><span class="ic done">3</span><div><b>Pengaturan di dialog cetak</b><div class="small muted">Pilih kertas <b>A4</b>, orientasi <b>Portrait (Tegak)</b>, skala <b>100% / Pas (Fit)</b>, dan margin <b>Bawaan (Default)</b>. Semua dokumen rapor memang disiapkan untuk A4 portrait. Satu-satunya pengecualian: <b>Leger</b> pilih orientasi <b>Landscape (Mendatar)</b>, kecuali Anda memakai tombol “Leger Portrait (tabel diperkecil)”.</div></div></div>
+    <div class="checkline"><span class="ic done">3</span><div><b>Pengaturan di dialog cetak</b><div class="small muted">Pilih kertas <b>A4</b>, orientasi <b>Portrait (Tegak)</b>, margin <b>Bawaan (Default)</b>, skala <b>100%</b>, dan <b>matikan header &amp; footer</b> browser. Margin kertas sudah diatur aplikasi seragam 12mm — jangan diubah ke Custom. Paling stabil: pilih <b>“Simpan sebagai PDF” dulu, lalu cetak PDF-nya</b>. Semua dokumen rapor memang disiapkan untuk A4 portrait. Satu-satunya pengecualian: <b>Leger</b> pilih orientasi <b>Landscape (Mendatar)</b>, kecuali Anda memakai tombol “Leger Portrait (tabel diperkecil)”.</div></div></div>
     <div class="row-btns mt">
       <button class="btn btn-teal" data-close>Tutup — Saya Mengerti</button>
     </div>
@@ -2745,14 +2777,14 @@ function raporSheet(st){
   return '<div class="sheet">' + kopHTML() +
     '<div class="sheet-title">Laporan Hasil Belajar</div><div class="sheet-sub">(Rapor Peserta Didik Sekolah Dasar)</div>' +
     idTableHTML(st) +
-    '<p style="margin:10px 0 6px"><b>A. Capaian Pembelajaran Intrakurikuler</b></p>' +
+    '<p style="margin:8px 0 4px"><b>A. Capaian Pembelajaran Intrakurikuler</b></p>' +
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:190px">Mata Pelajaran</th>' + (noScore ? '' : '<th style="width:56px">Nilai</th>') + '<th style="width:104px">Predikat</th><th>Deskripsi Capaian</th></tr>' + rows + '</table>' +
-    '<p style="margin:14px 0 6px"><b>B. Capaian Kokurikuler — Profil Lulusan</b></p>' +
+    '<p style="margin:10px 0 4px"><b>B. Capaian Kokurikuler — Profil Lulusan</b></p>' +
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:190px">Dimensi</th><th style="width:104px">Capaian</th><th>Deskripsi</th></tr>' + kokRows + '</table>' +
-    '<p style="margin:14px 0 6px"><b>C. Ekstrakurikuler</b></p>' +
+    '<p style="margin:10px 0 4px"><b>C. Ekstrakurikuler</b></p>' +
     '<table class="pt"><tr><th style="width:34px">No</th><th style="width:190px">Kegiatan</th><th style="width:104px">Predikat</th><th>Keterangan</th></tr>' + exRows + '</table>' +
-    '<p style="margin:14px 0 6px"><b>D. Ketidakhadiran</b> — Sakit: ' + (st.absent.s||0) + ' hari · Izin: ' + (st.absent.i||0) + ' hari · Tanpa Keterangan: ' + (st.absent.a||0) + ' hari</p>' +
-    '<p style="margin:10px 0 6px"><b>E. Catatan Wali Kelas</b></p><p style="border:1px solid #444;padding:8px 10px">' + esc(st.note || noteSuggestion(st)) + '</p>' +
+    '<p style="margin:10px 0 4px"><b>D. Ketidakhadiran</b> — Sakit: ' + (st.absent.s||0) + ' hari · Izin: ' + (st.absent.i||0) + ' hari · Tanpa Keterangan: ' + (st.absent.a||0) + ' hari</p>' +
+    '<p style="margin:8px 0 4px"><b>E. Catatan Wali Kelas</b></p><p style="border:1px solid #444;padding:6px 8px">' + esc(st.note || noteSuggestion(st)) + '</p>' +
     promo + signsWithParentHTML(st) + '</div>';
 }
 function stsSheet(st){
@@ -2772,7 +2804,7 @@ function stsSheet(st){
 function sampulSheet(st){
   var s = DB.school;
   var addr = [s.address, s.village ? 'Kel. ' + s.village : '', s.district ? 'Kec. ' + s.district : '', s.city, s.province].filter(Boolean).join(', ');
-  return '<div class="sheet"><div class="cover-frame"><div class="cover-inner">' +
+  return '<div class="sheet cover-sheet"><div class="cover-frame"><div class="cover-inner">' +
     '<span class="orn tl">❦</span><span class="orn tr">❦</span><span class="orn bl">❦</span><span class="orn br">❦</span>' +
     coverLogoHTML() +
     '<div class="cover-title">RAPOR</div>' +
@@ -2858,27 +2890,18 @@ function fillPrintStudents(){
   document.getElementById('pindahFields').style.display = document.getElementById('printType').value==='pindah' ? '' : 'none';
   refreshPrintLogoBar();
 }
-var SHEET_CSS = 'body{font-family:Georgia,serif;color:#111;margin:0}.sheet{padding:18px 22px;font-size:12.5px;line-height:1.5;box-sizing:border-box;page-break-after:auto;break-after:auto}.sheet:not(:last-child){page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}img{max-width:100%}' +
-  '.kop{text-align:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:16px}.kop .sch{font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.kop .addr{font-size:11.5px;font-family:Arial,sans-serif}.kop .kop-logo{width:62px;height:62px;object-fit:contain;margin-bottom:2px}' +
-  '.sheet-title{text-align:center;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}.sheet-sub{text-align:center;font-size:12px;margin-bottom:14px}' +
-  'table.pt{width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif}table.pt th,table.pt td{border:1px solid #444;padding:5px 7px;vertical-align:top}table.pt th{background:#f0ead9;text-align:left}' +
-  'table.idt{width:100%;font-size:12.5px;margin-bottom:12px}table.idt td{padding:2px 4px;vertical-align:top}' +
-  '.signs{display:flex;justify-content:space-between;gap:30px;margin-top:18px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}.signs-block{break-inside:avoid;page-break-inside:avoid;margin-top:18px;width:100%;box-sizing:border-box}.signs-block .signs{margin-top:0}.signs-block .signs+.signs{margin-top:14px}.signs .sig{width:45%;break-inside:avoid;page-break-inside:avoid;box-sizing:border-box}.signs-block .signs-top{justify-content:flex-start;gap:0}.signs-block .sig-parent{width:42%;flex:0 1 42%;margin-left:0;padding-left:0;text-align:left}.signs-block .sig-teacher{width:40%;flex:0 1 40%;margin-left:auto;margin-right:3mm;padding-right:0;text-align:left}.signs-block .signs-center{justify-content:center;gap:0}.signs-block .sig-principal{width:44%;flex:0 1 44%;margin-left:auto;margin-right:auto;text-align:left}.signs-block .sig-principal .sig-space{justify-content:flex-start}.signs-block .sig-principal .sig-space img{margin-left:0;margin-right:0}.signs-3{gap:18px}.signs-3 .sig{width:31.5%}.sig-space{height:48px;display:flex;align-items:flex-end}.sig-space img{max-height:46px;max-width:160px;object-fit:contain}' +
-  '.cover-frame{border:3px solid #14453d;padding:9px;height:236mm;box-sizing:border-box}.cover-inner{border:1.5px solid #b98a1c;height:100%;position:relative;text-align:center;padding:34px 30px 26px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}' +
-  '.cover-inner .orn{position:absolute;font-size:20px;color:#b98a1c;line-height:1}.cover-inner .orn.tl{top:8px;left:12px}.cover-inner .orn.tr{top:8px;right:12px}.cover-inner .orn.bl{bottom:8px;left:12px}.cover-inner .orn.br{bottom:8px;right:12px}' +
-  '.cover-logo{width:118px;height:118px;object-fit:contain;margin-top:6px}.cover-title{font-size:34px;font-weight:600;letter-spacing:.34em;margin:26px 0 0 18px}.cover-sub{font-size:21px;font-weight:600;letter-spacing:.22em;margin-top:8px}.cover-sub2{font-size:16px;letter-spacing:.18em;margin-top:6px}' +
-  '.cover-rule{width:180px;border-top:2.5px solid #14453d;margin:22px auto 0}.cover-class{margin-top:16px;font-size:13.5px;letter-spacing:.14em}.cover-photo{width:104px;height:104px;object-fit:cover;border:2px solid #14453d;margin-top:20px}' +
-  '.cover-namebox{border:2px solid #14453d;padding:14px 26px 16px;margin-top:22px;min-width:68%;box-sizing:border-box}.cover-namebox .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}.cover-namebox .nm{font-size:22px;font-weight:600;margin-top:4px}.cover-nisn{margin-top:12px;font-size:13.5px}' +
-  '.cover-foot{margin-top:auto;padding-top:24px}.cover-foot .schname{font-size:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.cover-foot .schaddr{font-size:12px;font-family:Arial,sans-serif;margin-top:3px}.cover-foot .schyear{font-size:13px;margin-top:8px;letter-spacing:.08em}' +
-  '.piagam{border:6px double #0e6b5e;padding:44px 40px;text-align:center}.piagam .big{font-size:30px;color:#0e6b5e;letter-spacing:.08em}' +
-  '.idphoto{width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;border:1.5px solid #111;object-fit:cover;object-position:center center;background:#fff;display:block;box-sizing:border-box;overflow:hidden}.idphoto-empty{width:30mm;height:40mm;min-width:30mm;max-width:30mm;min-height:40mm;max-height:40mm;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;text-align:center;font-family:Arial,sans-serif;box-sizing:border-box}' +
-  '.sheet.leger-doc{page:leger}.sheet.leger-portrait table.pt{font-size:8.6px}.sheet.leger-portrait table.pt th,.sheet.leger-portrait table.pt td{padding:2.5px 3px}.sheet.induk-doc table.pt{font-size:10px}.sheet.induk-doc table.pt th,.sheet.induk-doc table.pt td{padding:3px 4px}' +
-  '@page{size:A4 portrait;margin:10mm 10mm 12mm; @bottom-right{content:"Halaman " counter(page) " dari " counter(pages); font-size:10px; color:#666; font-family:Arial,sans-serif}}@page leger{size:A4 landscape;margin:10mm; @bottom-right{content:"Halaman " counter(page) " dari " counter(pages); font-size:10px; color:#666; font-family:Arial,sans-serif}}@media print{body{margin:0}}';
+/* CSS lembar untuk file unduhan/tab cetak diambil PERSIS dari blok
+   <style id="rs-sheet-css"> yang sama dengan cetak langsung — satu sumber,
+   margin kedua jalur selalu sama. */
+var SHEET_CSS = (function(){
+  var el = document.getElementById('rs-sheet-css');
+  return 'body{font-family:Georgia,serif;color:#111;margin:0;background:#fff}' + (el ? el.textContent : '');
+})();
 function downloadSheet(html, filename){
   syncPrintPreview(html);
   var base = String(filename || 'Dokumen').replace(/\.(pdf|html?|xhtml)$/i, '').replace(/\.+$/, '');
   if(!/^cetak_/i.test(base)) base = 'Cetak_' + base;
-  var doc = standalonePrintDoc('<!-- File cetak RaporSaku berakhiran .html — BUKAN PDF. Buka file ini di browser, tekan Ctrl+P, pilih kertas A4, orientasi Portrait (Tegak), skala 100%/Pas, margin Bawaan, lalu cetak atau Simpan sebagai PDF. Jangan mengganti akhiran .html menjadi .pdf. -->' + html, base, false);
+  var doc = standalonePrintDoc('<!-- File cetak RaporSaku berakhiran .html — BUKAN PDF. Buka file ini di browser, tekan Ctrl+P, pilih kertas A4, orientasi Portrait (Tegak), Margin Bawaan (Default), skala 100%, header & footer browser dimatikan, lalu Simpan sebagai PDF dulu baru cetak PDF-nya (paling stabil). Jangan mengganti akhiran .html menjadi .pdf. -->' + html, base, false);
   if(downloadFile(base + '.html', doc, 'text/html')){
     toast('File cetak (.html) terunduh ✓ Ini BUKAN PDF — buka file .html-nya di browser, lalu tekan Ctrl+P untuk mencetak / Simpan sebagai PDF.');
   }
@@ -2911,7 +2934,7 @@ function standalonePrintDoc(html, base, forTab){
   var bar = '';
   if(forTab){
     bar = '<div class="tabbar" style="font-family:Arial,sans-serif;background:#155E4B;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
-      '<span style="flex:1;min-width:220px;font-size:14px;line-height:1.45">Dokumen cetak RaporSaku sudah siap dan dialog cetak seharusnya sudah terbuka. Bila belum, ketuk tombol di kanan. Di dialog cetak pilih: kertas <b>A4</b> · <b>Portrait (Tegak)</b> · skala <b>100%/Pas</b> · margin <b>Bawaan</b> — lalu pilih printer, atau “Simpan sebagai PDF” untuk mendapatkan PDF.</span>' +
+      '<span style="flex:1;min-width:220px;font-size:14px;line-height:1.45">Dokumen cetak RaporSaku sudah siap dan dialog cetak seharusnya sudah terbuka. Bila belum, ketuk tombol di kanan. Di dialog cetak pilih: kertas <b>A4</b> · <b>Portrait (Tegak)</b> · Margin <b>Bawaan (Default)</b> · skala <b>100%</b> · header &amp; footer dimatikan — disarankan “Simpan sebagai PDF” dulu, baru cetak PDF-nya (paling stabil).</span>' +
       '<button onclick="rsPrintWhenReady()" style="background:#E3A008;border:none;color:#1c2420;font-weight:700;font-size:15px;padding:11px 18px;border-radius:10px;cursor:pointer">Cetak / Simpan PDF</button></div>' +
       '<style>@media print{.tabbar{display:none !important}}</style>';
   }
@@ -4469,7 +4492,7 @@ function updatePaketInfo(){
   var o = pktOpts(), n = pktPageCount(o), st = currentStudentForPrint();
   el.innerHTML = n === 0 ? '<span class="chip red">Centang minimal satu dokumen dulu ya.</span>' :
     'Paket berisi <b>' + n + ' halaman per siswa</b>' + (st ? ' — untuk <b>' + esc(st.name) + '</b>: ' + n + ' halaman' : '') +
-    ' · satu kelas (' + DB.students.length + ' siswa): <b>±' + (n * DB.students.length) + ' halaman</b>. Nomor halaman tercetak otomatis di kanan bawah tiap halaman.';
+    ' · satu kelas (' + DB.students.length + ' siswa): <b>±' + (n * DB.students.length) + ' halaman</b>. Margin seragam 12mm di semua halaman.';
 }
 var _fpsOrig = fillPrintStudents;
 fillPrintStudents = function(){ _fpsOrig(); updatePaketInfo(); };
@@ -4715,7 +4738,7 @@ function updatePrintJobInfo(){
   var st = (typeof currentStudentForPrint === 'function') ? currentStudentForPrint() : null;
   if(!n){ el.innerHTML = 'Ketuk <b>Lihat Pratinjau</b> untuk melihat dokumen yang akan dicetak beserta jumlah halamannya.'; return; }
   el.innerHTML = 'Siap dicetak: <b>' + esc(printTypeLabel()) + '</b>' + (st ? ' untuk <b>' + esc(st.name) + '</b>' : '') +
-    ' — <b>' + n + ' halaman/dokumen</b> pada kertas <b>A4 Portrait</b>. Periksa pratinjau di bawah, lalu ketuk <b>Cetak / Simpan PDF</b>. Di dialog cetak pilih: kertas A4 · Portrait (Tegak) · skala 100%/Pas · margin Bawaan.' +
+    ' — <b>' + n + ' halaman/dokumen</b> pada kertas <b>A4 Portrait</b>. Periksa pratinjau di bawah, lalu ketuk <b>Cetak / Simpan PDF</b>. Di dialog cetak pilih: kertas A4 · Portrait (Tegak) · Margin Bawaan (Default) · skala 100% · header &amp; footer mati — disarankan Simpan sebagai PDF dulu, baru cetak PDF-nya.' +
     ' <span class="faint">Catatan: rapor yang isinya panjang bisa mengalir ke halaman berikutnya, jadi jumlah halaman kertas bisa lebih dari jumlah dokumen ini — dan tidak ada halaman kosong di akhir.</span>';
 }
 var _syncFinal = syncPrintPreview;
