@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo PiagamSaku">
+  <rect width="512" height="512" rx="112" fill="#155E4B"/>
+  <path d="M176 392 V120 h96 a86 86 0 0 1 0 172 h-56 v100 z M216 160 v92 h52 a46 46 0 0 0 0-92 z" fill="#FFFFFF" fill-rule="evenodd"/>
+  <circle cx="352" cy="368" r="44" fill="#E3A008"/>
+  <path d="M332 368 l14 14 l26-28" stroke="#155E4B" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

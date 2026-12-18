@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PiagamSaku — Piagam &amp; Sertifikat untuk Guru SD</title>
+<meta name="description" content="PiagamSaku: buat piagam dan sertifikat lomba/prestasi massal, cetak A4 mendatar sekaligus. Gratis, tanpa akun, data tersimpan lokal di perangkat guru.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kertas:#F3F5EE; --tinta:#1B2A22; --hijau:#155E4B; --hijau-gelap:#0E4636;
+  --kunyit:#E3A008; --pulpen:#2456A6; --bata:#A63D22; --garis:#D8DECF;
+  --kartu:#FFFFFF; --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--kertas);color:var(--tinta);line-height:1.55}
+header.top{background:var(--hijau);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top .logo{width:48px;height:48px;flex:0 0 auto;border-radius:12px;overflow:hidden}
+header.top .logo svg{display:block;width:100%;height:100%}
+header.top h1{font-size:22px;font-weight:800;letter-spacing:.2px}
+header.top p{font-size:13px;opacity:.88}
+header.top .spacer{flex:1}
+.badge-lokal{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(27,42,34,.06)}
+.kartu h2{font-size:16px;font-weight:800;color:var(--hijau-gelap);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.kartu h2 .no{background:var(--kunyit);color:#3A2A00;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+.kartu .ket{font-size:13px;color:#4A5A50;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=date],textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--garis);border-radius:10px;font:inherit;font-size:14.5px;background:#FDFEFB;color:var(--tinta)}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(227,160,8,.45);border-color:var(--kunyit)}
+textarea{resize:vertical;min-height:64px}
+textarea#daftarNama{min-height:150px;font-size:14px}
+.baris2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.baris2{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font:inherit;font-weight:700;font-size:14.5px;padding:11px 18px;border-radius:11px;min-height:48px;text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn-utama{background:var(--hijau);color:#fff}
+.btn-kunyit{background:var(--kunyit);color:#3A2A00}
+.btn-garis{background:#fff;color:var(--hijau-gelap);border:1.5px solid var(--hijau)}
+.btn-lembut{background:#EAF0E2;color:var(--hijau-gelap)}
+.btn-kecil{padding:8px 13px;min-height:40px;font-size:13.5px}
+.btn-blok{width:100%}
+.tombol-baris{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hitung{font-size:13px;font-weight:700;color:var(--hijau);margin-top:8px}
+.daftar-chip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#EAF0E2;border:1px solid var(--garis);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.chip button{background:none;border:none;cursor:pointer;color:var(--bata);font-weight:800;margin-left:5px;font-size:13px}
+.logo-row{display:flex;align-items:center;gap:14px;margin-top:6px}
+.logo-row img{width:64px;height:64px;object-fit:contain;border:1px dashed var(--garis);border-radius:10px;background:#fff}
+.logo-row .kosong{width:64px;height:64px;border:1px dashed var(--garis);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7A8A7E;text-align:center;background:#FDFEFB}
+input[type=file]{font-size:13px;max-width:100%}
+.ttd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.ttd-grid{grid-template-columns:1fr}}
+.catatan{font-size:12.5px;color:#5A6B5F;margin-top:8px}
+.peringatan{background:#FDF3E0;border:1px solid #EBCB8B;color:#6B4E00;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-bottom:14px;display:none}
+.peringatan.tampil{display:block}
+.sukses{background:#E4F0E4;border:1px solid #A9CFA9;color:#1E4D2B;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-bottom:14px;display:none}
+.sukses.tampil{display:block}
+/* ===== Pratinjau piagam ===== */
+.pratinjau-bungkus{background:#E7EBDD;border:1px solid var(--garis);border-radius:var(--radius);padding:16px;overflow-x:auto}
+.pratinjau-judul{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pratinjau-judul h2{font-size:16px;font-weight:800;color:var(--hijau-gelap)}
+.pratinjau-judul .spacer{flex:1}
+.lembar{position:relative;width:100%;aspect-ratio:297/210;background:#FFFDF6;border-radius:4px;box-shadow:0 3px 14px rgba(27,42,34,.18);margin:0 auto 18px;overflow:hidden;color:#1B2A22}
+.lembar:last-child{margin-bottom:0}
+.lembar .bingkai{position:absolute;inset:3.2%;border:2.5px solid var(--hijau);border-radius:6px;pointer-events:none}
+.lembar .bingkai::after{content:"";position:absolute;inset:5px;border:1px solid var(--kunyit);border-radius:4px}
+.lembar .sudut{position:absolute;width:34px;height:34px;border-color:var(--kunyit);border-style:solid;pointer-events:none}
+.lembar .sudut.kk{top:2.2%;left:1.6%;border-width:4px 0 0 4px;border-radius:8px 0 0 0}
+.lembar .sudut.ka{top:2.2%;right:1.6%;border-width:4px 4px 0 0;border-radius:0 8px 0 0}
+.lembar .sudut.bk{bottom:2.2%;left:1.6%;border-width:0 0 4px 4px;border-radius:0 0 0 8px}
+.lembar .sudut.ba{bottom:2.2%;right:1.6%;border-width:0 4px 4px 0;border-radius:0 0 8px 0}
+.lembar .isi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4.2% 8% 3.4%}
+.lembar .kop{display:flex;align-items:center;gap:12px;justify-content:center}
+.lembar .kop img{height:52px;width:auto;object-fit:contain}
+.lembar .kop .sekolah{font-size:clamp(11px,1.9vw,17px);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--hijau-gelap);text-align:left}
+.lembar .kop .sekolah small{display:block;font-size:.62em;font-weight:600;letter-spacing:.6px;text-transform:none;color:#4A5A50}
+.lembar .garis-kop{width:72%;height:2px;background:linear-gradient(90deg,transparent,var(--kunyit),transparent);margin:10px 0 4px}
+.lembar .judul-piagam{font-family:'Fraunces',Georgia,serif;font-size:clamp(20px,3.6vw,38px);font-weight:700;letter-spacing:4px;color:var(--hijau);text-transform:uppercase;line-height:1.15}
+.lembar .nomor{font-size:clamp(9px,1.3vw,12px);color:#5A6B5F;margin-top:2px}
+.lembar .diberikan{font-size:clamp(10px,1.6vw,15px);margin-top:2.2%}
+.lembar .nama{font-family:'Fraunces',Georgia,serif;font-size:clamp(18px,3.4vw,34px);font-weight:700;color:#1B2A22;border-bottom:2px solid var(--kunyit);padding:0 26px 2px;margin-top:1%;line-height:1.25;max-width:92%}
+.lembar .kelas{font-size:clamp(10px,1.5vw,14px);color:#4A5A50;margin-top:4px}
+.lembar .prestasi{font-size:clamp(11px,1.8vw,16.5px);margin-top:2%;max-width:86%}
+.lembar .prestasi b{color:var(--hijau-gelap)}
+.lembar .kegiatan{font-size:clamp(10px,1.6vw,15px);color:#33463A;max-width:86%}
+.lembar .ttd-baris{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:6%}
+.lembar .ttd{flex:1;text-align:center;font-size:clamp(9.5px,1.5vw,14px)}
+.lembar .ttd .tempat{color:#33463A}
+.lembar .ttd .jabatan{font-weight:600}
+.lembar .ttd .ruang{height:clamp(24px,4.2vw,44px);display:flex;align-items:flex-end;justify-content:center}
+.lembar .ttd .ruang img{max-height:100%;max-width:70%;object-fit:contain}
+.lembar .ttd .nama-ttd{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.lembar .ttd .nip{font-size:.86em;color:#4A5A50}
+.lembar .stempel{position:absolute;right:11%;bottom:9%;width:clamp(56px,10vw,96px);height:clamp(56px,10vw,96px);border:2.5px solid rgba(21,94,75,.55);border-radius:50%;color:rgba(21,94,75,.75);display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(7px,1vw,9.5px);font-weight:800;letter-spacing:.5px;transform:rotate(-12deg);padding:8px;text-transform:uppercase;line-height:1.35;pointer-events:none}
+.kosong-pratinjau{text-align:center;color:#5A6B5F;padding:34px 16px;font-size:14.5px}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 34px;font-size:13px;color:#5A6B5F;text-align:center}
+/* ===== Cetak ===== */
+@page{size:A4 landscape;margin:0}
+@media print{
+  body{background:#fff}
+  header.top,main .kolom-form,footer,.pratinjau-judul,.peringatan,.sukses{display:none!important}
+  main{padding:0;max-width:none}
+  .grid{display:block}
+  .pratinjau-bungkus{background:#fff;border:none;padding:0;overflow:visible;border-radius:0}
+  .lembar{width:297mm;height:210mm;aspect-ratio:auto;box-shadow:none;border-radius:0;margin:0;page-break-after:always;break-after:page}
+  .lembar:last-child{page-break-after:auto;break-after:auto}
+  .lembar .judul-piagam{font-size:38px}
+  .lembar .nama{font-size:34px}
+  .lembar .kop .sekolah{font-size:17px}
+  .lembar .diberikan,.lembar .kegiatan{font-size:15px}
+  .lembar .prestasi{font-size:16.5px}
+  .lembar .ttd{font-size:14px}
+  .lembar .nomor{font-size:12px}
+  .lembar .kelas{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PiagamSaku">
+      <rect width="512" height="512" rx="112" fill="#155E4B"/>
+      <path d="M176 392 V120 h96 a86 86 0 0 1 0 172 h-56 v100 z M216 160 v92 h52 a46 46 0 0 0 0-92 z" fill="#FFFFFF" fill-rule="evenodd"/>
+      <circle cx="352" cy="368" r="44" fill="#E3A008"/>
+      <path d="M332 368 l14 14 l26-28" stroke="#155E4B" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div>
+    <h1>PiagamSaku</h1>
+    <p>Piagam &amp; sertifikat lomba/prestasi, massal sekali cetak. Simpel, lengkap, gratis.</p>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge-lokal">Tanpa akun &middot; data di perangkat guru</span>
+</header>
+
+<main>
+  <div class="peringatan" id="peringatan" role="alert"></div>
+  <div class="sukses" id="sukses" role="status"></div>
+
+  <div class="grid">
+    <div class="kolom-form">
+      <section class="kartu" aria-labelledby="h-sekolah">
+        <h2 id="h-sekolah"><span class="no">1</span> Sekolah &amp; Logo</h2>
+        <p class="ket">Nama sekolah tampil di kop piagam. Logo diunggah dari perangkat guru dan hanya tersimpan lokal.</p>
+        <label for="namaSekolah">Nama sekolah</label>
+        <input type="text" id="namaSekolah" placeholder="Contoh: UPT SDN 140 Pinrang" autocomplete="off">
+        <label for="alamatSekolah">Alamat / keterangan kop (opsional)</label>
+        <input type="text" id="alamatSekolah" placeholder="Contoh: Kec. Mattiro Bulu, Kab. Pinrang" autocomplete="off">
+        <label>Logo sekolah</label>
+        <div class="logo-row">
+          <img id="logoPratinjau" alt="Logo sekolah" style="display:none">
+          <div class="kosong" id="logoKosong">Belum ada logo</div>
+          <div>
+            <input type="file" id="logoFile" accept="image/*">
+            <div class="tombol-baris" style="margin-top:8px">
+              <button type="button" class="btn btn-lembut btn-kecil" id="logoHapus" style="display:none">Hapus logo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kartu" aria-labelledby="h-piagam">
+        <h2 id="h-piagam"><span class="no">2</span> Isi Piagam</h2>
+        <p class="ket">Judul, prestasi, dan kegiatan yang sama untuk semua penerima.</p>
+        <label for="judulPiagam">Judul piagam</label>
+        <input type="text" id="judulPiagam" placeholder="PIAGAM PENGHARGAAN" autocomplete="off">
+        <label for="nomorPiagam">Nomor piagam (opsional, {no} = nomor urut)</label>
+        <input type="text" id="nomorPiagam" placeholder="Contoh: 421.2/{no}/SD/2026" autocomplete="off">
+        <label for="prestasi">Prestasi / penghargaan</label>
+        <input type="text" id="prestasi" placeholder="Contoh: Juara 1 Lomba Membaca Puisi" autocomplete="off">
+        <label for="kegiatan">Nama kegiatan</label>
+        <textarea id="kegiatan" placeholder="Contoh: dalam rangka Peringatan Hari Guru Nasional Tahun 2026 di UPT SDN 140 Pinrang"></textarea>
+        <div class="baris2">
+          <div>
+            <label for="tempatTanggal">Tempat, tanggal tanda tangan</label>
+            <input type="text" id="tempatTanggal" placeholder="Contoh: Pinrang, 25 November 2026" autocomplete="off">
+          </div>
+          <div>
+            <label for="tanggalKegiatan">Tanggal kegiatan (opsional)</label>
+            <input type="date" id="tanggalKegiatan">
+          </div>
+        </div>
+      </section>
+
+      <section class="kartu" aria-labelledby="h-nama">
+        <h2 id="h-nama"><span class="no">3</span> Daftar Penerima</h2>
+        <p class="ket">Tempel daftar nama dari Excel/WhatsApp, satu nama per baris. Boleh ditambah kelas sesudah koma, contoh: <b>Sitti Aminah, Kelas 4A</b>.</p>
+        <label for="daftarNama">Nama penerima (satu per baris)</label>
+        <textarea id="daftarNama" placeholder="Sitti Aminah, Kelas 4A&#10;Muh. Rizki, Kelas 5B&#10;Nur Fadillah, Kelas 6A" spellcheck="false"></textarea>
+        <div class="hitung" id="hitungNama">0 penerima</div>
+        <div class="daftar-chip" id="chipNama"></div>
+        <div class="tombol-baris">
+          <button type="button" class="btn btn-lembut btn-kecil" id="contohNama">Isi contoh</button>
+          <button type="button" class="btn btn-lembut btn-kecil" id="urutNama">Urutkan A–Z</button>
+          <button type="button" class="btn btn-lembut btn-kecil" id="bersihNama">Hapus duplikat &amp; baris kosong</button>
+        </div>
+      </section>
+
+      <section class="kartu" aria-labelledby="h-ttd">
+        <h2 id="h-ttd"><span class="no">4</span> Tanda Tangan</h2>
+        <p class="ket">Kepala sekolah di kanan, ketua panitia di kiri. Gambar tanda tangan opsional, tersimpan lokal.</p>
+        <div class="ttd-grid">
+          <div>
+            <label for="jabatanKiri">Jabatan kiri</label>
+            <input type="text" id="jabatanKiri" placeholder="Ketua Panitia" autocomplete="off">
+            <label for="namaKiri">Nama ketua panitia</label>
+            <input type="text" id="namaKiri" placeholder="Nama lengkap" autocomplete="off">
+            <label for="nipKiri">NIP (opsional)</label>
+            <input type="text" id="nipKiri" placeholder="NIP. …" autocomplete="off">
+            <label for="ttdKiriFile">Gambar tanda tangan (opsional)</label>
+            <input type="file" id="ttdKiriFile" accept="image/*">
+          </div>
+          <div>
+            <label for="jabatanKanan">Jabatan kanan</label>
+            <input type="text" id="jabatanKanan" placeholder="Kepala Sekolah" autocomplete="off">
+            <label for="namaKanan">Nama kepala sekolah</label>
+            <input type="text" id="namaKanan" placeholder="Nama lengkap" autocomplete="off">
+            <label for="nipKanan">NIP (opsional)</label>
+            <input type="text" id="nipKanan" placeholder="NIP. …" autocomplete="off">
+            <label for="ttdKananFile">Gambar tanda tangan (opsional)</label>
+            <input type="file" id="ttdKananFile" accept="image/*">
+          </div>
+        </div>
+        <label style="display:flex;gap:9px;align-items:center;font-weight:600;margin-top:16px">
+          <input type="checkbox" id="pakaiStempel" style="width:19px;height:19px"> Tampilkan stempel sekolah (lingkaran nama sekolah)
+        </label>
+      </section>
+
+      <section class="kartu" aria-labelledby="h-data">
+        <h2 id="h-data"><span class="no">5</span> Cadangan Data</h2>
+        <p class="ket">Semua isian tersimpan otomatis di browser perangkat ini. Unduh cadangan sebelum ganti perangkat/browser.</p>
+        <div class="tombol-baris" style="margin-top:0">
+          <button type="button" class="btn btn-garis btn-kecil" id="unduhBackup">Unduh Backup (JSON)</button>
+          <label class="btn btn-garis btn-kecil" for="pulihFile" style="margin:0">Pulihkan dari File</label>
+          <input type="file" id="pulihFile" accept="application/json,.json" style="display:none">
+          <button type="button" class="btn btn-lembut btn-kecil" id="kosongkan">Kosongkan Semua</button>
+        </div>
+        <p class="catatan" id="statusSimpan">Tersimpan otomatis di perangkat ini.</p>
+      </section>
+    </div>
+
+    <div class="kolom-pratinjau">
+      <div class="pratinjau-bungkus">
+        <div class="pratinjau-judul">
+          <h2>Pratinjau Piagam</h2>
+          <span class="hitung" id="hitungLembar" style="margin:0"></span>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-kunyit" id="tombolCetak">Cetak / Simpan PDF (A4 Mendatar)</button>
+        </div>
+        <div id="areaPratinjau"></div>
+        <p class="catatan" style="margin-top:12px">Saat dialog cetak muncul: kertas <b>A4</b>, orientasi <b>Mendatar (Landscape)</b>, skala <b>100%</b>, margin <b>Tidak ada (None)</b>, centang <b>Grafik latar (Background graphics)</b>. Satu penerima satu lembar.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  PiagamSaku — keluarga Saku untuk guru SD. Gratis, tanpa akun, data siswa dan sekolah tidak naik ke server.<br>
+  Huruf P titik kunyit: piagam yang selesai, di saku guru, dengan hangat.
+</footer>
+
+<script>
+(function(){
+'use strict';
+var KUNCI='piagamsaku-v1';
+var bawaan={
+  namaSekolah:'',alamatSekolah:'',logo:'',
+  judulPiagam:'PIAGAM PENGHARGAAN',nomorPiagam:'',prestasi:'',kegiatan:'',
+  tempatTanggal:'',tanggalKegiatan:'',
+  daftarNama:'',
+  jabatanKiri:'Ketua Panitia',namaKiri:'',nipKiri:'',ttdKiri:'',
+  jabatanKanan:'Kepala Sekolah',namaKanan:'',nipKanan:'',ttdKanan:'',
+  pakaiStempel:false
+};
+var data=JSON.parse(JSON.stringify(bawaan));
+try{
+  var tersimpan=localStorage.getItem(KUNCI);
+  if(tersimpan){var obj=JSON.parse(tersimpan);for(var k in bawaan){if(obj&&obj[k]!==undefined)data[k]=obj[k];}}
+}catch(e){}
+
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var kolomTeks=['namaSekolah','alamatSekolah','judulPiagam','nomorPiagam','prestasi','kegiatan','tempatTanggal','tanggalKegiatan','daftarNama','jabatanKiri','namaKiri','nipKiri','jabatanKanan','namaKanan','nipKanan'];
+
+function penerima(){
+  return String(data.daftarNama||'').split(/\r?\n/).map(function(baris){
+    baris=baris.replace(/^\s*\d+[.)]\s*/,'').trim();
+    if(!baris)return null;
+    var bagian=baris.split(/\s*[,;|]\s*/);
+    var nama=(bagian[0]||'').trim();
+    var kelas=bagian.slice(1).join(', ').trim();
+    if(!nama)return null;
+    return{nama:nama,kelas:kelas};
+  }).filter(Boolean);
+}
+function tanggalIndonesia(iso){
+  if(!iso)return'';
+  var b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var p=iso.split('-');if(p.length!==3)return iso;
+  return parseInt(p[2],10)+' '+b[parseInt(p[1],10)-1]+' '+p[0];
+}
+function simpan(){
+  try{
+    localStorage.setItem(KUNCI,JSON.stringify(data));
+    var jam=new Date();
+    el('statusSimpan').textContent='Tersimpan otomatis pukul '+String(jam.getHours()).padStart(2,'0')+'.'+String(jam.getMinutes()).padStart(2,'0')+' di perangkat ini.';
+  }catch(e){
+    tampilPeringatan('Penyimpanan browser penuh, isian terakhir belum tersimpan. Unduh Backup, lalu kecilkan gambar logo/tanda tangan.');
+  }
+}
+function tampilPeringatan(pesan){var p=el('peringatan');p.textContent=pesan;p.classList.add('tampil');}
+function sembunyiPeringatan(){el('peringatan').classList.remove('tampil');}
+function tampilSukses(pesan){var s=el('sukses');s.textContent=pesan;s.classList.add('tampil');setTimeout(function(){s.classList.remove('tampil');},4500);}
+
+function lembarHTML(p,no,total){
+  var nomor=data.nomorPiagam?'<div class="nomor">Nomor: '+esc(data.nomorPiagam.replace(/\{no\}/g,String(no)))+'</div>':'';
+  var kopLogo=data.logo?'<img src="'+data.logo+'" alt="">':'';
+  var kopSekolah=data.namaSekolah?'<div class="sekolah">'+esc(data.namaSekolah)+(data.alamatSekolah?'<small>'+esc(data.alamatSekolah)+'</small>':'')+'</div>':'';
+  var tgl=data.tanggalKegiatan?' pada '+esc(tanggalIndonesia(data.tanggalKegiatan)):'';
+  var prestasi=data.prestasi?'<div class="prestasi">atas prestasi sebagai <b>'+esc(data.prestasi)+'</b></div>':'';
+  var kegiatan=data.kegiatan?'<div class="kegiatan">'+esc(data.kegiatan)+tgl+'</div>':(tgl?'<div class="kegiatan">'+tgl.trim()+'</div>':'');
+  var kelas=p.kelas?'<div class="kelas">'+esc(p.kelas)+'</div>':'';
+  function ttd(sisi){
+    var jabatan=sisi==='kiri'?data.jabatanKiri:data.jabatanKanan;
+    var nama=sisi==='kiri'?data.namaKiri:data.namaKanan;
+    var nip=sisi==='kiri'?data.nipKiri:data.nipKanan;
+    var gambar=sisi==='kiri'?data.ttdKiri:data.ttdKanan;
+    var tempat=(sisi==='kanan'&&data.tempatTanggal)?'<div class="tempat">'+esc(data.tempatTanggal)+'</div>':'<div class="tempat">&nbsp;</div>';
+    return '<div class="ttd">'+tempat+'<div class="jabatan">'+esc(jabatan||'')+'</div>'+
+      '<div class="ruang">'+(gambar?'<img src="'+gambar+'" alt="">':'')+'</div>'+
+      '<div class="nama-ttd">'+esc(nama||'………………………………')+'</div>'+
+      (nip?'<div class="nip">'+esc(nip)+'</div>':'')+'</div>';
+  }
+  var stempel=(data.pakaiStempel&&data.namaSekolah)?'<div class="stempel">'+esc(data.namaSekolah)+'</div>':'';
+  return '<article class="lembar" aria-label="Piagam '+no+' dari '+total+' untuk '+esc(p.nama)+'">'+
+    '<div class="bingkai"></div><span class="sudut kk"></span><span class="sudut ka"></span><span class="sudut bk"></span><span class="sudut ba"></span>'+
+    '<div class="isi">'+
+      ((kopLogo||kopSekolah)?'<div class="kop">'+kopLogo+kopSekolah+'</div><div class="garis-kop"></div>':'')+
+      '<div class="judul-piagam">'+esc(data.judulPiagam||'PIAGAM PENGHARGAAN')+'</div>'+nomor+
+      '<div class="diberikan">Diberikan kepada:</div>'+
+      '<div class="nama">'+esc(p.nama)+'</div>'+kelas+prestasi+kegiatan+
+      '<div class="ttd-baris">'+ttd('kiri')+ttd('kanan')+'</div>'+
+    '</div>'+stempel+'</article>';
+}
+
+function render(){
+  var daftar=penerima();
+  el('hitungNama').textContent=daftar.length+' penerima';
+  el('hitungLembar').textContent=daftar.length?daftar.length+' lembar A4 mendatar':'';
+  el('chipNama').innerHTML=daftar.map(function(p,i){
+    return '<span class="chip">'+esc(p.nama)+'<button type="button" data-hapus="'+i+'" aria-label="Hapus '+esc(p.nama)+'">×</button></span>';
+  }).join('');
+  var area=el('areaPratinjau');
+  if(!daftar.length){
+    area.innerHTML='<div class="kosong-pratinjau">Belum ada penerima.<br>Tempel daftar nama di langkah 3, pratinjau piagam langsung tampil di sini.</div>';
+  }else{
+    area.innerHTML=daftar.map(function(p,i){return lembarHTML(p,i+1,daftar.length);}).join('');
+  }
+  var lp=el('logoPratinjau'),lk=el('logoKosong'),lh=el('logoHapus');
+  if(data.logo){lp.src=data.logo;lp.style.display='';lk.style.display='none';lh.style.display='';}
+  else{lp.removeAttribute('src');lp.style.display='none';lk.style.display='';lh.style.display='none';}
+  el('pakaiStempel').checked=!!data.pakaiStempel;
+}
+function isiForm(){
+  kolomTeks.forEach(function(id){el(id).value=data[id]||'';});
+  render();
+}
+kolomTeks.forEach(function(id){
+  el(id).addEventListener('input',function(){data[id]=el(id).value;sembunyiPeringatan();simpan();render();});
+});
+el('pakaiStempel').addEventListener('change',function(){data.pakaiStempel=el('pakaiStempel').checked;simpan();render();});
+el('chipNama').addEventListener('click',function(ev){
+  var tombol=ev.target.closest('[data-hapus]');if(!tombol)return;
+  var idx=parseInt(tombol.getAttribute('data-hapus'),10);
+  var baris=String(data.daftarNama||'').split(/\r?\n/);
+  var terlihat=0;
+  for(var i=0;i<baris.length;i++){
+    if(baris[i].trim()){if(terlihat===idx){baris.splice(i,1);break;}terlihat++;}
+  }
+  data.daftarNama=baris.join('\n');el('daftarNama').value=data.daftarNama;simpan();render();
+});
+function bacaGambar(file, maks, selesai){
+  if(!file)return;
+  if(!/^image\//.test(file.type)){tampilPeringatan('Berkas itu bukan gambar. Pilih foto/logo berformat JPG atau PNG.');return;}
+  var pembaca=new FileReader();
+  pembaca.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var skala=Math.min(1,maks/Math.max(img.width,img.height));
+      var kanvas=document.createElement('canvas');
+      kanvas.width=Math.max(1,Math.round(img.width*skala));
+      kanvas.height=Math.max(1,Math.round(img.height*skala));
+      kanvas.getContext('2d').drawImage(img,0,0,kanvas.width,kanvas.height);
+      selesai(kanvas.toDataURL('image/png'));
+    };
+    img.onerror=function(){tampilPeringatan('Gambar tidak terbaca browser. Coba JPG/PNG lain (foto HEIC iPhone perlu diubah dulu).');};
+    img.src=pembaca.result;
+  };
+  pembaca.readAsDataURL(file);
+}
+el('logoFile').addEventListener('change',function(){bacaGambar(this.files[0],512,function(url){data.logo=url;simpan();render();tampilSukses('Logo sekolah terpasang.');});this.value='';});
+el('logoHapus').addEventListener('click',function(){data.logo='';simpan();render();});
+el('ttdKiriFile').addEventListener('change',function(){bacaGambar(this.files[0],600,function(url){data.ttdKiri=url;simpan();render();tampilSukses('Tanda tangan ketua panitia terpasang.');});this.value='';});
+el('ttdKananFile').addEventListener('change',function(){bacaGambar(this.files[0],600,function(url){data.ttdKanan=url;simpan();render();tampilSukses('Tanda tangan kepala sekolah terpasang.');});this.value='';});
+
+el('contohNama').addEventListener('click',function(){
+  data.daftarNama='Sitti Aminah, Kelas 4A\nMuh. Rizki, Kelas 5B\nNur Fadillah, Kelas 6A';
+  if(!data.prestasi){data.prestasi='Juara 1 Lomba Membaca Puisi';el('prestasi').value=data.prestasi;}
+  el('daftarNama').value=data.daftarNama;simpan();render();
+});
+el('urutNama').addEventListener('click',function(){
+  var baris=String(data.daftarNama||'').split(/\r?\n/).map(function(b){return b.trim();}).filter(Boolean);
+  baris.sort(function(a,b){return a.localeCompare(b,'id');});
+  data.daftarNama=baris.join('\n');el('daftarNama').value=data.daftarNama;simpan();render();
+});
+el('bersihNama').addEventListener('click',function(){
+  var terlihat={},hasil=[];
+  String(data.daftarNama||'').split(/\r?\n/).forEach(function(b){
+    var bersih=b.trim();if(!bersih)return;
+    var kunci=bersih.toLowerCase();if(terlihat[kunci])return;
+    terlihat[kunci]=true;hasil.push(bersih);
+  });
+  data.daftarNama=hasil.join('\n');el('daftarNama').value=data.daftarNama;simpan();render();
+  tampilSukses('Daftar dibersihkan: '+hasil.length+' penerima.');
+});
+
+el('tombolCetak').addEventListener('click',function(){
+  var daftar=penerima();
+  if(!daftar.length){tampilPeringatan('Belum ada penerima. Isi daftar nama dulu di langkah 3 sebelum mencetak.');el('daftarNama').focus();return;}
+  sembunyiPeringatan();
+  var judulLama=document.title;
+  document.title='PiagamSaku — '+(data.prestasi||data.judulPiagam||'Piagam')+' ('+daftar.length+' lembar)';
+  var gambar=Array.prototype.slice.call(document.querySelectorAll('#areaPratinjau img'));
+  var janji=gambar.map(function(img){
+    if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+    return new Promise(function(selesai){
+      var t=setTimeout(selesai,4000);
+      img.addEventListener('load',function(){clearTimeout(t);selesai();},{once:true});
+      img.addEventListener('error',function(){clearTimeout(t);selesai();},{once:true});
+      if(img.decode)img.decode().then(function(){clearTimeout(t);selesai();}).catch(function(){});
+    });
+  });
+  Promise.all(janji).then(function(){
+    window.print();
+    setTimeout(function(){document.title=judulLama;},800);
+  });
+});
+
+el('unduhBackup').addEventListener('click',function(){
+  var isi=JSON.stringify({aplikasi:'PiagamSaku',versi:1,diekspor:new Date().toISOString(),data:data},null,2);
+  var blob=new Blob([isi],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var t=new Date();
+  a.href=url;
+  a.download='Backup_PiagamSaku_'+t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  tampilSukses('Backup terunduh. Simpan berkasnya di tempat aman.');
+});
+el('pulihFile').addEventListener('change',function(){
+  var file=this.files[0];this.value='';if(!file)return;
+  var pembaca=new FileReader();
+  pembaca.onload=function(){
+    try{
+      var obj=JSON.parse(pembaca.result);
+      var sumber=(obj&&obj.data)?obj.data:obj;
+      if(!sumber||typeof sumber!=='object')throw new Error('format');
+      for(var k in bawaan){if(sumber[k]!==undefined)data[k]=sumber[k];}
+      simpan();isiForm();tampilSukses('Data berhasil dipulihkan dari backup.');
+    }catch(e){tampilPeringatan('Berkas backup tidak terbaca. Pastikan berkasnya Backup_PiagamSaku_*.json dari aplikasi ini.');}
+  };
+  pembaca.readAsText(file);
+});
+el('kosongkan').addEventListener('click',function(){
+  if(!confirm('Kosongkan semua isian PiagamSaku di perangkat ini? Unduh Backup dulu bila masih dibutuhkan.'))return;
+  data=JSON.parse(JSON.stringify(bawaan));
+  try{localStorage.removeItem(KUNCI);}catch(e){}
+  isiForm();simpan();tampilSukses('Semua isian dikosongkan.');
+});
+
+isiForm();
+})();
+</script>
+</body>
+</html>
