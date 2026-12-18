@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JadwalSaku — Jadwal Pelajaran, Piket & Kalender Sekolah</title>
+<meta name="description" content="JadwalSaku: jadwal pelajaran Senin–Sabtu, jadwal piket, dan kalender kegiatan sekolah untuk guru SD. Gratis, tanpa akun, data tersimpan di perangkat guru.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hijau:#155E4B;--hijau-gelap:#0E4636;--kunyit:#E3A008;--kertas:#F3F5EE;--tinta:#1B2A22;--muted:#5C6B61;--garis:#D8DFD2;--putih:#FFFFFF;--bata:#A63D22;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--kertas);color:var(--tinta);line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--kunyit);outline-offset:2px}
+
+/* Header */
+header{background:var(--hijau);color:#fff;padding:14px 16px}
+.header-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;flex:0 0 auto;border-radius:14px;overflow:hidden;background:#fff;border:2px solid rgba(255,255,255,.55)}
+.logo svg,.logo img{display:block;width:100%;height:100%}
+.header-txt{flex:1 1 200px;min-width:0}
+.header-txt h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+.header-txt p{margin:2px 0 0;font-size:.88rem;opacity:.92}
+.saved{font-size:.8rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:6px 10px;border-radius:999px;white-space:nowrap}
+
+/* Nav */
+nav{background:var(--hijau-gelap);padding:0 16px}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav-btn{background:none;border:0;color:#DCE8DF;padding:12px 14px;font-weight:700;font-size:.92rem;border-bottom:3px solid transparent;white-space:nowrap;min-height:48px}
+.nav-btn[aria-selected="true"]{color:#fff;border-bottom-color:var(--kunyit)}
+
+main{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+section.panel{display:none}
+section.panel.aktif{display:block}
+.card{background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:1.15rem}
+.card h3{margin:0 0 8px;font-size:1rem}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{display:block;font-weight:700;font-size:.85rem;margin-bottom:5px}
+input[type=text],input[type=time],input[type=date],select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--garis);border-radius:10px;background:#fff;color:var(--tinta);min-height:44px}
+textarea{min-height:74px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-weight:800;font-size:.92rem;min-height:48px;text-decoration:none}
+.btn-utama{background:var(--hijau);color:#fff}
+.btn-kunyit{background:var(--kunyit);color:#2A1E00}
+.btn-garis{background:#fff;color:var(--hijau);border:1.5px solid var(--hijau)}
+.btn-bahaya{background:#fff;color:var(--bata);border:1.5px solid var(--bata)}
+.btn-kecil{padding:7px 11px;min-height:38px;font-size:.85rem;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:.83rem;color:var(--muted)}
+.badge{display:inline-block;background:#FBF0D3;color:#7A5600;border:1px solid #EFD9A0;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+
+/* Hari tabs */
+.hari-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.hari-btn{border:1.5px solid var(--garis);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
+.hari-btn.aktif{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+.hari-btn.hari-ini{box-shadow:inset 0 -3px 0 var(--kunyit)}
+
+/* Tabel jadwal */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--garis);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:middle}
+th{background:#EAF0E4;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--hijau-gelap)}
+td input{padding:8px 9px;min-height:40px}
+td.waktu{white-space:nowrap;width:190px}
+td.waktu input{display:inline-block;width:82px}
+td.aksi{width:52px;text-align:center}
+.hapus{background:none;border:0;color:var(--bata);font-size:1.15rem;font-weight:800;width:40px;height:40px;border-radius:8px}
+.kosong{color:var(--muted);text-align:center;padding:22px 12px}
+tr.istirahat td{background:#FBF6E4}
+tr.istirahat td input{background:transparent;border-color:transparent;font-weight:700}
+
+/* Ringkasan minggu */
+.minggu{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.hari-kartu{border:1px solid var(--garis);border-radius:12px;padding:12px;background:#FCFDF9;min-width:0}
+.hari-kartu h4{margin:0 0 8px;font-size:.92rem;color:var(--hijau)}
+.hari-kartu ul{margin:0;padding:0;list-style:none;font-size:.83rem}
+.hari-kartu li{padding:5px 0;border-bottom:1px dashed var(--garis);overflow-wrap:anywhere}
+.hari-kartu li:last-child{border-bottom:0}
+.hari-kartu .jam{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.78rem;display:block}
+
+/* Piket */
+.piket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.piket-kartu{border:1px solid var(--garis);border-radius:12px;padding:14px;background:#FCFDF9}
+.piket-kartu h4{margin:0 0 8px;color:var(--hijau)}
+.piket-kartu textarea{min-height:96px}
+
+/* Kalender */
+.event{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--garis);align-items:flex-start}
+.event:last-child{border-bottom:0}
+.event-tgl{flex:0 0 62px;text-align:center;background:#EAF0E4;border-radius:12px;padding:8px 4px}
+.event-tgl b{display:block;font-size:1.3rem;line-height:1.1;color:var(--hijau)}
+.event-tgl span{font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.event-isi{flex:1;min-width:0}
+.event-isi b{overflow-wrap:anywhere}
+.event-isi p{margin:2px 0 0;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.event.lewat{opacity:.55}
+
+footer{max-width:1180px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;opacity:0;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.tampil{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Cetak */
+#print-area{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body{background:#fff}
+  header,nav,main,footer,#toast{display:none!important}
+  #print-area{display:block;color:#000}
+  .lembar{page-break-after:always}
+  .lembar:last-child{page-break-after:auto}
+  .lembar h1{font-size:22pt;margin:0 0 2mm;text-align:center;color:var(--hijau)}
+  .lembar .kepala{text-align:center;margin-bottom:6mm}
+  .lembar .kepala p{margin:0;font-size:11pt}
+  .lembar table{min-width:0;width:100%}
+  .lembar th,.lembar td{border:1px solid #8AA392;padding:2.2mm 2.6mm;font-size:10.5pt}
+  .lembar th{background:var(--hijau);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lembar td.hari{font-weight:800;background:#EAF0E4;-webkit-print-color-adjust:exact;print-color-adjust:exact;white-space:nowrap}
+  .lembar .kaki{margin-top:5mm;font-size:9pt;color:#444;display:flex;justify-content:space-between}
+}
+
+@media (max-width:900px){
+  .minggu{grid-template-columns:repeat(3,1fr)}
+  .piket-grid{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .header-txt h1{font-size:1.25rem}
+  .logo{width:44px;height:44px}
+  main{padding:14px 12px 80px}
+  .card{padding:15px 13px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .minggu{grid-template-columns:repeat(2,1fr)}
+  .piket-grid{grid-template-columns:1fr}
+  table{min-width:560px}
+  .btn-row .btn{flex:1 1 auto;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo JadwalSaku">
+        <rect width="512" height="512" rx="112" fill="#155E4B"/>
+        <path d="M330 96v196c0 74-46 124-118 124-52 0-92-24-112-64l66-34c10 22 26 32 46 32 30 0 46-20 46-58V96z" fill="#FFFFFF"/>
+        <circle cx="392" cy="392" r="52" fill="#E3A008"/>
+        <path d="M368 392l18 18 34-36" fill="none" stroke="#155E4B" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="header-txt">
+      <h1>JadwalSaku</h1>
+      <p>Jadwal pelajaran, piket, dan kalender sekolah — di saku guru, siap tempel di dinding kelas.</p>
+    </div>
+    <span class="saved" id="saved-indicator">Tersimpan otomatis di perangkat ini</span>
+  </div>
+</header>
+
+<nav aria-label="Menu utama">
+  <div class="nav-in" role="tablist">
+    <button class="nav-btn" role="tab" data-panel="jadwal" aria-selected="true">Jadwal Pelajaran</button>
+    <button class="nav-btn" role="tab" data-panel="piket" aria-selected="false">Jadwal Piket</button>
+    <button class="nav-btn" role="tab" data-panel="kalender" aria-selected="false">Kalender Kegiatan</button>
+    <button class="nav-btn" role="tab" data-panel="cetak" aria-selected="false">Cetak &amp; Data</button>
+  </div>
+</nav>
+
+<main>
+  <!-- Identitas -->
+  <div class="card">
+    <h2>Identitas Kelas</h2>
+    <p class="sub">Muncul di kepala lembar cetak. Isi sekali, tersimpan otomatis.</p>
+    <div class="grid3">
+      <div><label for="f-sekolah">Nama sekolah</label><input type="text" id="f-sekolah" placeholder="cth. UPT SDN 140 Pinrang" autocomplete="off"></div>
+      <div><label for="f-kelas">Kelas</label><input type="text" id="f-kelas" placeholder="cth. Kelas 1A" autocomplete="off"></div>
+      <div><label for="f-guru">Wali kelas</label><input type="text" id="f-guru" placeholder="Nama wali kelas" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <!-- JADWAL -->
+  <section class="panel aktif" id="panel-jadwal">
+    <div class="card">
+      <h2>Jadwal Pelajaran <span class="badge" id="badge-contoh">masih data contoh — sunting bebas</span></h2>
+      <p class="sub">Pilih hari, lalu sunting jam dan mata pelajarannya langsung di tabel. Semua perubahan tersimpan otomatis di perangkat ini.</p>
+      <div class="hari-tabs" id="hari-tabs" role="tablist" aria-label="Pilih hari"></div>
+      <div class="tbl-wrap">
+        <table aria-label="Jadwal pelajaran hari terpilih">
+          <thead><tr><th style="width:190px">Waktu</th><th>Mata Pelajaran</th><th style="width:180px">Guru</th><th style="width:130px">Ruang</th><th style="width:52px"><span class="hint">Hapus</span></th></tr></thead>
+          <tbody id="jadwal-body"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-utama" id="btn-tambah-jam" type="button">+ Tambah Jam Pelajaran</button>
+        <button class="btn btn-garis" id="btn-tambah-istirahat" type="button">+ Tambah Istirahat</button>
+        <button class="btn btn-garis" id="btn-salin-hari" type="button">Salin Hari Ini ke Hari Lain…</button>
+      </div>
+      <p class="hint" style="margin-top:10px">Baris istirahat cukup diisi waktunya; tulis “Istirahat”, “Upacara”, atau “Senam” pada kolom mata pelajaran.</p>
+    </div>
+
+    <div class="card">
+      <h2>Ringkasan Seminggu</h2>
+      <p class="sub">Senin sampai Sabtu dalam sekali pandang.</p>
+      <div class="minggu" id="minggu"></div>
+    </div>
+  </section>
+
+  <!-- PIKET -->
+  <section class="panel" id="panel-piket">
+    <div class="card">
+      <h2>Piket Siswa</h2>
+      <p class="sub">Tulis nama siswa yang piket tiap hari, satu nama per baris.</p>
+      <div class="piket-grid" id="piket-siswa"></div>
+    </div>
+    <div class="card">
+      <h2>Piket Guru</h2>
+      <p class="sub">Guru piket harian dan tugasnya, misalnya menyambut siswa di gerbang atau mengawasi istirahat.</p>
+      <div class="tbl-wrap">
+        <table aria-label="Jadwal piket guru">
+          <thead><tr><th style="width:150px">Hari</th><th>Nama Guru</th><th>Tugas</th><th style="width:52px"><span class="hint">Hapus</span></th></tr></thead>
+          <tbody id="piket-guru-body"></tbody>
+        </table>
+      </div>
+      <div class="btn-row"><button class="btn btn-utama" id="btn-tambah-piket-guru" type="button">+ Tambah Piket Guru</button></div>
+    </div>
+  </section>
+
+  <!-- KALENDER -->
+  <section class="panel" id="panel-kalender">
+    <div class="card">
+      <h2>Tambah Kegiatan</h2>
+      <p class="sub">Ujian, rapat, lomba, libur, kunjungan — catat di sini supaya tidak terlewat.</p>
+      <div class="grid3">
+        <div><label for="ev-tanggal">Tanggal</label><input type="date" id="ev-tanggal"></div>
+        <div><label for="ev-judul">Nama kegiatan</label><input type="text" id="ev-judul" placeholder="cth. Penilaian Tengah Semester" autocomplete="off"></div>
+        <div><label for="ev-catatan">Catatan (boleh kosong)</label><input type="text" id="ev-catatan" placeholder="cth. Bawa alat tulis lengkap" autocomplete="off"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-utama" id="btn-tambah-event" type="button">+ Tambah ke Kalender</button></div>
+    </div>
+    <div class="card">
+      <h2>Kegiatan Sekolah</h2>
+      <p class="sub" id="event-sub">Urut dari yang paling dekat.</p>
+      <div id="event-list"></div>
+    </div>
+  </section>
+
+  <!-- CETAK & DATA -->
+  <section class="panel" id="panel-cetak">
+    <div class="card">
+      <h2>Cetak untuk Dinding Kelas</h2>
+      <p class="sub">Lembar A4 mendatar, huruf besar, siap ditempel. Di dialog cetak pilih kertas A4, orientasi Mendatar (Landscape), skala 100%.</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-kunyit" id="btn-cetak-jadwal" type="button">Cetak Jadwal Pelajaran</button>
+        <button class="btn btn-kunyit" id="btn-cetak-piket" type="button">Cetak Jadwal Piket</button>
+        <button class="btn btn-garis" id="btn-cetak-semua" type="button">Cetak Keduanya</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Cadangan Data</h2>
+      <p class="sub">Data hanya tersimpan di browser perangkat ini, tidak naik ke server mana pun. Unduh cadangan sesekali, terutama sebelum ganti HP atau membersihkan browser.</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-utama" id="btn-backup" type="button">Unduh Backup (JSON)</button>
+        <label class="btn btn-garis" for="file-restore" style="margin:0">Pulihkan dari File<input type="file" id="file-restore" accept=".json,application/json" hidden></label>
+        <button class="btn btn-bahaya" id="btn-reset" type="button">Kosongkan Semua Data</button>
+      </div>
+      <p class="hint" id="backup-info" style="margin-top:10px"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  JadwalSaku — bagian dari keluarga Saku untuk guru Indonesia. Gratis, tanpa akun, data tetap di perangkat guru.
+</footer>
+
+<div id="print-area" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var HARI = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+var KEY = "jadwalsaku-v1";
+
+function jam(mulai,selesai,mapel,guru,ruang){return{mulai:mulai,selesai:selesai,mapel:mapel,guru:guru||"",ruang:ruang||""};}
+function dataContoh(){
+  var dasar = [
+    jam("07.00","07.35","Pendidikan Agama dan Budi Pekerti"),
+    jam("07.35","08.10","Bahasa Indonesia"),
+    jam("08.10","08.45","Matematika"),
+    jam("08.45","09.00","Istirahat"),
+    jam("09.00","09.35","Pendidikan Pancasila"),
+    jam("09.35","10.10","Seni Budaya"),
+    jam("10.10","10.45","PJOK")
+  ];
+  var jadwal = {};
+  HARI.forEach(function(h){ jadwal[h] = JSON.parse(JSON.stringify(dasar)); });
+  jadwal["Senin"].unshift(jam("07.00","07.35","Upacara Bendera"));
+  jadwal["Jumat"] = [
+    jam("07.00","07.30","Senam Pagi"),
+    jam("07.30","08.05","Bahasa Indonesia"),
+    jam("08.05","08.40","Matematika"),
+    jam("08.40","08.55","Istirahat"),
+    jam("08.55","09.30","Muatan Lokal"),
+    jam("09.30","10.05","PJOK")
+  ];
+  var piketSiswa = {};
+  HARI.forEach(function(h){ piketSiswa[h] = ""; });
+  return {
+    contoh: true,
+    sekolah: "", kelas: "", guru: "",
+    jadwal: jadwal,
+    piketSiswa: piketSiswa,
+    piketGuru: HARI.map(function(h){ return {hari:h, nama:"", tugas:"Menyambut siswa & mengawasi istirahat"}; }),
+    events: [],
+    backupTerakhir: null
+  };
+}
+
+var state = muat();
+var hariAktif = HARI[Math.min(Math.max(new Date().getDay()-1,0),5)];
+
+function muat(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      var base = dataContoh();
+      if(!d.jadwal) d.jadwal = base.jadwal;
+      HARI.forEach(function(h){ if(!Array.isArray(d.jadwal[h])) d.jadwal[h]=[]; });
+      if(!d.piketSiswa) d.piketSiswa = base.piketSiswa;
+      HARI.forEach(function(h){ if(typeof d.piketSiswa[h]!=="string") d.piketSiswa[h]=""; });
+      if(!Array.isArray(d.piketGuru)) d.piketGuru = base.piketGuru;
+      if(!Array.isArray(d.events)) d.events = [];
+      return d;
+    }
+  }catch(e){}
+  return dataContoh();
+}
+var simpanTimer = null;
+function simpan(){
+  state.contoh = false;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("Penyimpanan penuh — unduh backup lalu kosongkan data lama."); }
+  var el = document.getElementById("saved-indicator");
+  var d = new Date();
+  el.textContent = "Tersimpan otomatis " + pad(d.getHours()) + "." + pad(d.getMinutes());
+  document.getElementById("badge-contoh").style.display = "none";
+  clearTimeout(simpanTimer);
+}
+function pad(n){ return (n<10?"0":"")+n; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var toastTimer=null;
+function toast(pesan){
+  var t=document.getElementById("toast");
+  t.textContent=pesan; t.classList.add("tampil");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("tampil"); }, 3200);
+}
+
+/* Navigasi */
+document.querySelectorAll(".nav-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".nav-btn").forEach(function(b){ b.setAttribute("aria-selected","false"); });
+    btn.setAttribute("aria-selected","true");
+    document.querySelectorAll("section.panel").forEach(function(p){ p.classList.remove("aktif"); });
+    document.getElementById("panel-"+btn.dataset.panel).classList.add("aktif");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* Identitas */
+[["f-sekolah","sekolah"],["f-kelas","kelas"],["f-guru","guru"]].forEach(function(pair){
+  var el=document.getElementById(pair[0]);
+  el.value = state[pair[1]]||"";
+  el.addEventListener("input", function(){ state[pair[1]]=el.value; simpan(); });
+});
+if(!state.contoh) document.getElementById("badge-contoh").style.display="none";
+
+/* Jadwal pelajaran */
+function renderHariTabs(){
+  var wrap=document.getElementById("hari-tabs");
+  var hariIni=HARI[new Date().getDay()-1];
+  wrap.innerHTML=HARI.map(function(h){
+    return '<button type="button" role="tab" class="hari-btn'+(h===hariAktif?" aktif":"")+(h===hariIni?" hari-ini":"")+'" data-hari="'+h+'" aria-selected="'+(h===hariAktif)+'">'+h+(h===hariIni?" •":"")+"</button>";
+  }).join("");
+  wrap.querySelectorAll(".hari-btn").forEach(function(b){
+    b.addEventListener("click",function(){ hariAktif=b.dataset.hari; renderJadwal(); });
+  });
+}
+function isIstirahat(m){ return /istirahat|upacara|senam|apel/i.test(m||""); }
+function renderJadwal(){
+  renderHariTabs();
+  var body=document.getElementById("jadwal-body");
+  var rows=state.jadwal[hariAktif];
+  if(!rows.length){
+    body.innerHTML='<tr><td colspan="5" class="kosong">Belum ada jam pelajaran hari '+esc(hariAktif)+'. Ketuk “Tambah Jam Pelajaran” di bawah.</td></tr>';
+  }else{
+    body.innerHTML=rows.map(function(r,i){
+      return '<tr class="'+(isIstirahat(r.mapel)?"istirahat":"")+'">'
+        +'<td class="waktu"><input type="text" inputmode="numeric" placeholder="07.00" value="'+esc(r.mulai)+'" data-i="'+i+'" data-f="mulai" aria-label="Jam mulai"> – <input type="text" inputmode="numeric" placeholder="07.35" value="'+esc(r.selesai)+'" data-i="'+i+'" data-f="selesai" aria-label="Jam selesai"></td>'
+        +'<td><input type="text" placeholder="Mata pelajaran" value="'+esc(r.mapel)+'" data-i="'+i+'" data-f="mapel" aria-label="Mata pelajaran"></td>'
+        +'<td><input type="text" placeholder="Guru" value="'+esc(r.guru)+'" data-i="'+i+'" data-f="guru" aria-label="Guru"></td>'
+        +'<td><input type="text" placeholder="Ruang" value="'+esc(r.ruang)+'" data-i="'+i+'" data-f="ruang" aria-label="Ruang"></td>'
+        +'<td class="aksi"><button type="button" class="hapus" data-hapus="'+i+'" aria-label="Hapus baris '+(i+1)+'">×</button></td></tr>';
+    }).join("");
+  }
+  body.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      state.jadwal[hariAktif][+inp.dataset.i][inp.dataset.f]=inp.value;
+      simpan(); renderMinggu();
+    });
+    inp.addEventListener("change",function(){ renderJadwal(); });
+  });
+  body.querySelectorAll("[data-hapus]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.jadwal[hariAktif].splice(+b.dataset.hapus,1);
+      simpan(); renderJadwal(); renderMinggu();
+      toast("Baris dihapus dari hari "+hariAktif+".");
+    });
+  });
+  renderMinggu();
+}
+function renderMinggu(){
+  var wrap=document.getElementById("minggu");
+  wrap.innerHTML=HARI.map(function(h){
+    var items=state.jadwal[h].filter(function(r){return (r.mapel||"").trim();});
+    var lis=items.length?items.map(function(r){
+      return "<li><span class=\"jam\">"+esc(r.mulai||"")+(r.selesai?" – "+esc(r.selesai):"")+"</span>"+esc(r.mapel)+"</li>";
+    }).join(""):'<li class="hint">Kosong</li>';
+    return '<div class="hari-kartu"><h4>'+h+'</h4><ul>'+lis+"</ul></div>";
+  }).join("");
+}
+document.getElementById("btn-tambah-jam").addEventListener("click",function(){
+  state.jadwal[hariAktif].push(jam("","",""));
+  simpan(); renderJadwal();
+  var inputs=document.querySelectorAll("#jadwal-body input[data-f='mulai']");
+  if(inputs.length) inputs[inputs.length-1].focus();
+});
+document.getElementById("btn-tambah-istirahat").addEventListener("click",function(){
+  state.jadwal[hariAktif].push(jam("","","Istirahat"));
+  simpan(); renderJadwal(); toast("Baris istirahat ditambah — isi waktunya.");
+});
+document.getElementById("btn-salin-hari").addEventListener("click",function(){
+  var tujuan=prompt("Salin jadwal hari "+hariAktif+" ke hari apa? Tulis nama harinya (Senin–Sabtu), atau “semua” untuk semua hari lain:");
+  if(!tujuan) return;
+  tujuan=tujuan.trim().toLowerCase();
+  var salinan=JSON.parse(JSON.stringify(state.jadwal[hariAktif]));
+  if(tujuan==="semua"){
+    HARI.forEach(function(h){ if(h!==hariAktif) state.jadwal[h]=JSON.parse(JSON.stringify(salinan)); });
+    simpan(); renderJadwal(); toast("Jadwal "+hariAktif+" disalin ke semua hari lain.");
+    return;
+  }
+  var cocok=HARI.filter(function(h){return h.toLowerCase()===tujuan;})[0];
+  if(!cocok){ toast("Nama hari tidak dikenal. Tulis Senin, Selasa, Rabu, Kamis, Jumat, atau Sabtu."); return; }
+  if(cocok===hariAktif){ toast("Itu hari yang sama."); return; }
+  if(!confirm("Timpa jadwal hari "+cocok+" dengan salinan hari "+hariAktif+"?")) return;
+  state.jadwal[cocok]=salinan;
+  simpan(); renderJadwal(); toast("Jadwal disalin ke hari "+cocok+".");
+});
+
+/* Piket siswa */
+function renderPiketSiswa(){
+  var wrap=document.getElementById("piket-siswa");
+  wrap.innerHTML=HARI.map(function(h){
+    return '<div class="piket-kartu"><h4>'+h+'</h4><label for="piket-'+h+'">Siswa piket '+h+'</label>'
+      +'<textarea id="piket-'+h+'" data-hari="'+h+'" placeholder="Satu nama per baris">'+esc(state.piketSiswa[h])+"</textarea></div>";
+  }).join("");
+  wrap.querySelectorAll("textarea").forEach(function(ta){
+    ta.addEventListener("input",function(){ state.piketSiswa[ta.dataset.hari]=ta.value; simpan(); });
+  });
+}
+/* Piket guru */
+function renderPiketGuru(){
+  var body=document.getElementById("piket-guru-body");
+  if(!state.piketGuru.length){
+    body.innerHTML='<tr><td colspan="4" class="kosong">Belum ada piket guru. Ketuk “Tambah Piket Guru”.</td></tr>';
+    return;
+  }
+  body.innerHTML=state.piketGuru.map(function(r,i){
+    var opts=HARI.map(function(h){return '<option'+(h===r.hari?" selected":"")+">"+h+"</option>";}).join("");
+    return "<tr>"
+      +'<td><select data-i="'+i+'" data-f="hari" aria-label="Hari piket">'+opts+"</select></td>"
+      +'<td><input type="text" placeholder="Nama guru" value="'+esc(r.nama)+'" data-i="'+i+'" data-f="nama" aria-label="Nama guru piket"></td>'
+      +'<td><input type="text" placeholder="Tugas" value="'+esc(r.tugas)+'" data-i="'+i+'" data-f="tugas" aria-label="Tugas piket"></td>'
+      +'<td class="aksi"><button type="button" class="hapus" data-hapus-pg="'+i+'" aria-label="Hapus piket guru '+(i+1)+'">×</button></td></tr>';
+  }).join("");
+  body.querySelectorAll("input,select").forEach(function(inp){
+    inp.addEventListener("input",function(){ state.piketGuru[+inp.dataset.i][inp.dataset.f]=inp.value; simpan(); });
+    inp.addEventListener("change",function(){ state.piketGuru[+inp.dataset.i][inp.dataset.f]=inp.value; simpan(); });
+  });
+  body.querySelectorAll("[data-hapus-pg]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.piketGuru.splice(+b.dataset.hapusPg,1);
+      simpan(); renderPiketGuru(); toast("Baris piket guru dihapus.");
+    });
+  });
+}
+document.getElementById("btn-tambah-piket-guru").addEventListener("click",function(){
+  state.piketGuru.push({hari:"Senin",nama:"",tugas:""});
+  simpan(); renderPiketGuru();
+});
+
+/* Kalender kegiatan */
+var BULAN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function renderEvents(){
+  var list=document.getElementById("event-list");
+  var hariIni=new Date(); hariIni.setHours(0,0,0,0);
+  var evs=state.events.slice().sort(function(a,b){return a.tanggal<b.tanggal?-1:1;});
+  if(!evs.length){
+    list.innerHTML='<p class="kosong">Belum ada kegiatan tercatat. Tambahkan ujian, rapat, atau lomba terdekat di atas.</p>';
+    return;
+  }
+  list.innerHTML=evs.map(function(ev){
+    var d=new Date(ev.tanggal+"T00:00:00");
+    var lewat=d<hariIni;
+    var selisih=Math.round((d-hariIni)/86400000);
+    var kapan=lewat?"sudah lewat":(selisih===0?"hari ini":(selisih===1?"besok":selisih+" hari lagi"));
+    return '<div class="event'+(lewat?" lewat":"")+'">'
+      +'<div class="event-tgl"><b>'+d.getDate()+'</b><span>'+BULAN[d.getMonth()]+" "+d.getFullYear()+'</span></div>'
+      +'<div class="event-isi"><b>'+esc(ev.judul)+'</b> <span class="badge">'+kapan+"</span>"
+      +(ev.catatan?"<p>"+esc(ev.catatan)+"</p>":"")+"</div>"
+      +'<button type="button" class="hapus" data-hapus-ev="'+esc(ev.id)+'" aria-label="Hapus kegiatan '+esc(ev.judul)+'">×</button></div>';
+  }).join("");
+  list.querySelectorAll("[data-hapus-ev]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.events=state.events.filter(function(e){return String(e.id)!==b.dataset.hapusEv;});
+      simpan(); renderEvents(); toast("Kegiatan dihapus.");
+    });
+  });
+}
+document.getElementById("btn-tambah-event").addEventListener("click",function(){
+  var tgl=document.getElementById("ev-tanggal").value;
+  var judul=document.getElementById("ev-judul").value.trim();
+  var catatan=document.getElementById("ev-catatan").value.trim();
+  if(!tgl){ toast("Pilih tanggal kegiatannya dulu."); return; }
+  if(!judul){ toast("Tulis nama kegiatannya dulu."); return; }
+  state.events.push({id:Date.now(),tanggal:tgl,judul:judul,catatan:catatan});
+  simpan(); renderEvents();
+  document.getElementById("ev-judul").value="";
+  document.getElementById("ev-catatan").value="";
+  toast("Kegiatan ditambah ke kalender.");
+});
+
+/* Cetak */
+function kepalaCetak(judul){
+  var sub=[state.sekolah,state.kelas].filter(Boolean).join(" — ");
+  return '<div class="kepala"><h1>'+esc(judul)+"</h1>"+(sub?"<p>"+esc(sub)+"</p>":"")+"</div>";
+}
+function kakiCetak(){
+  var d=new Date();
+  return '<div class="kaki"><span>JadwalSaku — dicetak '+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear()+'</span>'
+    +(state.guru?"<span>Wali Kelas: "+esc(state.guru)+"</span>":"")+"</div>";
+}
+function lembarJadwal(){
+  var maks=0;
+  HARI.forEach(function(h){ maks=Math.max(maks,state.jadwal[h].length); });
+  var head="<tr><th>Jam</th>"+HARI.map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr>";
+  var rows="";
+  for(var i=0;i<maks;i++){
+    var jamSel="";
+    for(var k=0;k<HARI.length;k++){ var r0=state.jadwal[HARI[k]][i]; if(r0&&(r0.mulai||r0.selesai)){ jamSel=(r0.mulai||"")+(r0.selesai?" – "+r0.selesai:""); break; } }
+    rows+='<tr><td class="hari">'+esc(jamSel)+"</td>"+HARI.map(function(h){
+      var r=state.jadwal[h][i];
+      if(!r||!(r.mapel||"").trim()) return "<td></td>";
+      var extra=[r.guru,r.ruang].filter(Boolean).join(" • ");
+      return "<td><b>"+esc(r.mapel)+"</b>"+(extra?"<br><small>"+esc(extra)+"</small>":"")+"</td>";
+    }).join("")+"</tr>";
+  }
+  if(!maks) rows='<tr><td colspan="7">Jadwal masih kosong.</td></tr>';
+  return '<div class="lembar">'+kepalaCetak("Jadwal Pelajaran")+"<table>"+head+rows+"</table>"+kakiCetak()+"</div>";
+}
+function lembarPiket(){
+  var head="<tr><th>Hari</th><th>Piket Siswa</th><th>Piket Guru</th></tr>";
+  var rows=HARI.map(function(h){
+    var siswa=state.piketSiswa[h].split("\n").map(function(s){return s.trim();}).filter(Boolean);
+    var guru=state.piketGuru.filter(function(r){return r.hari===h&&(r.nama||"").trim();})
+      .map(function(r){return esc(r.nama)+(r.tugas?" — "+esc(r.tugas):"");});
+    return '<tr><td class="hari">'+h+"</td><td>"+(siswa.length?siswa.map(esc).join("<br>"):"—")+"</td><td>"+(guru.length?guru.join("<br>"):"—")+"</td></tr>";
+  }).join("");
+  return '<div class="lembar">'+kepalaCetak("Jadwal Piket")+"<table>"+head+rows+"</table>"+kakiCetak()+"</div>";
+}
+function cetak(html){
+  document.getElementById("print-area").innerHTML=html;
+  setTimeout(function(){ window.print(); },60);
+}
+document.getElementById("btn-cetak-jadwal").addEventListener("click",function(){ cetak(lembarJadwal()); });
+document.getElementById("btn-cetak-piket").addEventListener("click",function(){ cetak(lembarPiket()); });
+document.getElementById("btn-cetak-semua").addEventListener("click",function(){ cetak(lembarJadwal()+lembarPiket()); });
+
+/* Backup / pulihkan / reset */
+function infoBackup(){
+  var el=document.getElementById("backup-info");
+  el.textContent=state.backupTerakhir?("Backup terakhir diunduh: "+state.backupTerakhir+"."):"Belum pernah backup dari perangkat ini.";
+}
+document.getElementById("btn-backup").addEventListener("click",function(){
+  var d=new Date();
+  state.backupTerakhir=d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear()+" "+pad(d.getHours())+"."+pad(d.getMinutes());
+  simpan(); infoBackup();
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="Backup_JadwalSaku_"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  toast("Backup JadwalSaku diunduh. Simpan file-nya baik-baik.");
+});
+document.getElementById("file-restore").addEventListener("change",function(e){
+  var file=e.target.files[0];
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var d=JSON.parse(reader.result);
+      if(!d||typeof d!=="object"||!d.jadwal) throw new Error("format");
+      if(!confirm("Pulihkan data dari file ini? Data JadwalSaku di perangkat ini akan diganti.")) return;
+      localStorage.setItem(KEY,JSON.stringify(d));
+      state=muat();
+      renderSemua();
+      toast("Data JadwalSaku berhasil dipulihkan.");
+    }catch(err){ toast("File tidak terbaca. Pastikan itu file backup JadwalSaku (.json)."); }
+    e.target.value="";
+  };
+  reader.readAsText(file);
+});
+document.getElementById("btn-reset").addEventListener("click",function(){
+  if(!confirm("Kosongkan semua data JadwalSaku di perangkat ini? Unduh backup dulu bila masih dibutuhkan.")) return;
+  localStorage.removeItem(KEY);
+  state=dataContoh(); state.contoh=false;
+  state.jadwal={}; HARI.forEach(function(h){state.jadwal[h]=[];});
+  state.piketGuru=[]; state.events=[];
+  simpan(); renderSemua();
+  toast("Semua data dikosongkan. Mulai dari jadwal baru.");
+});
+
+function renderSemua(){
+  document.getElementById("f-sekolah").value=state.sekolah||"";
+  document.getElementById("f-kelas").value=state.kelas||"";
+  document.getElementById("f-guru").value=state.guru||"";
+  renderJadwal(); renderPiketSiswa(); renderPiketGuru(); renderEvents(); infoBackup();
+  document.getElementById("print-area").innerHTML=lembarJadwal()+lembarPiket();
+}
+renderSemua();
+</script>
+</body>
+</html>
