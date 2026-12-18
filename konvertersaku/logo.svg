@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo KonverterSaku">
+  <rect width="512" height="512" rx="112" fill="#155E4B"/>
+  <path d="M150 108 L222 108 L222 404 L150 404 Z" fill="#FFFFFF"/>
+  <path d="M362 108 L428 108 L282 256 L440 404 L356 404 L222 262 L222 196 Z" fill="#FFFFFF"/>
+  <circle cx="404" cy="404" r="52" fill="#E3A008"/>
+  <path d="M378 404 L398 424 L432 384" fill="none" stroke="#155E4B" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
