@@ -148,6 +148,81 @@ footer{text-align:center;font-size:13px;color:#5a6a5f;padding:0 14px 30px}
     </div>
   </div>
 </footer>
+<style>#ks-survei,#ks-survei-modal{box-sizing:border-box}#ks-survei-modal select,#ks-survei-modal input,#ks-survei-modal textarea{box-sizing:border-box;max-width:100%}@media print{#ks-survei,#ks-survei-modal{display:none!important}}</style>
+<div id="ks-survei" data-app="AsetSaku" style="max-width:720px;margin:16px auto;padding:0 16px;font-family:inherit">
+  <button id="ks-survei-buka" type="button" style="width:100%;padding:14px;border:2px solid #155E4B;border-radius:12px;background:#fff;color:#155E4B;font-size:16px;font-weight:700;cursor:pointer">
+    Isi Survei 2 Menit — bantu kami mengembangkan aplikasi ini
+  </button>
+</div>
+<div id="ks-survei-modal" hidden style="position:fixed;inset:0;background:rgba(20,30,24,.55);z-index:9999;overflow:auto;padding:16px">
+  <form id="ks-survei-form" style="max-width:560px;margin:24px auto;background:#F3F5EE;border-radius:16px;padding:22px;color:#1B2A22;font-family:inherit">
+    <h2 style="margin:0 0 4px;font-size:20px">Survei Keluarga Saku</h2>
+    <p style="margin:0 0 14px;font-size:14px">Dua menit saja, tanpa login, nama tidak wajib. <strong>Jangan menulis data anak/siswa di sini.</strong> Jawaban terkirim ke tim Keluarga Saku.</p>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Bapak/Ibu berperan sebagai</label>
+    <select name="peran" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4">
+      <option value="">— pilih —</option><option>Guru SD</option><option>Guru SMP</option>
+      <option>TU / Operator sekolah</option><option>Kepala sekolah</option>
+      <option>Pendamping desa / petugas lapangan</option><option>Lainnya</option>
+    </select>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Seberapa sering memakai aplikasi ini?</label>
+    <select name="frekuensi" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4">
+      <option value="">— pilih —</option><option>Baru pertama kali</option>
+      <option>Sebulan sekali</option><option>Seminggu sekali</option><option>Hampir tiap hari</option>
+    </select>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Yang paling membantu dari aplikasi ini</label>
+    <textarea name="membantu" rows="2" maxlength="500" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4;box-sizing:border-box"></textarea>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Yang paling menyulitkan / membingungkan</label>
+    <textarea name="sulit" rows="2" maxlength="500" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4;box-sizing:border-box"></textarea>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Fitur apa yang paling dibutuhkan berikutnya?</label>
+    <textarea name="fitur" rows="2" maxlength="500" placeholder="Tulis bebas, contoh: OCR foto jadi teks, mode SMP banyak rombel…" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4;box-sizing:border-box"></textarea>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Perangkat yang dipakai</label>
+    <select name="perangkat" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4">
+      <option>HP Android</option><option>iPhone</option><option>Laptop/komputer</option><option>HP dan laptop</option>
+    </select>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Kendala internet di tempat Bapak/Ibu</label>
+    <select name="internet" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4">
+      <option>Lancar</option><option>Kadang putus</option><option>Sulit sinyal / mahal kuota</option>
+    </select>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">Boleh dihubungi untuk uji coba fitur baru? (opsional)</label>
+    <input name="wa" inputmode="tel" maxlength="20" placeholder="Nomor WA, kosongkan bila tidak berkenan" style="width:100%;padding:10px;border-radius:8px;border:1px solid #b9c4b4;box-sizing:border-box">
+    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+    <p id="ks-survei-status" style="min-height:20px;font-size:14px"></p>
+    <div style="display:flex;gap:10px">
+      <button type="submit" style="flex:1;padding:13px;border:0;border-radius:10px;background:#155E4B;color:#fff;font-weight:700;cursor:pointer">Kirim Survei</button>
+      <button type="button" id="ks-survei-tutup" style="padding:13px 18px;border:1px solid #155E4B;border-radius:10px;background:#fff;color:#155E4B;cursor:pointer">Tutup</button>
+    </div>
+  </form>
+</div>
+<script>
+(function(){
+  var TUJUAN='keluargasakudigital@gmail.com';
+  var app=(document.getElementById('ks-survei')||{}).dataset?document.getElementById('ks-survei').dataset.app:'Keluarga Saku';
+  var modal=document.getElementById('ks-survei-modal'), form=document.getElementById('ks-survei-form'),
+      status=document.getElementById('ks-survei-status');
+  document.getElementById('ks-survei-buka').onclick=function(){modal.hidden=false;};
+  document.getElementById('ks-survei-tutup').onclick=function(){modal.hidden=true;};
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.hidden=true;});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=new FormData(form); d.append('aplikasi',app);
+    d.append('_subject','Survei Keluarga Saku — '+app);
+    d.append('_template','table'); d.append('_captcha','false');
+    status.textContent='Mengirim…';
+    fetch('https://formsubmit.co/ajax/'+TUJUAN,{method:'POST',body:d,headers:{Accept:'application/json'}})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(){status.textContent='Terima kasih, survei terkirim.';form.reset();
+        setTimeout(function(){modal.hidden=true;status.textContent='';},1600);})
+      .catch(function(){
+        var isi=[];d.forEach(function(v,k){if(k[0]!=='_')isi.push(k+': '+v);});
+        status.innerHTML='Kirim langsung gagal. <a href="mailto:'+TUJUAN+'?subject='+
+          encodeURIComponent('Survei Keluarga Saku — '+app)+'&body='+
+          encodeURIComponent(isi.join('\n'))+'">Ketuk di sini untuk kirim lewat aplikasi email</a>.';
+      });
+  });
+})();
+</script>
+
+
 <div id="toast" role="status"></div>
 <div id="cetak"></div>
 
