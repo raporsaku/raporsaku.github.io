@@ -122,6 +122,9 @@
   .nick-badge{display:inline-flex;align-items:center;font-size:.78rem;font-weight:800;padding:.14rem .55rem;border-radius:999px;background:var(--amber-soft);color:var(--amber-deep);white-space:nowrap;vertical-align:middle}
   @media (prefers-color-scheme: dark){.chip{color:var(--teal)} .chip.amber{color:var(--amber)}}
 
+  .smp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  table.smp-grid{min-width:780px}
+  table.smp-grid input[type=number]{padding:.4rem .3rem}
   table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
   table.tbl th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);padding:.5rem .6rem;border-bottom:2px solid var(--line)}
   table.tbl td{padding:.55rem .6rem;border-bottom:1px solid var(--line-soft);vertical-align:top}
@@ -444,6 +447,9 @@
     <div class="page-head"><h2>Profil Sekolah</h2><p>Data ini tampil di kop rapor, sampul, dan semua dokumen cetak. Isi sekali saja.</p></div>
     <div class="card">
       <div class="grid g2">
+        <div class="field" style="grid-column:1/-1"><label>Jenjang / Mode</label>
+          <select id="sch-mode"><option value="sd">SD — Wali Kelas (Kelas 1–6, Fase A–C)</option><option value="smp">SMP — Guru Mapel Banyak Rombel (Kelas 7–9, Fase D)</option></select>
+          <p class="small muted" style="margin-top:4px">Mode SD adalah bawaan lama. Mode SMP membuka menu <b>SMP Banyak Rombel</b> untuk guru mata pelajaran. Berpindah mode <b>tidak menghapus data</b> mode lainnya — keduanya tersimpan terpisah di perangkat ini.</p></div>
         <div class="field"><label>Nama sekolah</label><input id="sch-name" placeholder="SDN 01 Sukamaju" /></div>
         <div class="field"><label>NPSN</label><input id="sch-npsn" placeholder="4030xxxx" /></div>
         <div class="field"><label>NIS / NSS sekolah</label><input id="sch-nss" placeholder="2010xxxx" /></div>
@@ -567,12 +573,31 @@
     <div id="projekBox" class="mt"></div>
   </section>
 
+  <!-- SMP GURU MAPEL BANYAK ROMBEL -->
+  <section class="view" id="view-smp">
+    <div class="page-head"><h2>SMP — Guru Mapel Banyak Rombel</h2><p>Untuk guru mata pelajaran SMP (Fase D, Kelas 7–9) yang mengajar banyak rombel: buat rombel seperti 7A, 7B, 8A, centang mapel yang Anda ampu, tempel daftar siswa, lalu isi nilai lewat grid cepat. Analisis rata-rata, remedial, dan TP terlemah muncul otomatis. Data SD Wali Kelas tetap tersimpan terpisah dan tidak terhapus.</p></div>
+    <div id="smpWrap"></div>
+  </section>
+
+  <!-- TEMPLAT WA ORANG TUA -->
+  <section class="view" id="view-wa">
+    <div class="page-head"><h2>Templat WA Orang Tua</h2><p>Pesan siap salin berbahasa sopan untuk orang tua/wali. Isi nama anak, kelas, dan tanggal sekali, semua templat terisi otomatis. Tombol <b>Salin Teks</b> hanya menyalin — Anda sendiri yang menempel dan mengirimnya di WhatsApp. Nomor orang tua tidak pernah diminta dan tidak disimpan.</p></div>
+    <div id="waWrap"></div>
+  </section>
+
+  <!-- BANK PERANGKAT SIAP CETAK -->
+  <section class="view" id="view-bank">
+    <div class="page-head"><h2>Bank Perangkat Siap Cetak</h2><p>LKPD literasi dan numerasi Fase A/B/C, lembar Bahasa Daerah contoh awal, format jurnal harian, catatan anekdot, dan program remedial — langsung cetak A4 hemat tinta atau unduh file cetaknya. Semua contoh awal generik, sesuaikan dengan ATP sekolah Anda.</p></div>
+    <div id="bankWrap"></div>
+  </section>
+
   <!-- LEGER -->
   <section class="view" id="view-leger">
     <div class="page-head"><h2>Leger &amp; Peringkat Kelas</h2><p>Rekap nilai akhir semua mapel, rata-rata, dan peringkat tiap siswa. Unduh sebagai file Excel untuk arsip atau bahan salin ke e-Rapor/Dapodik. Semua dokumen rapor lain tercetak <b>A4 Portrait (tegak)</b>; khusus leger dicetak <b>mendatar (landscape)</b> karena tabelnya lebar — tersedia juga pilihan portrait dengan tabel diperkecil.</p></div>
     <div class="row-btns mb">
       <button class="btn btn-teal" id="btnPrintLeger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Cetak / Print Leger (Mendatar)</button>
       <button class="btn btn-amber" id="btnExcel">Unduh Leger (Excel)</button>
+      <button class="btn btn-teal" id="btnExportERapor">Ekspor e-Rapor (Excel)</button>
       <button class="btn btn-ghost" id="btnPrintLegerPortrait">Cetak Leger Portrait (tabel diperkecil)</button>
     </div>
     <div id="legerWrap"></div>
@@ -1957,6 +1982,8 @@ function migrateDB(){
   if(!DB.meta) DB.meta = { lastBackup:0, needBackup:false, snoozeUntil:0 };
   if(DB.meta.lastBackup==null) DB.meta.lastBackup = 0;
   if(!DB.school) DB.school = {};
+  if(!DB.school.mode) DB.school.mode = 'sd';
+  if(DB.smp===undefined) DB.smp = null; /* diisi preset Fase D saat menu SMP dibuka; data SD tidak disentuh */
   if(DB.school.logo===undefined) DB.school.logo = '';
   if(DB.school.sigPrincipal===undefined) DB.school.sigPrincipal = '';
   if(DB.school.sigTeacher===undefined) DB.school.sigTeacher = '';
@@ -2155,6 +2182,7 @@ var NAV_GROUPS = [
     ['subjects','Mapel & TP','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>']
   ]],
   ['Input Nilai', [
+    ['smp','SMP Banyak Rombel','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'],
     ['scores','Nilai per Mapel','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>']
   ]],
   ['Catatan Siswa', [
@@ -2162,6 +2190,8 @@ var NAV_GROUPS = [
     ['extra','Ekskul, Absensi, Catatan & Naik','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>']
   ]],
   ['Output', [
+    ['wa','Templat WA Ortu','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-4-7.5L21 3l-1.5 4A8.96 8.96 0 0 1 21 12z"/></svg>'],
+    ['bank','Bank Perangkat','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'],
     ['leger','Leger','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 9h16M4 14h16M9 4v16M15 4v16"/></svg>'],
     ['print','Rapor & Cetak','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/></svg>'],
     ['grafik','Grafik','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>']
@@ -2206,6 +2236,9 @@ function renderAll(){
   if(currentView==='extra') renderExtra();
   if(currentView==='kokur') renderKokur();
   if(currentView==='leger') renderLeger();
+  if(currentView==='smp' && typeof renderSmp==='function') renderSmp();
+  if(currentView==='wa' && typeof renderWa==='function') renderWa();
+  if(currentView==='bank' && typeof renderBank==='function') renderBank();
   if(currentView==='print') fillPrintStudents();
 }
 
@@ -5417,6 +5450,690 @@ window.addEventListener('error', function(ev){
     showActionBanner('error', 'Ada tombol yang gagal jalan',
       'Pesan error: <b>' + esc(ev.message) + '</b><br/>Data Anda <b>tidak hilang</b> — semua tersimpan otomatis di perangkat ini. Coba muat ulang halaman (Ctrl+R) lalu ulangi. Bila error yang sama muncul lagi, unduh Backup dari menu Data &amp; Backup, lalu laporkan pesan error ini lewat tombol Lapor Bug.', null);
   } catch(e){}
+});
+</script>
+<script>
+'use strict';
+/* ===== Ekspor e-Rapor + Mode SMP + Templat WA + Bank Perangkat =====
+   Data SMP disimpan terpisah di DB.smp; data SD lama tidak disentuh.
+   Ekspor e-Rapor adalah alat bantu salin/impor manual, bukan integrasi
+   resmi, dan tidak pernah meminta token Dapodik. NIK tidak pernah diminta. */
+function rsRound2(v){ return v==null ? '' : Math.round(v*100)/100; }
+function rsDescSD(st, subj){
+  var sc = getScore(st, subj);
+  if(sc.desc && String(sc.desc).trim()) return sc.desc;
+  var d = autoDesc(st, subj); if(d) return d;
+  /* Cadangan: TP agama per agama siswa bisa berbeda id dari TP mapel pada data lama/contoh */
+  var best = null, worst = null;
+  (subj.tps||[]).forEach(function(tp){
+    var v = num(sc.tp[tp.id]); if(v==null) return;
+    if(!best || v > best.v) best = { tp:tp, v:v };
+    if(!worst || v < worst.v) worst = { tp:tp, v:v };
+  });
+  if(!best) return '';
+  var hi = String(best.tp.text||''); hi = hi.charAt(0).toLowerCase() + hi.slice(1);
+  var txt = callName(st) + ' menunjukkan penguasaan yang sangat baik dalam ' + hi + '.';
+  if(worst && worst.tp.id !== best.tp.id && worst.v < DB.settings.kktp + 10){
+    var lo = String(worst.tp.text||''); lo = lo.charAt(0).toLowerCase() + lo.slice(1);
+    txt += ' Perlu bimbingan dan latihan lebih lanjut dalam ' + lo + '.';
+  }
+  return txt;
+}
+function rsKokurText(st){
+  return DIMENSI.map(function(d){ var lv = st.kokur && st.kokur[d]; return lv ? (d + ': ' + (KOKUR_LONG[lv]||lv)) : ''; }).filter(Boolean).join('; ');
+}
+function rsSheetsSD(){
+  var act = DB.subjects.filter(function(s){ return s.active; });
+  return rsBuildSheets([{ rombel: DB.school.className, students: DB.students, subjects: act,
+    finalFn: function(st,s){ return finalScore(st,s); },
+    descFn: function(st,s){ return rsDescSD(st,s); } }]);
+}
+function rsBuildSheets(groups){
+  var nilai = [['No','Nama Siswa','NISN','Kelas/Rombel','Mata Pelajaran','Nilai Akhir (0-100)','Deskripsi Capaian']];
+  var kokur = [['No','Nama Siswa','NISN','Kelas/Rombel'].concat(DIMENSI).concat(['Deskripsi Kokurikuler'])];
+  var ekskul = [['No','Nama Siswa','NISN','Kelas/Rombel','Ekstrakurikuler','Predikat','Keterangan']];
+  var absensi = [['No','Nama Siswa','NISN','Kelas/Rombel','Sakit (hari)','Izin (hari)','Alpa (hari)','Total Tidak Hadir']];
+  var catatan = [['No','Nama Siswa','NISN','Kelas/Rombel','Catatan Wali Kelas']];
+  var legerHead = null, leger = [];
+  var n = 0;
+  groups.forEach(function(g){
+    if(!legerHead){ legerHead = ['No','Nama Siswa','NISN','Kelas/Rombel'].concat(g.subjects.map(function(s){ return s.name; })).concat(['Rata-rata']); leger.push(legerHead); }
+    g.students.forEach(function(st){
+      n++;
+      var finals = [];
+      g.subjects.forEach(function(s){
+        var f = g.finalFn(st,s); finals.push(f);
+        nilai.push([n, st.name||'', String(st.nisn||''), g.rombel, s.name, rsRound2(f), g.descFn(st,s)||'']);
+      });
+      var vals = finals.filter(function(v){ return v!=null; });
+      var avg = vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+      leger.push([n, st.name||'', String(st.nisn||''), g.rombel].concat(finals.map(rsRound2)).concat([rsRound2(avg)]));
+      kokur.push([n, st.name||'', String(st.nisn||''), g.rombel]
+        .concat(DIMENSI.map(function(d){ var lv = st.kokur && st.kokur[d]; return lv ? (KOKUR_LONG[lv]||lv) : ''; }))
+        .concat([rsKokurText(st)]));
+      var exs = (st.extra||[]).filter(function(e){ return e && String(e.name||'').trim(); });
+      if(exs.length) exs.forEach(function(e){ ekskul.push([n, st.name||'', String(st.nisn||''), g.rombel, e.name||'', e.grade||'', e.desc||'']); });
+      else ekskul.push([n, st.name||'', String(st.nisn||''), g.rombel, '', '', '']);
+      var ab = st.absent || {s:0,i:0,a:0};
+      absensi.push([n, st.name||'', String(st.nisn||''), g.rombel, ab.s||0, ab.i||0, ab.a||0, (ab.s||0)+(ab.i||0)+(ab.a||0)]);
+      catatan.push([n, st.name||'', String(st.nisn||''), g.rombel, st.note||'']);
+    });
+  });
+  var petunjuk = [
+    ['PETUNJUK PAKET EKSPOR e-RAPOR — RaporSaku'],
+    [''],
+    ['Berkas ini adalah ALAT BANTU salin / impor manual ke e-Rapor sekolah Anda.'],
+    ['Berkas ini BUKAN integrasi resmi Kemendikdasmen dan tidak terhubung ke Dapodik.'],
+    ['RaporSaku tidak pernah meminta token web service Dapodik, kata sandi, atau NIK anak.'],
+    [''],
+    ['Cara pakai:'],
+    ['1. Periksa sheet NILAI_DESKRIPSI: nilai akhir 0-100 dan deskripsi capaian per siswa per mata pelajaran.'],
+    ['2. Salin kolom Nilai Akhir dan Deskripsi Capaian ke isian e-Rapor sekolah (atau impor bila e-Rapor Anda mendukung impor Excel).'],
+    ['3. Sheet KOKURIKULER, EKSKUL, ABSENSI, dan CATATAN_WALI adalah bahan salin untuk bagian rapor yang bersangkutan.'],
+    ['4. Sheet LEGER adalah rekap nilai akhir untuk arsip dan pemeriksaan silang.'],
+    ['5. Cocokkan nama dan NISN dengan data Dapodik/e-Rapor sebelum menyimpan. Nilai kosong berarti belum dinilai di RaporSaku.'],
+    [''],
+    ['Sekolah: ' + (DB.school.name||'')],
+    ['Semester: ' + DB.school.semester + ' · Tahun pelajaran: ' + (DB.school.year||'')],
+    ['Dibuat: ' + new Date().toLocaleString('id-ID')]
+  ];
+  return [
+    { name:'PETUNJUK', rows:petunjuk, widths:[110] },
+    { name:'NILAI_DESKRIPSI', rows:nilai, widths:[6,30,16,14,28,16,80] },
+    { name:'KOKURIKULER', rows:kokur, widths:[6,30,16,14,18,18,18,18,18,18,18,18,70] },
+    { name:'EKSKUL', rows:ekskul, widths:[6,30,16,14,28,16,60] },
+    { name:'ABSENSI', rows:absensi, widths:[6,30,16,14,14,14,14,18] },
+    { name:'CATATAN_WALI', rows:catatan, widths:[6,30,16,14,90] },
+    { name:'LEGER', rows:leger, widths:[6,30,16,14,14,14,14,14,14,14,14,14,14,14] }
+  ];
+}
+function rsCsvCell(v){ var s = String(v==null?'':v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+function rsDownloadSheets(sheets, baseName){
+  if(window.XLSX && XLSX.utils && XLSX.write){
+    var wb = XLSX.utils.book_new();
+    sheets.forEach(function(sh){
+      var ws = XLSX.utils.aoa_to_sheet(sh.rows);
+      ws['!cols'] = (sh.widths||[]).map(function(w){ return { wch:w }; });
+      /* NISN (kolom C) dipertahankan sebagai teks agar angka nol di depan tidak hilang */
+      Object.keys(ws).forEach(function(addr){
+        if(/^C\d+$/.test(addr) && ws[addr].v !== '' && ws[addr].v != null){ ws[addr].t = 's'; ws[addr].v = String(ws[addr].v); ws[addr].z = '@'; }
+      });
+      XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0,31));
+    });
+    var out = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+    if(downloadFile(baseName + '.xlsx', new Uint8Array(out), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')){
+      toast('Paket Ekspor e-Rapor terunduh ✓ Periksa sheet PETUNJUK dulu ya.'); return true;
+    }
+    return false;
+  }
+  /* Cadangan bila pustaka Excel tidak termuat (offline kunjungan pertama):
+     satu CSV gabungan berlabel jelas per bagian. */
+  var parts = [];
+  sheets.forEach(function(sh){
+    parts.push('=== ' + sh.name + ' ===');
+    sh.rows.forEach(function(r){ parts.push(r.map(rsCsvCell).join(',')); });
+    parts.push('');
+  });
+  if(downloadFile(baseName + '.csv', '\ufeff' + parts.join('\r\n'), 'text/csv;charset=utf-8')){
+    toast('Pustaka Excel belum termuat, paket diunduh sebagai CSV gabungan berlabel ✓'); return true;
+  }
+  return false;
+}
+function rsExportERaporSD(){
+  if(!DB.students.length){ toast('Belum ada siswa untuk diekspor.'); return; }
+  var cls = String(DB.school.className||'Kelas').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'_');
+  rsDownloadSheets(rsSheetsSD(), 'Paket_Ekspor_eRapor_Kelas_' + cls + '_Semester_' + DB.school.semester);
+}
+
+/* ---------- Mode SMP Guru Mapel Banyak Rombel ---------- */
+var SMP_PRESET = [
+  ['Pendidikan Agama dan Budi Pekerti', ['Memahami ajaran agama dan menerapkannya dalam perilaku sehari-hari','Menunjukkan sikap jujur, disiplin, dan tanggung jawab','Menghargai perbedaan keyakinan dan menjaga kerukunan','Membiasakan ibadah dan akhlak mulia di lingkungan sekolah']],
+  ['PPKn', ['Memahami nilai-nilai Pancasila dalam kehidupan bermasyarakat','Menjelaskan hak dan kewajiban warga negara','Menunjukkan sikap gotong royong dan musyawarah','Menghargai keberagaman budaya Indonesia']],
+  ['Bahasa Indonesia', ['Memahami isi teks narasi, deskripsi, dan eksplanasi','Menulis teks dengan struktur dan ejaan yang tepat','Mempresentasikan gagasan secara lisan dengan runtut','Menganalisis unsur intrinsik karya sastra sederhana']],
+  ['Matematika', ['Melakukan operasi bilangan bulat dan pecahan dengan tepat','Menyelesaikan persamaan dan pertidaksamaan linear satu variabel','Menghitung keliling dan luas bangun datar serta volume bangun ruang','Menyajikan dan menafsirkan data dalam tabel dan diagram']],
+  ['IPA', ['Menjelaskan konsep pengukuran dan besaran dalam IPA','Memahami struktur dan fungsi sel serta jaringan','Menjelaskan gerak, gaya, dan energi dalam kehidupan sehari-hari','Melakukan pengamatan dan menyimpulkan hasil percobaan sederhana']],
+  ['IPS', ['Memahami kondisi geografis dan sumber daya alam Indonesia','Menjelaskan interaksi sosial dan lembaga sosial','Memahami kegiatan ekonomi dan peran pelaku ekonomi','Menjelaskan peristiwa sejarah dan pengaruhnya bagi masa kini']],
+  ['Bahasa Inggris', ['Memahami teks deskriptif dan naratif sederhana','Menulis kalimat dan paragraf pendek dengan tata bahasa yang tepat','Berbicara memperkenalkan diri dan kegiatan sehari-hari','Memahami kosakata dan ungkapan dalam konteks']],
+  ['PJOK', ['Melakukan gerak dasar permainan bola besar dan bola kecil','Menunjukkan kebugaran jasmani melalui latihan terprogram','Memahami pola hidup sehat dan pencegahan cedera','Menunjukkan sportivitas dan kerja sama dalam permainan']],
+  ['Seni Budaya', ['Mengapresiasi karya seni rupa, musik, tari, atau teater daerah','Membuat karya seni dengan teknik dan bahan yang tepat','Menampilkan karya seni dengan percaya diri','Menjelaskan unsur dan prinsip seni dalam karya']],
+  ['Informatika', ['Memahami cara kerja komputer dan jaringan sederhana','Menyelesaikan masalah dengan berpikir komputasional','Membuat dokumen dan presentasi digital yang rapi','Menggunakan internet secara aman dan bertanggung jawab']],
+  ['Prakarya', ['Merancang dan membuat produk kerajinan dari bahan sekitar','Mengolah bahan pangan sederhana dengan higienis','Membudidayakan tanaman atau ternak skala kecil','Mempresentasikan hasil karya dan proses pembuatannya']]
+];
+function smpPresetSubjects(){
+  return SMP_PRESET.map(function(p, i){
+    return { id: uid(), name:p[0], active: i===3, tps: p[1].map(function(tx, j){ return { id: uid(), code:'TP '+(j+1), text:tx }; }) };
+  });
+}
+function smpBlankStudent(name, nisn){
+  return { id: uid(), name:name||'', nickname:'', nisn:nisn||'', religion:'Islam', scores:{}, extra:[], absent:{s:0,i:0,a:0}, note:'', kokur:{} };
+}
+function ensureSmp(){
+  if(!DB.school) DB.school = {};
+  if(!DB.school.mode) DB.school.mode = 'sd';
+  if(!DB.smp || !Array.isArray(DB.smp.subjects) || !Array.isArray(DB.smp.rombels)){
+    var subs = smpPresetSubjects();
+    DB.smp = { subjects: subs, rombels: [], activeRombelId:'', activeSubjectId: subs[3].id };
+  }
+  DB.smp.subjects.forEach(function(s){ if(!s.tps) s.tps = []; if(s.active===undefined) s.active = false; });
+  DB.smp.rombels.forEach(function(r){
+    if(!Array.isArray(r.students)) r.students = [];
+    r.students.forEach(function(st){
+      if(!st.scores) st.scores = {}; if(!st.kokur) st.kokur = {};
+      if(!st.extra) st.extra = []; if(!st.absent) st.absent = {s:0,i:0,a:0};
+      if(st.note===undefined) st.note = ''; if(st.nisn===undefined) st.nisn = '';
+    });
+  });
+  if(!DB.smp.rombels.some(function(r){ return r.id===DB.smp.activeRombelId; }))
+    DB.smp.activeRombelId = DB.smp.rombels.length ? DB.smp.rombels[0].id : '';
+  if(!DB.smp.subjects.some(function(s){ return s.id===DB.smp.activeSubjectId; })){
+    var act = DB.smp.subjects.filter(function(s){ return s.active; })[0] || DB.smp.subjects[0];
+    DB.smp.activeSubjectId = act ? act.id : '';
+  }
+  return DB.smp;
+}
+function smpRombel(){ ensureSmp(); return DB.smp.rombels.find(function(r){ return r.id===DB.smp.activeRombelId; }) || null; }
+function smpSubject(){ ensureSmp(); return DB.smp.subjects.find(function(s){ return s.id===DB.smp.activeSubjectId; }) || null; }
+function smpTaught(){ ensureSmp(); return DB.smp.subjects.filter(function(s){ return s.active; }); }
+function smpScore(st, subj){ return (st.scores && st.scores[subj.id]) || { tp:{}, sts:'', sas:'', desc:'' }; }
+function smpEnsureScore(st, subj){
+  if(!st.scores) st.scores = {};
+  if(!st.scores[subj.id]) st.scores[subj.id] = { tp:{}, sts:'', sas:'', desc:'' };
+  if(!st.scores[subj.id].tp) st.scores[subj.id].tp = {};
+  return st.scores[subj.id];
+}
+function smpFinal(st, subj){
+  var sc = smpScore(st, subj), s = DB.settings, parts = [], totalW = 0;
+  var vals = (subj.tps||[]).map(function(tp){ return num(sc.tp[tp.id]); }).filter(function(v){ return v!=null; });
+  if(vals.length && s.wSLM>0){ parts.push(vals.reduce(function(a,b){return a+b;},0)/vals.length * s.wSLM); totalW += s.wSLM; }
+  var sts = num(sc.sts); if(sts!=null && s.wSTS>0){ parts.push(sts*s.wSTS); totalW += s.wSTS; }
+  var sas = num(sc.sas); if(sas!=null && s.wSAS>0){ parts.push(sas*s.wSAS); totalW += s.wSAS; }
+  if(!totalW) return null;
+  return parts.reduce(function(a,b){return a+b;},0)/totalW;
+}
+function smpDesc(st, subj){
+  var sc = smpScore(st, subj);
+  if(sc.desc && String(sc.desc).trim()) return sc.desc;
+  var best = null, worst = null;
+  (subj.tps||[]).forEach(function(tp){
+    var v = num(sc.tp[tp.id]); if(v==null) return;
+    if(!best || v > best.v) best = { tp:tp, v:v };
+    if(!worst || v < worst.v) worst = { tp:tp, v:v };
+  });
+  if(!best) return '';
+  var first = callName(st);
+  var hi = String(best.tp.text||''); hi = hi.charAt(0).toLowerCase() + hi.slice(1);
+  var txt = first + ' menunjukkan penguasaan yang sangat baik dalam ' + hi + '.';
+  if(worst && worst.tp.id !== best.tp.id && worst.v < DB.settings.kktp + 10){
+    var lo = String(worst.tp.text||''); lo = lo.charAt(0).toLowerCase() + lo.slice(1);
+    txt += ' Perlu bimbingan dan latihan lebih lanjut dalam ' + lo + '.';
+  } else if(worst && worst.tp.id !== best.tp.id){
+    txt += ' Kemampuan ini perlu dipertahankan dan terus dikembangkan pada semester berikutnya.';
+  }
+  return txt;
+}
+function smpAnalysis(rombel, subj){
+  var rows = rombel.students.map(function(st){ return { st:st, f:smpFinal(st, subj) }; })
+    .filter(function(r){ return r.f!=null; });
+  var vals = rows.map(function(r){ return r.f; });
+  var avg = vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+  var remedial = rows.filter(function(r){ return r.f < DB.settings.kktp; })
+    .sort(function(a,b){ return a.f-b.f; });
+  var tpStats = (subj.tps||[]).map(function(tp){
+    var vs = rombel.students.map(function(st){ return num(smpScore(st, subj).tp[tp.id]); }).filter(function(v){ return v!=null; });
+    return { tp:tp, avg: vs.length ? vs.reduce(function(a,b){return a+b;},0)/vs.length : null, n: vs.length };
+  }).filter(function(x){ return x.avg!=null; }).sort(function(a,b){ return a.avg-b.avg; });
+  return { n: rows.length, avg: avg,
+    max: vals.length ? Math.max.apply(null, vals) : null,
+    min: vals.length ? Math.min.apply(null, vals) : null,
+    below: remedial.length, remedial: remedial,
+    weakest: tpStats.length ? tpStats[0] : null };
+}
+function renderSmp(){
+  var wrap = document.getElementById('smpWrap'); if(!wrap) return;
+  ensureSmp();
+  var rombel = smpRombel(), subj = smpSubject(), taught = smpTaught();
+  var modeNote = DB.school.mode === 'smp'
+    ? '<div class="note-box mb"><b>Mode SMP Guru Mapel aktif.</b> <span class="small">Data SD Wali Kelas tetap tersimpan utuh dan tidak terhapus — pindah mode kapan saja di menu Sekolah.</span></div>'
+    : '<div class="note-box mb"><b>Anda sedang di Mode SD Wali Kelas.</b> <span class="small">Halaman ini untuk guru mapel SMP banyak rombel. Aktifkan Mode SMP di menu Sekolah bila ingin memakainya sebagai mode utama; data SD tidak terhapus.</span></div>';
+  var rombelOpts = DB.smp.rombels.map(function(r){
+    return '<option value="' + r.id + '"' + (rombel && r.id===rombel.id ? ' selected' : '') + '>Rombel ' + esc(r.name) + ' (' + r.students.length + ' siswa)</option>';
+  }).join('');
+  var subjChecks = DB.smp.subjects.map(function(s){
+    return '<label class="chip" style="cursor:pointer;gap:7px"><input type="checkbox" data-smp-taught="' + s.id + '"' + (s.active?' checked':'') + ' style="width:auto;min-height:0" />' + esc(s.name) + '</label>';
+  }).join(' ');
+  var subjOpts = taught.map(function(s){
+    return '<option value="' + s.id + '"' + (subj && s.id===subj.id ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+  }).join('');
+  var head = modeNote +
+    '<div class="card mb"><h3 style="margin-bottom:8px">Rombel &amp; Mapel yang Diampu</h3>' +
+    '<div class="grid g2">' +
+    '<div class="field"><label>Rombel aktif</label><select id="smpRombelSel">' + (rombelOpts || '<option value="">— belum ada rombel —</option>') + '</select></div>' +
+    '<div class="field"><label>Tambah rombel baru (mis. 7A, 7B, 8A)</label><div style="display:flex;gap:8px"><input id="smpNewRombel" placeholder="7A" style="flex:1" /><button class="btn btn-teal" id="smpAddRombel" type="button">Tambah</button></div></div>' +
+    '</div>' +
+    '<div class="field mt"><label>Mapel yang Anda ampu (Fase D — contoh awal, sesuaikan ATP sekolah)</label><div style="display:flex;gap:8px;flex-wrap:wrap">' + subjChecks + '</div></div>' +
+    '<div class="grid g2 mt"><div class="field"><label>Mapel untuk grid nilai &amp; analisis</label><select id="smpSubjectSel">' + (subjOpts || '<option value="">— centang mapel dulu —</option>') + '</select></div>' +
+    '<div class="field"><label>&nbsp;</label><div class="row-btns">' +
+    (rombel ? '<button class="btn btn-amber" id="smpExport" type="button">Ekspor e-Rapor Rombel ' + esc(rombel.name) + '</button><button class="btn btn-ghost" id="smpDelRombel" type="button">Hapus Rombel</button>' : '') +
+    '</div></div></div></div>';
+  if(!rombel){
+    wrap.innerHTML = head + '<div class="card"><p class="muted">Belum ada rombel. Tambahkan rombel pertama Anda di atas, misalnya <b>7A</b>, lalu tempel daftar siswanya.</p></div>';
+    bindSmpHead(); return;
+  }
+  if(!subj || !taught.length){
+    wrap.innerHTML = head + '<div class="card"><p class="muted">Centang dulu mapel yang Anda ampu di atas.</p></div>';
+    bindSmpHead(); return;
+  }
+  var tpText = (subj.tps||[]).map(function(tp){ return tp.text; }).join('\n');
+  var gridHead = '<tr><th style="min-width:170px">Nama Siswa</th><th style="min-width:110px">NISN</th>' +
+    (subj.tps||[]).map(function(tp, i){ return '<th style="text-align:center" title="' + esc(tp.text) + '">TP ' + (i+1) + '</th>'; }).join('') +
+    '<th style="text-align:center">STS</th><th style="text-align:center">SAS</th><th style="text-align:center">Nilai Akhir</th><th style="min-width:230px">Deskripsi Capaian (otomatis, bisa disunting)</th><th></th></tr>';
+  var gridBody = rombel.students.map(function(st, idx){
+    var sc = smpScore(st, subj), f = smpFinal(st, subj);
+    return '<tr><td><b>' + (idx+1) + '. ' + esc(st.name) + '</b></td>' +
+      '<td><input data-smp-nisn="' + st.id + '" value="' + esc(st.nisn||'') + '" inputmode="numeric" placeholder="NISN" style="min-width:100px" /></td>' +
+      (subj.tps||[]).map(function(tp){
+        return '<td><input data-smp-tp="' + st.id + ':' + tp.id + '" type="number" min="0" max="100" value="' + esc(sc.tp[tp.id]==null?'':sc.tp[tp.id]) + '" style="width:64px;text-align:center" /></td>';
+      }).join('') +
+      '<td><input data-smp-sts="' + st.id + '" type="number" min="0" max="100" value="' + esc(sc.sts==null?'':sc.sts) + '" style="width:64px;text-align:center" /></td>' +
+      '<td><input data-smp-sas="' + st.id + '" type="number" min="0" max="100" value="' + esc(sc.sas==null?'':sc.sas) + '" style="width:64px;text-align:center" /></td>' +
+      '<td class="num-cell" id="smpFinal-' + st.id + '" style="' + (f!=null && f<DB.settings.kktp ? 'color:var(--red)' : '') + '">' + fmt(f) + '</td>' +
+      '<td><textarea data-smp-desc="' + st.id + '" rows="2" placeholder="' + esc(smpDesc(st, subj)) + '" style="min-width:220px">' + esc(sc.desc||'') + '</textarea></td>' +
+      '<td><button class="btn btn-ghost btn-sm" data-smp-del-student="' + st.id + '" type="button">Hapus</button></td></tr>';
+  }).join('');
+  var an = smpAnalysis(rombel, subj);
+  var analysis = '<div class="card mb"><h3 style="margin-bottom:8px">Analisis Rombel ' + esc(rombel.name) + ' — ' + esc(subj.name) + '</h3>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<span class="chip">Sudah dinilai: ' + an.n + ' siswa</span>' +
+    '<span class="chip">Rata-rata: ' + fmt(an.avg) + '</span>' +
+    '<span class="chip">Tertinggi: ' + fmt(an.max) + '</span>' +
+    '<span class="chip">Terendah: ' + fmt(an.min) + '</span>' +
+    '<span class="chip' + (an.below ? ' red' : '') + '">Di bawah KKTP ' + DB.settings.kktp + ': ' + an.below + ' siswa</span></div>' +
+    (an.weakest ? '<p class="small mt"><b>TP terlemah:</b> ' + esc(an.weakest.tp.code) + ' — ' + esc(an.weakest.tp.text) + ' (rata-rata ' + fmt(an.weakest.avg) + ' dari ' + an.weakest.n + ' siswa). Pertimbangkan penguatan/remedial klasikal untuk TP ini.</p>' : '') +
+    (an.remedial.length ? '<p class="small mt"><b>Daftar remedial:</b> ' + an.remedial.map(function(r){ return esc(r.st.name) + ' (' + fmt(r.f) + ')'; }).join(' · ') + '</p>'
+      : (an.n ? '<p class="small mt">Tidak ada siswa di bawah KKTP pada mapel ini. 🎉</p>' : '<p class="small mt muted">Isi nilai dulu, analisis muncul otomatis.</p>')) +
+    '</div>';
+  var legerHead = '<tr><th>Nama Siswa</th><th>NISN</th>' + taught.map(function(s){ return '<th style="text-align:center">' + esc(s.name) + '</th>'; }).join('') + '<th style="text-align:center">Rata-rata</th></tr>';
+  var legerBody = rombel.students.map(function(st){
+    var finals = taught.map(function(s){ return smpFinal(st, s); });
+    var vals = finals.filter(function(v){ return v!=null; });
+    var avg = vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+    return '<tr><td><b>' + esc(st.name) + '</b></td><td>' + esc(st.nisn||'–') + '</td>' +
+      finals.map(function(v){ return '<td class="num-cell" style="' + (v!=null && v<DB.settings.kktp ? 'color:var(--red);font-weight:800' : '') + '">' + fmt(v) + '</td>'; }).join('') +
+      '<td class="num-cell">' + fmt(avg) + '</td></tr>';
+  }).join('');
+  wrap.innerHTML = head + analysis +
+    '<div class="card mb"><h3 style="margin-bottom:6px">Siswa Rombel ' + esc(rombel.name) + ' (' + rombel.students.length + ' siswa)</h3>' +
+    '<p class="small muted mb">Tempel daftar siswa, satu nama per baris. Boleh sekalian NISN: <span class="kbd">Nama Siswa, 0123456789</span>. <b>NIK tidak pernah diminta</b> — jangan tempel NIK anak.</p>' +
+    '<textarea id="smpBulkStudents" rows="4" placeholder="Andi Pratama, 0123456789&#10;Bunga Lestari, 0123456790"></textarea>' +
+    '<div class="row-btns mt"><button class="btn btn-teal" id="smpAddStudents" type="button">Tambah Siswa ke Rombel ' + esc(rombel.name) + '</button></div></div>' +
+    '<div class="card mb"><h3 style="margin-bottom:6px">Tujuan Pembelajaran — ' + esc(subj.name) + ' (Fase D)</h3>' +
+    '<p class="small muted mb">Contoh awal, <b>bukan dokumen resmi</b> — sesuaikan dengan ATP sekolah Anda. Satu TP per baris; urutan baris menjaga nilai TP yang sudah terisi.</p>' +
+    '<textarea id="smpTpText" rows="' + Math.max(3,(subj.tps||[]).length) + '">' + esc(tpText) + '</textarea>' +
+    '<div class="row-btns mt"><button class="btn btn-ghost" id="smpSaveTp" type="button">Simpan TP</button></div></div>' +
+    '<div class="card mb"><h3 style="margin-bottom:6px">Grid Nilai Cepat — Rombel ' + esc(rombel.name) + ' · ' + esc(subj.name) + '</h3>' +
+    '<p class="small muted mb">Isi nilai TP, STS, dan SAS (0–100). Nilai akhir dihitung dari bobot Pengaturan (TP : STS : SAS = ' + DB.settings.wSLM + ' : ' + DB.settings.wSTS + ' : ' + DB.settings.wSAS + '). Di HP, geser tabel ke samping. Semua tersimpan otomatis di perangkat ini.</p>' +
+    (rombel.students.length
+      ? '<div class="smp-scroll"><table class="tbl smp-grid"><thead>' + gridHead + '</thead><tbody>' + gridBody + '</tbody></table></div>'
+      : '<p class="muted">Belum ada siswa di rombel ini. Tempel daftarnya pada kartu di atas.</p>') +
+    '</div>' +
+    '<div class="card"><h3 style="margin-bottom:6px">Leger Rombel ' + esc(rombel.name) + '</h3>' +
+    '<p class="small muted mb">Nilai akhir mapel yang Anda ampu. Angka merah = di bawah KKTP ' + DB.settings.kktp + '.</p>' +
+    (rombel.students.length
+      ? '<div class="smp-scroll"><table class="tbl smp-grid"><thead>' + legerHead + '</thead><tbody>' + legerBody + '</tbody></table></div>'
+      : '<p class="muted">Belum ada siswa.</p>') +
+    '</div>';
+  bindSmpHead(); bindSmpBody(rombel, subj);
+}
+function bindSmpHead(){
+  var sel = document.getElementById('smpRombelSel');
+  if(sel) sel.addEventListener('change', function(){ DB.smp.activeRombelId = sel.value; save(); renderSmp(); });
+  var add = document.getElementById('smpAddRombel');
+  if(add) add.addEventListener('click', function(){
+    var inp = document.getElementById('smpNewRombel');
+    var name = String(inp.value||'').trim().toUpperCase();
+    if(!name){ toast('Tulis nama rombel dulu, misalnya 7A.'); return; }
+    if(DB.smp.rombels.some(function(r){ return r.name.toUpperCase()===name; })){ toast('Rombel ' + name + ' sudah ada.'); return; }
+    var r = { id: uid(), name:name, students:[] };
+    DB.smp.rombels.push(r); DB.smp.activeRombelId = r.id; DB.sample = false; save(); renderSmp();
+    toast('Rombel ' + name + ' dibuat ✓ Tempel daftar siswanya di bawah.');
+  });
+  document.querySelectorAll('[data-smp-taught]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var s = DB.smp.subjects.find(function(x){ return x.id===cb.getAttribute('data-smp-taught'); });
+      if(s){ s.active = cb.checked; if(s.active) DB.smp.activeSubjectId = s.id; save(); renderSmp(); }
+    });
+  });
+  var ss = document.getElementById('smpSubjectSel');
+  if(ss) ss.addEventListener('change', function(){ DB.smp.activeSubjectId = ss.value; save(); renderSmp(); });
+  var ex = document.getElementById('smpExport');
+  if(ex) ex.addEventListener('click', function(){ rsExportERaporSmp(smpRombel()); });
+  var del = document.getElementById('smpDelRombel');
+  if(del) del.addEventListener('click', function(){
+    var r = smpRombel(); if(!r) return;
+    confirmDo('Hapus rombel ' + r.name + '?', 'Seluruh siswa dan nilai rombel ini ikut terhapus. Data SD dan rombel lain tidak terpengaruh.', function(){
+      DB.smp.rombels = DB.smp.rombels.filter(function(x){ return x.id!==r.id; });
+      DB.smp.activeRombelId = DB.smp.rombels.length ? DB.smp.rombels[0].id : '';
+      save(); renderSmp(); toast('Rombel ' + r.name + ' dihapus.');
+    });
+  });
+}
+function bindSmpBody(rombel, subj){
+  var addSt = document.getElementById('smpAddStudents');
+  if(addSt) addSt.addEventListener('click', function(){
+    var lines = document.getElementById('smpBulkStudents').value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+    if(!lines.length){ toast('Tempel dulu nama-namanya ya.'); return; }
+    var added = 0, nikDitolak = 0;
+    lines.forEach(function(line){
+      var parts = line.split(/[;,\t]/).map(function(x){ return x.trim(); });
+      var name = parts[0]; if(!name) return;
+      var nisn = '';
+      if(parts[1]){
+        var digits = parts[1].replace(/[^0-9]/g,'');
+        if(digits.length > 10){ nikDitolak++; }
+        else nisn = digits;
+      }
+      rombel.students.push(smpBlankStudent(name, nisn)); added++;
+    });
+    DB.sample = false; save(); renderSmp();
+    toast(added + ' siswa ditambahkan ke rombel ' + rombel.name + ' ✓' + (nikDitolak ? ' ' + nikDitolak + ' nomor terlalu panjang ditolak (jangan tempel NIK anak).' : ''));
+  });
+  var saveTp = document.getElementById('smpSaveTp');
+  if(saveTp) saveTp.addEventListener('click', function(){
+    var lines = document.getElementById('smpTpText').value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+    if(!lines.length){ toast('TP tidak boleh kosong.'); return; }
+    var old = subj.tps || [];
+    subj.tps = lines.map(function(tx, i){ return { id: old[i] ? old[i].id : uid(), code:'TP '+(i+1), text:tx }; });
+    save(); renderSmp(); toast('TP ' + subj.name + ' tersimpan ✓');
+  });
+  function findStudent(id){ return rombel.students.find(function(x){ return x.id===id; }); }
+  function refreshFinal(st){
+    var el = document.getElementById('smpFinal-' + st.id); if(!el) return;
+    var f = smpFinal(st, subj); el.textContent = fmt(f);
+    el.style.color = (f!=null && f<DB.settings.kktp) ? 'var(--red)' : '';
+  }
+  document.querySelectorAll('[data-smp-tp]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var p = inp.getAttribute('data-smp-tp').split(':'); var st = findStudent(p[0]); if(!st) return;
+      var sc = smpEnsureScore(st, subj);
+      sc.tp[p[1]] = inp.value === '' ? '' : Math.max(0, Math.min(100, num(inp.value)||0));
+      save(true); refreshFinal(st);
+    });
+    inp.addEventListener('change', function(){ renderSmp(); });
+  });
+  [['data-smp-sts','sts'],['data-smp-sas','sas']].forEach(function(pair){
+    document.querySelectorAll('[' + pair[0] + ']').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var st = findStudent(inp.getAttribute(pair[0])); if(!st) return;
+        var sc = smpEnsureScore(st, subj);
+        sc[pair[1]] = inp.value === '' ? '' : Math.max(0, Math.min(100, num(inp.value)||0));
+        save(true); refreshFinal(st);
+      });
+      inp.addEventListener('change', function(){ renderSmp(); });
+    });
+  });
+  document.querySelectorAll('[data-smp-nisn]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var st = findStudent(inp.getAttribute('data-smp-nisn')); if(!st) return;
+      var digits = String(inp.value||'').replace(/[^0-9]/g,'');
+      if(digits.length > 10){ toast('Nomor itu terlalu panjang untuk NISN — NIK anak tidak pernah diminta di sini.'); inp.value = st.nisn||''; return; }
+      st.nisn = digits; save(); toast('NISN tersimpan ✓');
+    });
+  });
+  document.querySelectorAll('[data-smp-desc]').forEach(function(ta){
+    ta.addEventListener('change', function(){
+      var st = findStudent(ta.getAttribute('data-smp-desc')); if(!st) return;
+      smpEnsureScore(st, subj).desc = ta.value; save(); toast('Deskripsi tersimpan ✓');
+    });
+  });
+  document.querySelectorAll('[data-smp-del-student]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var st = findStudent(b.getAttribute('data-smp-del-student')); if(!st) return;
+      confirmDo('Hapus siswa “' + st.name + '” dari rombel ' + rombel.name + '?', 'Nilai siswa ini pada semua mapel ikut terhapus.', function(){
+        rombel.students = rombel.students.filter(function(x){ return x.id!==st.id; });
+        save(); renderSmp(); toast('Siswa dihapus dari rombel.');
+      });
+    });
+  });
+}
+function rsExportERaporSmp(rombel){
+  if(!rombel){ toast('Pilih rombel dulu.'); return; }
+  if(!rombel.students.length){ toast('Rombel ' + rombel.name + ' belum ada siswanya.'); return; }
+  var taught = smpTaught();
+  if(!taught.length){ toast('Centang dulu mapel yang Anda ampu.'); return; }
+  var sheets = rsBuildSheets([{ rombel: rombel.name, students: rombel.students, subjects: taught,
+    finalFn: function(st,s){ return smpFinal(st,s); },
+    descFn: function(st,s){ return smpDesc(st,s); } }]);
+  rsDownloadSheets(sheets, 'Paket_Ekspor_eRapor_SMP_Rombel_' + rombel.name.replace(/[^\w\-]/g,'') + '_Semester_' + DB.school.semester);
+}
+
+/* ---------- Templat WA Orang Tua ---------- */
+var WA_TEMPLATES = [
+  { id:'pengumuman', title:'Pengumuman Kelas', body:'Assalamu\u2019alaikum warahmatullahi wabarakatuh. Selamat {salam}, Bapak/Ibu orang tua/wali siswa kelas {kelas}. Kami sampaikan pengumuman: {isi}. Mohon perhatian dan kerja samanya. Terima kasih. — {guru}, wali kelas {kelas}' },
+  { id:'tugas', title:'Pengingat Tugas / Bawaan', body:'Assalamu\u2019alaikum, selamat {salam} Bapak/Ibu. Mengingatkan, Ananda {anak} kelas {kelas} besok ({tanggal}) membawa/mengerjakan: {isi}. Mohon dibantu mengingatkan di rumah. Terima kasih atas kerja samanya. — {guru}' },
+  { id:'izin', title:'Balasan Izin Tidak Masuk', body:'Wa\u2019alaikumussalam warahmatullahi wabarakatuh. Terima kasih atas informasinya, Bapak/Ibu. Izin Ananda {anak} kelas {kelas} pada {tanggal} kami catat. Semoga Ananda segera sehat dan dapat kembali belajar bersama teman-temannya. — {guru}' },
+  { id:'undangan', title:'Undangan Pertemuan', body:'Assalamu\u2019alaikum warahmatullahi wabarakatuh. Dengan hormat, kami mengundang Bapak/Ibu orang tua/wali siswa kelas {kelas} untuk hadir pada {tanggal} bertempat di {isi}. Kehadiran Bapak/Ibu sangat kami harapkan demi kemajuan belajar Ananda. Terima kasih. — {guru}, wali kelas {kelas}' },
+  { id:'rapor', title:'Info Pembagian Rapor', body:'Assalamu\u2019alaikum warahmatullahi wabarakatuh. Bapak/Ibu orang tua/wali siswa kelas {kelas}, rapor semester ini dibagikan pada {tanggal} di ruang kelas {kelas}. Mohon Bapak/Ibu hadir sendiri untuk menerima dan berdiskusi tentang perkembangan Ananda {anak}. Terima kasih. — {guru}' },
+  { id:'sakit', title:'Anak Sakit di Sekolah', body:'Assalamu\u2019alaikum, selamat {salam} Bapak/Ibu. Kami sampaikan Ananda {anak} kelas {kelas} hari ini kurang sehat di sekolah ({isi}). Mohon Bapak/Ibu berkenan menjemput Ananda di sekolah. Semoga Ananda lekas sehat. — {guru}' },
+  { id:'apresiasi', title:'Apresiasi Prestasi', body:'Assalamu\u2019alaikum warahmatullahi wabarakatuh. Kabar gembira, Bapak/Ibu: Ananda {anak} kelas {kelas} meraih {isi}. Terima kasih atas dukungan Bapak/Ibu di rumah. Semoga Ananda terus semangat dan rendah hati. — {guru}' },
+  { id:'admin', title:'Pengingat Administrasi', body:'Assalamu\u2019alaikum, selamat {salam} Bapak/Ibu orang tua/wali siswa kelas {kelas}. Mengingatkan kelengkapan administrasi Ananda {anak}: {isi}, paling lambat {tanggal}. Bila ada kendala, silakan hubungi kami. Terima kasih. — {guru}' }
+];
+function waSalam(){
+  var h = new Date().getHours();
+  return h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 19 ? 'sore' : 'malam';
+}
+function waFill(tpl){
+  var anak = (document.getElementById('waAnak')||{}).value || '';
+  var kelas = (document.getElementById('waKelas')||{}).value || DB.school.className || '';
+  var tanggal = (document.getElementById('waTanggal')||{}).value || '';
+  var isiEl = document.getElementById('waIsi-' + tpl.id);
+  var isi = isiEl ? isiEl.value : '';
+  return tpl.body
+    .split('{anak}').join(anak.trim() || '[nama anak]')
+    .split('{kelas}').join(kelas.trim() || '[kelas]')
+    .split('{tanggal}').join(tanggal.trim() || '[tanggal]')
+    .split('{isi}').join(isi.trim() || '[isi pesan]')
+    .split('{guru}').join(DB.school.teacher || '[nama guru]')
+    .split('{salam}').join(waSalam());
+}
+function renderWa(){
+  var wrap = document.getElementById('waWrap'); if(!wrap) return;
+  var jam = new Date().getHours();
+  var jamNote = (jam >= 21 || jam < 5)
+    ? '<div class="note-box mb" style="border-color:var(--amber)"><b>Sudah malam.</b> <span class="small">Demi kenyamanan orang tua, kirim pesan besok pagi pada jam wajar (sekitar 06.00–20.00), kecuali keadaan darurat seperti anak sakit.</span></div>'
+    : '<div class="note-box mb"><b>Jam wajar berkirim pesan:</b> <span class="small">sekitar 06.00–20.00. Hindari mengirim pengumuman larut malam agar tidak mengganggu istirahat orang tua.</span></div>';
+  wrap.innerHTML = jamNote +
+    '<div class="card mb"><h3 style="margin-bottom:8px">Isian Sekali untuk Semua Templat</h3>' +
+    '<div class="grid g2">' +
+    '<div class="field"><label>Nama anak</label><input id="waAnak" placeholder="mis. Andini" /></div>' +
+    '<div class="field"><label>Kelas</label><input id="waKelas" value="' + esc(DB.school.className||'') + '" /></div>' +
+    '<div class="field"><label>Tanggal / waktu</label><input id="waTanggal" placeholder="mis. Senin, 22 Desember 2025 pukul 08.00" /></div>' +
+    '</div><p class="small muted mt">Isian hanya dipakai untuk mengisi templat di layar ini — <b>tidak disimpan</b>, dan nomor WA orang tua tidak pernah diminta. Tombol Salin hanya menyalin teks; Anda sendiri yang menempel dan mengirimnya di WhatsApp.</p></div>' +
+    '<div class="grid g2">' + WA_TEMPLATES.map(function(t){
+      return '<div class="card"><h3 style="margin-bottom:8px">' + esc(t.title) + '</h3>' +
+        '<div class="field"><label>Isi khusus pesan ini</label><input id="waIsi-' + t.id + '" placeholder="tulis inti pesannya…" /></div>' +
+        '<textarea id="waOut-' + t.id + '" rows="5" readonly style="margin-top:8px"></textarea>' +
+        '<div class="row-btns mt"><button class="btn btn-teal" data-wa-copy="' + t.id + '" type="button">Salin Teks</button></div></div>';
+    }).join('') + '</div>';
+  function refresh(){
+    WA_TEMPLATES.forEach(function(t){
+      var out = document.getElementById('waOut-' + t.id);
+      if(out) out.value = waFill(t);
+    });
+  }
+  ['waAnak','waKelas','waTanggal'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.addEventListener('input', refresh);
+  });
+  WA_TEMPLATES.forEach(function(t){
+    var el = document.getElementById('waIsi-' + t.id);
+    if(el) el.addEventListener('input', refresh);
+  });
+  document.querySelectorAll('[data-wa-copy]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var out = document.getElementById('waOut-' + b.getAttribute('data-wa-copy'));
+      if(!out) return;
+      function done(){ toast('Teks templat tersalin ✓ Tempel di WhatsApp untuk mengirimnya.'); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(out.value).then(done, function(){ out.select(); document.execCommand('copy'); done(); });
+      } else { out.select(); document.execCommand('copy'); done(); }
+    });
+  });
+  refresh();
+}
+
+/* ---------- Bank Perangkat Siap Cetak ---------- */
+function bankLines(n){ var s=''; for(var i=0;i<n;i++) s += '<div style="border-bottom:1px dotted #888;height:26px"></div>'; return s; }
+function bankHead(title, sub, noStudent){
+  return '<div class="kop"><div class="sch">' + esc(DB.school.name||'Sekolah') + '</div>' +
+    '<div class="addr">' + esc([DB.school.address, DB.school.city].filter(Boolean).join(', ')) + '</div></div>' +
+    '<div class="sheet-title">' + esc(title) + '</div>' +
+    '<div class="sheet-sub">' + esc(sub) + '</div>' +
+    (noStudent ? '' : '<table class="idt"><tr><td style="width:90px">Nama</td><td style="width:12px">:</td><td>........................................</td>' +
+    '<td style="width:80px">Kelas</td><td style="width:12px">:</td><td>' + esc(DB.school.className||'........') + '</td>' +
+    '<td style="width:90px">Tanggal</td><td style="width:12px">:</td><td>........................</td></tr></table>');
+}
+var BANK_ITEMS = [
+  { id:'lkpd-lit-a', title:'LKPD Literasi Fase A (Kelas 1–2)', desc:'Membaca kata dan kalimat sederhana, menulis nama benda.', html:function(){
+    return bankHead('LKPD Literasi — Fase A','Membaca dan menulis kata sederhana') +
+    '<p><b>Petunjuk:</b> Bacalah kata-kata berikut dengan suara nyaring, lalu salinlah dengan rapi.</p>' +
+    '<table class="pt" style="margin:8px 0"><tr><th>Kata</th><th>Salinlah di sini</th></tr>' +
+    ['buku','pensil','sekolah','teman','guru','bunga'].map(function(w){ return '<tr><td style="font-size:15px">' + w + '</td><td style="height:30px"></td></tr>'; }).join('') + '</table>' +
+    '<p><b>Lengkapi kalimat:</b> Saya pergi ke ............ untuk belajar. Guru saya bernama ............ . Teman sebangku saya bernama ............ .</p>' +
+    '<p style="margin-top:8px"><b>Tuliskan 3 benda yang kamu lihat di kelas:</b></p>' + bankLines(3);
+  }},
+  { id:'lkpd-lit-b', title:'LKPD Literasi Fase B (Kelas 3–4)', desc:'Memahami isi bacaan pendek dan menulis ringkasan.', html:function(){
+    return bankHead('LKPD Literasi — Fase B','Memahami isi bacaan') +
+    '<p style="text-align:justify"><b>Bacaan:</b> Pagi itu, Sinta membantu ibu menyiram tanaman di halaman. Ia melihat daun cabai menguning. Sinta bertanya kepada ibu, lalu ibu menjelaskan bahwa tanaman perlu air dan sinar matahari yang cukup. Sinta berjanji menyiram tanaman setiap pagi sebelum berangkat sekolah.</p>' +
+    '<p style="margin-top:10px"><b>Jawablah pertanyaan berikut.</b></p>' +
+    '<p>1. Apa yang dilakukan Sinta pada pagi itu?</p>' + bankLines(2) +
+    '<p>2. Mengapa daun cabai menguning menurut ibu?</p>' + bankLines(2) +
+    '<p>3. Apa janji Sinta? Tuliskan dengan kalimatmu sendiri.</p>' + bankLines(2) +
+    '<p>4. Tuliskan ringkasan bacaan dalam 2–3 kalimat.</p>' + bankLines(3);
+  }},
+  { id:'lkpd-lit-c', title:'LKPD Literasi Fase C (Kelas 5–6)', desc:'Menemukan ide pokok, menyimpulkan, dan menulis pendapat.', html:function(){
+    return bankHead('LKPD Literasi — Fase C','Ide pokok dan kesimpulan') +
+    '<p style="text-align:justify"><b>Bacaan:</b> Perpustakaan sekolah adalah tempat yang tenang untuk membaca dan belajar. Di sana, siswa dapat meminjam buku cerita, ensiklopedia, dan majalah anak. Membaca setiap hari menambah kosakata dan melatih kemampuan berpikir. Karena itu, sekolah mengajak semua siswa membaca lima belas menit sebelum pelajaran dimulai.</p>' +
+    '<p style="margin-top:10px"><b>Kerjakan dengan cermat.</b></p>' +
+    '<p>1. Tuliskan ide pokok bacaan di atas.</p>' + bankLines(2) +
+    '<p>2. Sebutkan dua manfaat membaca menurut bacaan.</p>' + bankLines(2) +
+    '<p>3. Tuliskan kesimpulan bacaan dengan bahasamu sendiri.</p>' + bankLines(3) +
+    '<p>4. Setujukah kamu dengan ajakan membaca lima belas menit? Jelaskan alasanmu.</p>' + bankLines(3);
+  }},
+  { id:'lkpd-num-a', title:'LKPD Numerasi Fase A (Kelas 1–2)', desc:'Bilangan sampai 100, penjumlahan dan pengurangan sederhana.', html:function(){
+    return bankHead('LKPD Numerasi — Fase A','Bilangan dan operasi hitung sederhana') +
+    '<p><b>Hitunglah dengan cermat.</b></p>' +
+    '<table class="pt" style="margin:8px 0">' +
+    [['7 + 5 = ....','12 − 4 = ....'],['9 + 6 = ....','15 − 7 = ....'],['23 + 14 = ....','38 − 15 = ....'],['45 + 20 = ....','60 − 25 = ....']]
+    .map(function(r){ return '<tr><td style="font-size:15px;height:34px">' + r[0] + '</td><td style="font-size:15px">' + r[1] + '</td></tr>'; }).join('') + '</table>' +
+    '<p><b>Soal cerita:</b> Di kelas ada 18 siswa laki-laki dan 14 siswa perempuan. Berapa jumlah semua siswa di kelas?</p>' + bankLines(3) +
+    '<p><b>Urutkan bilangan dari yang terkecil:</b> 47, 29, 65, 38, 52 → ........................................</p>';
+  }},
+  { id:'lkpd-num-b', title:'LKPD Numerasi Fase B (Kelas 3–4)', desc:'Perkalian, pembagian, dan pecahan sederhana.', html:function(){
+    return bankHead('LKPD Numerasi — Fase B','Perkalian, pembagian, dan pecahan') +
+    '<p><b>Hitunglah.</b></p>' +
+    '<table class="pt" style="margin:8px 0">' +
+    [['8 × 7 = ....','56 : 8 = ....'],['15 × 6 = ....','96 : 6 = ....'],['124 × 3 = ....','245 : 5 = ....'],['1/2 + 1/4 = ....','3/4 − 1/4 = ....']]
+    .map(function(r){ return '<tr><td style="font-size:15px;height:34px">' + r[0] + '</td><td style="font-size:15px">' + r[1] + '</td></tr>'; }).join('') + '</table>' +
+    '<p><b>Soal cerita:</b> Ibu guru membagikan 72 pensil sama rata kepada 8 kelompok. Berapa pensil yang diterima setiap kelompok?</p>' + bankLines(3) +
+    '<p><b>Soal cerita:</b> Sebuah persegi panjang panjangnya 12 cm dan lebarnya 7 cm. Hitunglah keliling dan luasnya.</p>' + bankLines(3);
+  }},
+  { id:'lkpd-num-c', title:'LKPD Numerasi Fase C (Kelas 5–6)', desc:'Pecahan, persen, bangun ruang, dan data.', html:function(){
+    return bankHead('LKPD Numerasi — Fase C','Pecahan, persen, dan data') +
+    '<p><b>Hitunglah dengan langkah yang jelas.</b></p>' +
+    '<p>1. 2/3 + 3/4 = ............</p>' + bankLines(2) +
+    '<p>2. 25% dari 240 adalah ............</p>' + bankLines(2) +
+    '<p>3. Volume balok berukuran 10 cm × 6 cm × 4 cm adalah ............ cm³.</p>' + bankLines(2) +
+    '<p>4. Nilai ulangan lima siswa: 70, 80, 90, 80, 100. Hitunglah rata-rata dan nilai tengahnya (median).</p>' + bankLines(3) +
+    '<p>5. Harga sebuah buku Rp20.000,00 mendapat diskon 15%. Berapa harga yang harus dibayar?</p>' + bankLines(3);
+  }},
+  { id:'bahasa-bugis', title:'Lembar Bahasa Daerah Bugis (Contoh Awal)', desc:'Contoh awal bukan resmi — sesuaikan ATP dan dialek setempat.', html:function(){
+    return bankHead('Bahasa Daerah Bugis','Contoh awal — bukan dokumen resmi, sesuaikan dengan ATP dan dialek setempat') +
+    '<p style="margin-top:8px"><b>Dengarkan guru membacakan, lalu tirukan dan salin kata sapaan berikut.</b></p>' +
+    '<table class="pt" style="margin:8px 0"><tr><th>Sapaan</th><th>Artinya</th><th>Salinlah</th></tr>' +
+    [['Aga kareba?','Apa kabar?'],['Madeceng','Baik'],['Tarima kasi','Terima kasih'],['Salamakki','Semoga selamat']]
+    .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td style="height:30px"></td></tr>'; }).join('') + '</table>' +
+    '<p><b>Tuliskan sapaan untuk gurumu pada pagi hari.</b></p>' + bankLines(3) +
+    '<p><b>Ceritakan kegiatanmu di rumah dengan 3 kalimat sederhana</b> (boleh campuran Bahasa Bugis dan Indonesia).</p>' + bankLines(4);
+  }},
+  { id:'bahasa-makassar', title:'Lembar Bahasa Daerah Makassar (Contoh Awal)', desc:'Contoh awal bukan resmi — sesuaikan ATP dan dialek setempat.', html:function(){
+    return bankHead('Bahasa Daerah Makassar','Contoh awal — bukan dokumen resmi, sesuaikan dengan ATP dan dialek setempat') +
+    '<p style="margin-top:8px"><b>Dengarkan guru membacakan, lalu tirukan dan salin kata sapaan berikut.</b></p>' +
+    '<table class="pt" style="margin:8px 0"><tr><th>Sapaan</th><th>Artinya</th><th>Salinlah</th></tr>' +
+    [['Apa kareba?','Apa kabar?'],['Baji-baji ji','Baik-baik saja'],['Tarima kasi','Terima kasih'],['Salamakki','Semoga selamat']]
+    .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td style="height:30px"></td></tr>'; }).join('') + '</table>' +
+    '<p><b>Tuliskan sapaan untuk gurumu pada pagi hari.</b></p>' + bankLines(3) +
+    '<p><b>Ceritakan kegiatanmu di rumah dengan 3 kalimat sederhana</b> (boleh campuran Bahasa Makassar dan Indonesia).</p>' + bankLines(4);
+  }},
+  { id:'jurnal-harian', title:'Format Jurnal Harian Guru', desc:'Catatan pembelajaran harian satu minggu, siap cetak.', html:function(){
+    var rows = '';
+    for(var i=0;i<6;i++) rows += '<tr><td style="height:64px"></td><td></td><td></td><td></td><td></td></tr>';
+    return bankHead('Jurnal Harian Guru','Kelas ' + (DB.school.className||'') + ' · Semester ' + DB.school.semester + ' · ' + (DB.school.year||''), true) +
+    '<table class="pt"><tr><th style="width:15%">Hari / Tanggal</th><th style="width:20%">Mapel &amp; Materi</th><th style="width:30%">Kegiatan Pembelajaran</th><th style="width:20%">Hasil / Temuan</th><th style="width:15%">Tindak Lanjut</th></tr>' + rows + '</table>' +
+    '<p style="margin-top:10px">Mengetahui, Kepala Sekolah &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Guru Kelas,</p>' +
+    '<div style="height:56px"></div><p>( ' + esc(DB.school.principal||'........................') + ' ) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ( ' + esc(DB.school.teacher||'........................') + ' )</p>';
+  }},
+  { id:'catatan-anekdot', title:'Format Catatan Anekdot', desc:'Observasi perilaku dan perkembangan siswa.', html:function(){
+    var rows = '';
+    for(var i=0;i<5;i++) rows += '<tr><td style="height:76px"></td><td></td><td></td><td></td></tr>';
+    return bankHead('Catatan Anekdot Siswa','Observasi perilaku dan perkembangan', true) +
+    '<table class="pt"><tr><th style="width:16%">Tanggal</th><th style="width:20%">Nama Siswa</th><th style="width:42%">Peristiwa yang Diamati</th><th style="width:22%">Tindak Lanjut</th></tr>' + rows + '</table>';
+  }},
+  { id:'remedial', title:'Format Program Remedial', desc:'Daftar siswa remedial, materi, jadwal, dan hasil.', html:function(){
+    var rows = '';
+    for(var i=0;i<10;i++) rows += '<tr><td style="height:34px;text-align:center">' + (i+1) + '</td><td></td><td></td><td></td><td></td><td></td></tr>';
+    return bankHead('Program Remedial','Kelas ' + (DB.school.className||'') + ' · Semester ' + DB.school.semester + ' · ' + (DB.school.year||''), true) +
+    '<table class="idt"><tr><td style="width:150px">Mata Pelajaran</td><td style="width:12px">:</td><td>........................................</td>' +
+    '<td style="width:80px">KKTP</td><td style="width:12px">:</td><td>' + esc(DB.settings.kktp) + '</td></tr></table>' +
+    '<table class="pt"><tr><th style="width:6%">No</th><th style="width:26%">Nama Siswa</th><th style="width:14%">Nilai Awal</th><th style="width:26%">Materi / TP yang Diremedial</th><th style="width:14%">Jadwal</th><th style="width:14%">Nilai Akhir</th></tr>' + rows + '</table>';
+  }}
+];
+function renderBank(){
+  var wrap = document.getElementById('bankWrap'); if(!wrap) return;
+  wrap.innerHTML = '<div class="note-box mb"><b>Contoh awal, sesuaikan ATP.</b> <span class="small">Semua perangkat di sini ditulis generik untuk Kurikulum Merdeka dan <b>bukan dokumen resmi</b> Kemendikdasmen. Periksa dan sesuaikan dengan ATP, CP, dan dialek setempat sebelum dibagikan. Cetak A4 hemat tinta: hitam-putih, tanpa latar berwarna.</span></div>' +
+    '<div class="grid g2">' + BANK_ITEMS.map(function(it){
+      return '<div class="card"><h3 style="margin-bottom:6px">' + esc(it.title) + '</h3>' +
+        '<p class="small muted mb">' + esc(it.desc) + '</p>' +
+        '<div class="row-btns"><button class="btn btn-teal" data-bank-print="' + it.id + '" type="button">Cetak / Simpan PDF</button>' +
+        '<button class="btn btn-ghost" data-bank-download="' + it.id + '" type="button">Unduh File Cetak</button></div></div>';
+    }).join('') + '</div>';
+  document.querySelectorAll('[data-bank-print]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = BANK_ITEMS.find(function(x){ return x.id===b.getAttribute('data-bank-print'); });
+      if(it) printDirect('<div class="sheet">' + it.html() + '</div>', 'Perangkat_' + it.id);
+    });
+  });
+  document.querySelectorAll('[data-bank-download]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = BANK_ITEMS.find(function(x){ return x.id===b.getAttribute('data-bank-download'); });
+      if(it) downloadSheet('<div class="sheet">' + it.html() + '</div>', 'Perangkat_' + it.id);
+    });
+  });
+}
+
+/* ---------- pemasangan ---------- */
+function rsBindMode(){
+  var sel = document.getElementById('sch-mode'); if(!sel) return;
+  ensureSmp();
+  sel.value = DB.school.mode || 'sd';
+  if(sel._rsBound) return; sel._rsBound = true;
+  sel.addEventListener('change', function(){
+    DB.school.mode = sel.value === 'smp' ? 'smp' : 'sd';
+    ensureSmp(); save(); buildNav();
+    toast(DB.school.mode === 'smp'
+      ? 'Mode SMP Guru Mapel aktif ✓ Data SD tetap tersimpan utuh.'
+      : 'Mode SD Wali Kelas aktif ✓ Data SMP tetap tersimpan utuh.');
+    if(DB.school.mode === 'smp') showView('smp'); else renderAll();
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  /* init() utama terdaftar lebih dulu, jadi DB sudah termuat di sini */
+  try {
+    ensureSmp(); rsBindMode(); buildNav();
+    var btn = document.getElementById('btnExportERapor');
+    if(btn && !btn._rsBound){ btn._rsBound = true; btn.addEventListener('click', rsExportERaporSD); }
+    if(currentView === 'smp') renderSmp();
+    if(currentView === 'wa') renderWa();
+    if(currentView === 'bank') renderBank();
+  } catch(e){ if(window.console) console.error(e); }
 });
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body>
