@@ -41,7 +41,7 @@ input[type=file]{display:none}
 .berkas button{border:none;background:none;color:var(--bata);font-weight:700;cursor:pointer;font:inherit;flex:none}
 .opsi{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0;align-items:end}
 .opsi label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:5px}
-select,input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:2px solid var(--garis);border-radius:10px;background:#fff}
+select,input[type=text],input[type=number],input[type=password]{font:inherit;padding:9px 11px;border:2px solid var(--garis);border-radius:10px;background:#fff}
 input[type=range]{width:170px}
 .tombol{background:var(--hijau);color:#fff;border:none;border-radius:12px;padding:14px 22px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;min-height:52px}
 .tombol:hover{background:var(--hijau-tua)}
@@ -55,6 +55,10 @@ input[type=range]{width:170px}
 .catatan{font-size:13.5px;color:#43544A;background:var(--kertas);border-radius:10px;padding:11px 13px;margin-top:14px}
 .pratinjau{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pratinjau img{max-width:150px;max-height:190px;border:1px solid var(--garis);border-radius:8px}
+.pratinjau figure{text-align:center}
+.pratinjau figcaption{font-size:13px;font-weight:700;margin-top:4px;color:#43544A}
+.pratinjau img.cek{background:repeating-conic-gradient(#cfd8cc 0% 25%,#fff 0% 50%) 0 0/18px 18px}
+input[type=color]{width:64px;height:44px;padding:3px;border:2px solid var(--garis);border-radius:10px;background:#fff;cursor:pointer}
 .halaman-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0;width:100%}
 .halaman-kartu{border:2px solid var(--garis);border-radius:12px;padding:8px;text-align:center;background:#fff}
 .halaman-kartu img{max-width:100%;height:150px;object-fit:contain}
@@ -136,6 +140,8 @@ const ALAT=[
  catatan:"PERINGATAN JUJUR: cara ini mengubah tiap halaman menjadi gambar, jadi teks tidak bisa lagi disalin/dicari dan hasil bisa kurang tajam. PDF vektor (teks/garis) yang sudah kecil nyaris tidak menyusut dengan cara lain. PDF yang sudah dibubuhi meterai elektronik JANGAN dikompres sesudah dibubuhi, meterainya bisa rusak/tidak sah — kompres dulu, baru bubuhi meterai."},
 {id:"pas-foto",ikon:"Pas Foto",judul:"Pas Foto Resmi 3x4 / 4x6",ket:"Potong foto jadi 3x4 atau 4x6, ganti latar merah/biru/putih, ukuran JPG 150-190 KB.",accept:"image/jpeg,image/png,image/webp",multi:false,
  catatan:"Ganti latar hanya bekerja baik untuk foto berlatar polos satu warna (dinding polos). Latar ramai/bercorak hasilnya bisa belang — periksa pratinjau sebelum dipakai. Wajah usahakan di tengah foto."},
+{id:"hapus-latar",ikon:"Hapus Latar",judul:"Hapus & Ganti Latar (Remove BG)",ket:"Hapus latar foto orang jadi PNG transparan, atau ganti merah/biru/putih/warna pilihan. Bisa sekalian pas foto 3x4 / 4x6.",accept:"image/jpeg,image/png,image/webp",multi:false,tombol:"Hapus Latar Sekarang",
+ catatan:"Jujur saja: alat ini mengenali ORANG memakai AI kecil (MediaPipe) yang berjalan di browser ini, jadi paling baik untuk foto orang. Foto benda/produk hasilnya bisa kurang rapi. Kunjungan pertama butuh internet untuk mengunduh modelnya sekali; sesudah itu foto tetap diproses lokal di perangkat ini dan tidak diunggah ke mana pun. Bila model gagal dimuat, foto asli Bapak/Ibu tidak rusak — coba lagi sesudah tersambung internet."},
 {id:"atur-halaman",ikon:"Atur Halaman",judul:"Atur Halaman PDF",ket:"Hapus, putar, urutkan ulang, atau ekstrak halaman pilihan dengan pratinjau kecil.",accept:".pdf,application/pdf",multi:false,
  catatan:"Ketuk Tampilkan Halaman sesudah memilih PDF. Gunakan tombol naik/turun untuk urutan, putar untuk memutar 90 derajat, hapus untuk membuang, centang untuk ekstrak."},
 {id:"ttd-stempel",ikon:"TTD & Stempel",judul:"Tempel Tanda Tangan dan Stempel ke PDF",ket:"Menempel gambar tanda tangan/stempel dan teks bebas di halaman pilihan.",accept:".pdf,application/pdf",multi:false,
@@ -145,9 +151,15 @@ const ALAT=[
 {id:"buat-qr",ikon:"Buat QR",judul:"Buat Kode QR",ket:"Mengubah teks atau tautan menjadi kode QR, unduh sebagai gambar PNG.",accept:"",multi:false,tanpaBerkas:true,
  catatan:"QR dibuat lokal di perangkat. Periksa dengan kamera HP sebelum dicetak/dibagikan, pastikan isinya benar."},
 {id:"grid-foto",ikon:"Foto Dokumentasi",judul:"Gabung Foto Dokumentasi Jadi Satu Halaman",ket:"Foto-foto kegiatan disusun grid berlabel tanggal dan keterangan dalam satu halaman PDF.",accept:"image/jpeg,image/png,image/webp",multi:true,
- catatan:"Cocok untuk laporan dokumentasi harian. Semua foto masuk satu halaman A4; makin banyak foto, makin kecil tiap foto. 4-6 foto paling enak dibaca."}
+ catatan:"Cocok untuk laporan dokumentasi harian. Semua foto masuk satu halaman A4; makin banyak foto, makin kecil tiap foto. 4-6 foto paling enak dibaca."},
+{id:"excel-pdf",ikon:"Excel → PDF",judul:"Excel ke PDF",ket:"Tabel Excel/CSV menjadi PDF A4 rapi, pilih sheet-nya, tegak atau mendatar.",accept:".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",multi:false,
+ catatan:"Yang dicetak isi tabelnya; warna sel, gambar, dan rumus tidak ikut, yang tampil hasil hitungnya. Tabel panjang otomatis lanjut ke halaman berikut dan baris judul diulang. Kunjungan pertama butuh internet untuk memuat pustaka pembaca Excel; berkas tetap diproses lokal."},
+{id:"heic-jpg",ikon:"HEIC → JPG",judul:"HEIC ke JPG",ket:"Foto iPhone (.heic/.heif) diubah jadi JPG yang bisa dibuka di mana saja.",accept:".heic,.heif,image/heic,image/heif",multi:true,
+ catatan:"Foto HEIC dari iPhone sering tidak bisa dibuka di laptop/HP Android. Alat ini mengubahnya jadi JPG lokal di perangkat. Kunjungan pertama butuh internet untuk memuat pengubahnya; foto tidak diunggah ke mana pun."},
+{id:"kunci-pdf",ikon:"Kunci PDF",judul:"Kunci PDF dengan Kata Sandi",ket:"Memberi kata sandi buka pada PDF, jadi hanya yang tahu sandinya yang bisa membuka.",accept:".pdf,application/pdf",multi:false,tombol:"Kunci PDF Sekarang",
+ catatan:"Kata sandi hanya dipakai di perangkat ini, tidak disimpan dan tidak dikirim ke mana pun. INGAT baik-baik sandinya: bila lupa, PDF terkunci tidak bisa dibuka lagi, kami pun tidak bisa membukanya. Sampaikan sandi ke penerima lewat jalur terpisah dari berkasnya."}
 ];
-let alatAktif=ALAT[0], berkas=[], pageOps=[];
+let alatAktif=ALAT[0], berkas=[], pageOps=[], bukuExcel=null;
 function formatUkuran(b){if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(0)+" KB";return (b/1048576).toFixed(2)+" MB";}
 function namaDasar(n){return n.replace(/\.[^.]+$/,"");}
 function status(teks,jenis){const s=$("status");s.textContent=teks;s.className="status"+(jenis?" "+jenis:"");}
@@ -188,6 +200,12 @@ function opsiHTML(){
     const l=document.createElement("select");l.id="optLatar";l.innerHTML='<option value="">Latar asli (tidak diganti)</option><option value="#C62828">Merah</option><option value="#1565C0">Biru</option><option value="#FFFFFF">Putih</option>';buat("Ganti latar (foto berlatar polos saja)",l);
     const n=document.createElement("input");n.type="number";n.id="optTargetFoto";n.min=20;n.placeholder="kosong = 150-190 KB";buat("Target ukuran JPG manual (KB)",n);
   }
+  if(alatAktif.id==="hapus-latar"){
+    const u=document.createElement("select");u.id="optUkuranLatar";u.innerHTML='<option value="asli">Ukuran asli foto</option><option value="3x4">Pas foto 3 x 4</option><option value="4x6">Pas foto 4 x 6</option>';buat("Ukuran hasil",u);
+    const l=document.createElement("select");l.id="optWarnaLatar";l.innerHTML='<option value="#E30613">Merah</option><option value="#1565C0">Biru</option><option value="#FFFFFF">Putih</option><option value="pilihan">Warna pilihan sendiri…</option>';buat("Warna latar untuk JPG",l);
+    const c=document.createElement("input");c.type="color";c.id="optWarnaPilihan";c.value="#2E7D32";buat("Warna pilihan (bila dipilih)",c);
+    const n=document.createElement("input");n.type="number";n.id="optTargetLatar";n.min=20;n.placeholder="pas foto kosong = 150-190 KB";buat("Target ukuran JPG manual (KB)",n);
+  }
   if(alatAktif.id==="atur-halaman"){
     const b=document.createElement("button");b.type="button";b.className="tombol kedua";b.textContent="Tampilkan Halaman";
     b.onclick=()=>tampilkanHalaman().catch(e=>status(e.message,"galat"));o.appendChild(b);
@@ -221,16 +239,29 @@ function opsiHTML(){
     const k=document.createElement("input");k.type="text";k.id="optKeteranganGrid";k.placeholder="contoh: Kunjungan rumah siswa";buat("Keterangan kegiatan",k);
     const s=document.createElement("select");s.id="optKolomGrid";s.innerHTML='<option value="2">2 kolom</option><option value="3">3 kolom</option>';buat("Susunan foto",s);
   }
+  if(alatAktif.id==="excel-pdf"){
+    const s=document.createElement("select");s.id="optSheet";s.innerHTML='<option value="">Pilih berkas Excel dulu…</option>';buat("Sheet yang dicetak",s);
+    const o=document.createElement("select");o.id="optArahExcel";o.innerHTML='<option value="mendatar">A4 mendatar (landscape)</option><option value="tegak">A4 tegak (portrait)</option>';buat("Kertas",o);
+    const u=document.createElement("select");u.id="optHurufExcel";u.innerHTML='<option value="otomatis">Huruf otomatis mengikuti lebar tabel</option><option value="9">Kecil (9 pt)</option><option value="10">Sedang (10 pt)</option><option value="11">Besar (11 pt)</option>';buat("Ukuran huruf",u);
+  }
+  if(alatAktif.id==="heic-jpg"){
+    const s=document.createElement("select");s.id="optKualitasHeic";s.innerHTML='<option value="0.7">Hemat (70%)</option><option value="0.85" selected>Jernih (85%, disarankan)</option><option value="0.95">Sangat jernih (95%, berkas besar)</option>';buat("Kualitas JPG",s);
+  }
+  if(alatAktif.id==="kunci-pdf"){
+    const p=document.createElement("input");p.type="password";p.id="optSandiPdf";p.autocomplete="new-password";p.placeholder="minimal 4 huruf/angka";buat("Kata sandi buka PDF",p);
+    const p2=document.createElement("input");p2.type="password";p2.id="optSandiPdf2";p2.autocomplete="new-password";p2.placeholder="ketik ulang yang sama";buat("Ulangi kata sandi",p2);
+  }
 
 }
 function pilihAlat(a){
-  alatAktif=a;berkas=[];gambarDaftar();$("hasil").innerHTML="";$("pratinjau").innerHTML="";status("");
+  alatAktif=a;berkas=[];bukuExcel=null;gambarDaftar();$("hasil").innerHTML="";$("pratinjau").innerHTML="";status("");
   document.querySelectorAll(".kartu").forEach(k=>k.classList.toggle("aktif",k.dataset.id===a.id));
   $("judulPanel").textContent="2. "+a.judul;
   $("keteranganPanel").textContent=a.ket;
   $("catatan").textContent=a.catatan;
   const inp=$("inputBerkas");inp.accept=a.accept;inp.multiple=a.multi;inp.value="";
   $("drop").style.display=a.tanpaBerkas?"none":"";pageOps=[];
+  $("proses").textContent=a.tombol||"Ubah Sekarang";
   opsiHTML();
 }
 function gambarDaftar(){
@@ -244,8 +275,9 @@ function gambarDaftar(){
 }
 function tambahBerkas(daftar){
   const baru=[...daftar];
-  berkas=alatAktif.multi?berkas.concat(baru):baru.slice(0,1);pageOps=[];
-  gambarDaftar();status(berkas.length+" berkas siap. Ketuk tombol Ubah Sekarang.");
+  berkas=alatAktif.multi?berkas.concat(baru):baru.slice(0,1);pageOps=[];bukuExcel=null;
+  gambarDaftar();status(berkas.length+" berkas siap. Ketuk tombol "+(alatAktif.tombol||"Ubah Sekarang")+".");
+  if(alatAktif.id==="excel-pdf"&&berkas.length)siapkanSheetExcel(berkas[0]);
 }
 const drop=$("drop"),inp=$("inputBerkas");
 drop.onclick=()=>inp.click();
@@ -600,6 +632,137 @@ async function pasFoto(file){
   const pr=document.createElement("img");pr.src=URL.createObjectURL(blob);pr.alt="Pas foto";$("pratinjau").appendChild(pr);
   status("Selesai. Pas foto "+ukuran+", ukuran "+formatUkuran(blob.size)+"."+pesanLatar,"sukses");
 }
+/* ---------- Hapus & ganti latar: segmentasi orang MediaPipe ----------
+   Model kecil dimuat sekali dari CDN saat pertama dipakai, lalu orang pada
+   foto dikenali piksel demi piksel di perangkat ini. Foto tidak diunggah
+   ke mana pun. Bila model gagal dimuat, pemanggil diberi pesan jelas dan
+   foto asli dibiarkan utuh. */
+const SEG_BASE="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/";
+let segInst=null,segSiap=null,segAntre=[],segSibuk=false,segKini=null;
+function segMuat(){
+  if(segSiap)return segSiap;
+  segSiap=new Promise((selesai,gagal)=>{
+    const mulai=()=>{
+      try{
+        segInst=new SelfieSegmentation({locateFile:f=>SEG_BASE+f});
+        segInst.setOptions({modelSelection:0});
+        segInst.onResults(res=>{
+          const job=segKini;segKini=null;segSibuk=false;
+          if(job){clearTimeout(job.timer);job.selesai(res&&res.segmentationMask?res.segmentationMask:null);}
+          segPompa();
+        });
+        // Uji hidup: siap hanya sesudah hasil pertama benar-benar diterima,
+        // supaya kegagalan unduh model ketahuan di sini, bukan diam-diam.
+        const wc=document.createElement("canvas");wc.width=64;wc.height=64;
+        const wx=wc.getContext("2d");wx.fillStyle="#808080";wx.fillRect(0,0,64,64);
+        segAntre.push({kanvas:wc,selesai:mask=>mask?selesai():gagal(new Error("model"))});
+        segPompa();
+      }catch(e){gagal(e);}
+    };
+    if(window.SelfieSegmentation){mulai();return;}
+    const s=document.createElement("script");s.src=SEG_BASE+"selfie_segmentation.js";s.async=true;
+    s.onload=()=>window.SelfieSegmentation?mulai():gagal(new Error("model"));
+    s.onerror=()=>gagal(new Error("model"));
+    document.head.appendChild(s);
+  }).catch(e=>{segSiap=null;throw e;});
+  return segSiap;
+}
+function segPompa(){
+  if(segSibuk||!segAntre.length||!segInst)return;
+  const job=segAntre.shift();segSibuk=true;segKini=job;
+  job.timer=setTimeout(()=>{if(segKini===job){segKini=null;segSibuk=false;job.selesai(null);segPompa();}},60000);
+  try{const p=segInst.send({image:job.kanvas});if(p&&p.catch)p.catch(()=>{if(segKini===job){segKini=null;segSibuk=false;job.selesai(null);segPompa();}});}
+  catch(e){if(segKini===job){segKini=null;segSibuk=false;job.selesai(null);segPompa();}}
+}
+async function segmentasiOrang(kanvas){
+  await segMuat();
+  const mask=await new Promise(selesai=>{segAntre.push({kanvas,selesai});segPompa();});
+  if(!mask)return null;
+  const mc=document.createElement("canvas");mc.width=kanvas.width;mc.height=kanvas.height;
+  mc.getContext("2d").drawImage(mask,0,0,mc.width,mc.height);
+  return mc;
+}
+async function hapusLatar(file){
+  const img=await muatGambar(file),ukuran=$("optUkuranLatar").value;
+  const pilihan=$("optWarnaLatar").value;
+  const warna=pilihan==="pilihan"?$("optWarnaPilihan").value:pilihan;
+  const manual=+$("optTargetLatar").value||0;
+  // Pratinjau sebelum: foto asli tampil duluan, apa pun hasil prosesnya.
+  const tampil=(blob,label,kelas)=>{
+    const fig=document.createElement("figure");
+    const pr=document.createElement("img");pr.src=URL.createObjectURL(blob);pr.alt=label;if(kelas)pr.className=kelas;
+    const cap=document.createElement("figcaption");cap.textContent=label;
+    fig.appendChild(pr);fig.appendChild(cap);$("pratinjau").appendChild(fig);
+  };
+  tampil(file,"Sebelum");
+  // Siapkan kanvas kerja: pas foto dipotong tengah-atas seperti alat Pas Foto,
+  // ukuran asli dibatasi 1920px sisi terpanjang supaya HP tidak kehabisan memori.
+  const k=document.createElement("canvas");
+  if(ukuran==="3x4"||ukuran==="4x6"){
+    const rasio=ukuran==="3x4"?3/4:4/6;
+    let sw=img.naturalWidth,sh=img.naturalWidth/rasio;
+    if(sh>img.naturalHeight){sh=img.naturalHeight;sw=sh*rasio;}
+    const sx=(img.naturalWidth-sw)/2,sy=Math.max(0,(img.naturalHeight-sh)/4);
+    k.width=ukuran==="3x4"?600:800;k.height=ukuran==="3x4"?800:1200;
+    k.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,k.width,k.height);
+  }else{
+    const skala=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight));
+    k.width=Math.max(1,Math.round(img.naturalWidth*skala));
+    k.height=Math.max(1,Math.round(img.naturalHeight*skala));
+    k.getContext("2d").drawImage(img,0,0,k.width,k.height);
+  }
+  status("Mengenali orang pada foto… kunjungan pertama modelnya diunduh dulu, mohon tunggu.");
+  let mask=null;
+  try{mask=await segmentasiOrang(k);}catch(e){mask=null;}
+  if(!mask)throw new Error("Model pengenal orang gagal dimuat (biasanya karena belum tersambung internet saat pertama dipakai). Foto asli Bapak/Ibu tidak rusak — sambungkan internet lalu ketuk Hapus Latar Sekarang lagi.");
+  const w=k.width,h=k.height,n=w*h;
+  // Haluskan masker lalu ubah kecerahan menjadi alpha berambang lembut.
+  const mc=document.createElement("canvas");mc.width=w;mc.height=h;
+  const mx=mc.getContext("2d");
+  try{mx.filter="blur(1px)";}catch(e){}
+  mx.drawImage(mask,0,0);
+  try{mx.filter="none";}catch(e){}
+  const mid=mx.getImageData(0,0,w,h),md=mid.data;
+  let orang=0;
+  for(let i=0;i<n;i++){
+    const v=md[i*4];
+    if(v>127)orang++;
+    let a=(v-77)/102;if(a<0)a=0;if(a>1)a=1;
+    md[i*4]=255;md[i*4+1]=255;md[i*4+2]=255;md[i*4+3]=Math.round(a*255);
+  }
+  const frac=n?orang/n:0;
+  if(frac<0.02||frac>0.98)throw new Error("Orang pada foto tidak dikenali dengan yakin, jadi hasil tidak dipasang supaya tidak rusak. Coba foto orang yang lebih jelas, wajah dan badan terlihat, latar tidak terlalu ramai. Foto asli tetap utuh.");
+  mx.putImageData(mid,0,0);
+  const transparan=document.createElement("canvas");transparan.width=w;transparan.height=h;
+  const tctx=transparan.getContext("2d");
+  tctx.drawImage(k,0,0);
+  tctx.globalCompositeOperation="destination-in";
+  tctx.drawImage(mc,0,0);
+  const nama=namaDasar(file.name);
+  const akhiran=ukuran==="asli"?"":"-"+ukuran;
+  const blobPng=await kanvasKeBlob(transparan,"image/png");
+  tautanUnduh(blobPng,nama+"-tanpa-latar"+akhiran+".png","Unduh PNG Transparan ("+formatUkuran(blobPng.size)+")");
+  tampil(blobPng,"Sesudah — transparan","cek");
+  // JPG berlatar warna pilihan.
+  const kj=document.createElement("canvas");kj.width=w;kj.height=h;
+  const jctx=kj.getContext("2d");
+  jctx.fillStyle=warna;jctx.fillRect(0,0,w,h);
+  jctx.drawImage(transparan,0,0);
+  let blobJpg=null;
+  if(ukuran==="3x4"||ukuran==="4x6"||manual){
+    const batasAtas=(manual||190)*1024,batasBawah=manual?0:150*1024;
+    for(const q of [.95,.92,.88,.84,.8,.75,.7,.62,.54,.46]){
+      blobJpg=await kanvasKeBlob(kj,"image/jpeg",q);
+      if(blobJpg.size<=batasAtas)break;
+    }
+    if(batasBawah&&blobJpg.size<batasBawah)blobJpg=await padJpeg(blobJpg,batasBawah);
+  }else{
+    blobJpg=await kanvasKeBlob(kj,"image/jpeg",.92);
+  }
+  tautanUnduh(blobJpg,nama+"-latar-baru"+akhiran+".jpg","Unduh JPG Latar Warna ("+formatUkuran(blobJpg.size)+")");
+  tampil(blobJpg,"Sesudah — latar warna");
+  status("Selesai. Orang terdeteksi "+Math.round(frac*100)+"% area foto. Unduh PNG transparan atau JPG berlatar warna di bawah.","sukses");
+}
 async function tampilkanHalaman(){
   if(!berkas.length)throw new Error("Pilih berkas PDF-nya dulu di kotak hijau.");
   const pdf=await muatPdfJs(berkas[0]);pageOps=[];
@@ -772,6 +935,155 @@ async function gridFoto(daftar){
   status("Selesai. "+daftar.length+" foto tersusun satu halaman A4 berlabel.","sukses");
 }
 
+/* ---------- Pustaka tambahan dimuat saat dibutuhkan ---------- */
+const skripTermuat={};
+function muatSkrip(src){
+  if(skripTermuat[src])return skripTermuat[src];
+  skripTermuat[src]=new Promise((selesai,gagal)=>{
+    const s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=()=>selesai();s.onerror=()=>{delete skripTermuat[src];gagal(new Error("Pustaka tambahan gagal dimuat. Sambungkan internet lalu coba lagi; berkas Bapak/Ibu tetap aman di perangkat ini."));};
+    document.head.appendChild(s);
+  });
+  return skripTermuat[src];
+}
+
+/* ---------- Excel ke PDF ---------- */
+async function bacaBukuExcel(file){
+  if(bukuExcel&&bukuExcel.file===file)return bukuExcel.wb;
+  await muatSkrip("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+  if(!window.XLSX)throw new Error("Pembaca Excel gagal dimuat. Sambungkan internet lalu coba lagi.");
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  bukuExcel={file,wb};return wb;
+}
+async function siapkanSheetExcel(file){
+  try{
+    status("Membaca daftar sheet…");
+    const wb=await bacaBukuExcel(file),sel=$("optSheet");
+    if(!sel)return;
+    sel.innerHTML="";
+    wb.SheetNames.forEach(nama=>{const o=document.createElement("option");o.value=nama;o.textContent=nama;sel.appendChild(o);});
+    status(wb.SheetNames.length+" sheet ditemukan. Pilih sheet-nya, lalu ketuk Ubah Sekarang.","sukses");
+  }catch(e){status(e.message||"Berkas Excel tidak bisa dibaca.","galat");}
+}
+async function excelKePdf(file){
+  const wb=await bacaBukuExcel(file);
+  const namaSheet=$("optSheet").value||wb.SheetNames[0];
+  const sheet=wb.Sheets[namaSheet];
+  if(!sheet)throw new Error("Sheet tidak ditemukan. Pilih berkas Excel lagi.");
+  const baris=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:"",dateNF:"dd-mm-yyyy"});
+  const isi=baris.filter(r=>r.some(c=>String(c).trim()!==""));
+  if(!isi.length)throw new Error("Sheet "+namaSheet+" kosong, tidak ada tabel yang bisa dicetak.");
+  const kolom=Math.max(...isi.map(r=>r.length));
+  const teks=isi.map(r=>Array.from({length:kolom},(_,i)=>String(r[i]==null?"":r[i]).trim()));
+  const {PDFDocument,StandardFonts,rgb}=pustakaPdfLib();
+  const pdf=await PDFDocument.create();
+  const font=await pdf.embedFont(StandardFonts.Helvetica);
+  const fontTebal=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const mendatar=$("optArahExcel").value==="mendatar";
+  const lebarKertas=mendatar?841.89:595.28,tinggiKertas=mendatar?595.28:841.89,margin=36;
+  const lebarIsi=lebarKertas-margin*2;
+  // Lebar kolom mengikuti isi terpanjang, dibatasi supaya satu kolom tidak menelan halaman.
+  const bobot=Array.from({length:kolom},(_,i)=>Math.min(34,Math.max(6,...teks.map(r=>r[i].length))));
+  const totalBobot=bobot.reduce((a,b)=>a+b,0);
+  const lebarKolom=bobot.map(b=>lebarIsi*b/totalBobot);
+  let ukuran=$("optHurufExcel").value==="otomatis"?Math.max(7,Math.min(11,lebarIsi/(totalBobot*0.62))):+$("optHurufExcel").value;
+  ukuran=Math.round(ukuran*2)/2;
+  const bersih=t=>t.replace(/[^\x20-\x7E\xA0-\xFF]/g,"?");
+  const bungkus=(t,lebar,f)=>{
+    const kata=bersih(t).split(/\s+/).filter(Boolean);
+    if(!kata.length)return [""];
+    const hasil=[];let barisKini="";
+    kata.forEach(k=>{
+      const coba=barisKini?barisKini+" "+k:k;
+      if(f.widthOfTextAtSize(coba,ukuran)>lebar&&barisKini){hasil.push(barisKini);barisKini=k;}
+      else barisKini=coba;
+    });
+    if(barisKini)hasil.push(barisKini);
+    return hasil.slice(0,6);
+  };
+  const tinggiBaris=r=>{
+    const maks=Math.max(...r.map((c,i)=>bungkus(c,lebarKolom[i]-8,i===0&&false?fontTebal:font).length));
+    return maks*ukuran*1.3+7;
+  };
+  let page=null,y=0;
+  const gambarJudul=()=>{
+    page.drawText(bersih(namaDasar(file.name)+" — "+namaSheet).slice(0,90),{x:margin,y:tinggiKertas-margin+8,size:11,font:fontTebal,color:rgb(.08,.37,.29)});
+  };
+  const gambarBaris=(r,tebal)=>{
+    const f=tebal?fontTebal:font,h=tinggiBaris(r);
+    let x=margin;
+    if(tebal)page.drawRectangle({x:margin,y:y-h,width:lebarIsi,height:h,color:rgb(.93,.96,.94)});
+    r.forEach((c,i)=>{
+      bungkus(c,lebarKolom[i]-8,f).forEach((ln,j)=>{
+        page.drawText(ln,{x:x+4,y:y-ukuran-4-j*ukuran*1.3,size:ukuran,font:f,color:rgb(.1,.14,.12)});
+      });
+      page.drawRectangle({x,y:y-h,width:lebarKolom[i],height:h,borderColor:rgb(.78,.83,.78),borderWidth:.6});
+      x+=lebarKolom[i];
+    });
+    y-=h;
+  };
+  const halamanBaru=()=>{
+    page=pdf.addPage([lebarKertas,tinggiKertas]);gambarJudul();y=tinggiKertas-margin-6;
+    gambarBaris(teks[0],true);
+  };
+  halamanBaru();
+  for(let i=1;i<teks.length;i++){
+    if(y-tinggiBaris(teks[i])<margin)halamanBaru();
+    gambarBaris(teks[i],false);
+  }
+  const bytes=await pdf.save();
+  tautanUnduh(new Blob([bytes],{type:"application/pdf"}),namaDasar(file.name)+"-"+namaSheet+".pdf","Unduh PDF Tabel");
+  status("Selesai. Sheet "+namaSheet+": "+(teks.length-1)+" baris data, "+kolom+" kolom, menjadi PDF "+pdf.getPageCount()+" halaman A4 "+(mendatar?"mendatar":"tegak")+".","sukses");
+}
+
+/* ---------- HEIC ke JPG ---------- */
+async function heicKeJpg(daftar){
+  await muatSkrip("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+  if(!window.heic2any)throw new Error("Pengubah HEIC gagal dimuat. Sambungkan internet lalu coba lagi.");
+  const kualitas=+$("optKualitasHeic").value;
+  let berhasil=0;
+  for(let i=0;i<daftar.length;i++){
+    const file=daftar[i];
+    status("Mengubah "+file.name+" ("+(i+1)+" dari "+daftar.length+")… foto besar bisa agak lama.");
+    try{
+      let hasil=await heic2any({blob:file,toType:"image/jpeg",quality:kualitas});
+      if(Array.isArray(hasil))hasil=hasil[0];
+      tautanUnduh(hasil,namaDasar(file.name)+".jpg","Unduh "+namaDasar(file.name)+".jpg ("+formatUkuran(hasil.size)+")");
+      const pr=document.createElement("img");pr.src=URL.createObjectURL(hasil);pr.alt=file.name;$("pratinjau").appendChild(pr);
+      berhasil++;
+    }catch(e){
+      status("Berkas "+file.name+" gagal diubah. Pastikan benar foto HEIC/HEIF dari iPhone, bukan berkas lain yang diganti namanya.","galat");
+    }
+  }
+  if(berhasil)status("Selesai. "+berhasil+" dari "+daftar.length+" foto HEIC menjadi JPG, unduh di bawah.","sukses");
+  else throw new Error("Tidak ada foto yang berhasil diubah. Periksa berkasnya, pastikan format HEIC/HEIF asli.");
+}
+
+/* ---------- Kunci PDF ---------- */
+async function kunciPdf(file){
+  const sandi=$("optSandiPdf").value,sandi2=$("optSandiPdf2").value;
+  if(sandi.length<4)throw new Error("Kata sandi minimal 4 huruf/angka. Buat yang mudah Bapak/Ibu ingat, karena bila lupa PDF tidak bisa dibuka lagi.");
+  if(sandi!==sandi2)throw new Error("Kata sandi dan ulangannya tidak sama. Ketik ulang pelan-pelan.");
+  status("Mengunci PDF…");
+  const asli=window.PDFLib;
+  await muatSkrip("https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js");
+  const lib=window.PDFLib;
+  if(asli&&lib!==asli)window.PDFLib=asli; // pustaka lama tetap untuk alat lain
+  if(!lib||!lib.PDFDocument)throw new Error("Pustaka pengunci PDF gagal dimuat. Sambungkan internet lalu coba lagi.");
+  let doc;
+  try{doc=await lib.PDFDocument.load(await file.arrayBuffer());}
+  catch(e){
+    if(/encrypt/i.test(e.message||""))throw new Error("PDF ini sudah terkunci kata sandi. Buka dulu kuncinya dengan sandi lamanya, baru kunci ulang di sini.");
+    throw new Error("PDF tidak bisa dibaca. Pastikan berkasnya PDF yang sehat.");
+  }
+  if(typeof doc.encrypt!=="function")throw new Error("Pustaka pengunci tidak mendukung enkripsi di browser ini, jadi kunci tidak dibuat supaya tidak palsu. Coba browser lain.");
+  doc.encrypt({userPassword:sandi,ownerPassword:sandi});
+  const bytes=await doc.save();
+  $("optSandiPdf").value="";$("optSandiPdf2").value="";
+  tautanUnduh(new Blob([bytes],{type:"application/pdf"}),namaDasar(file.name)+"-terkunci.pdf","Unduh PDF Terkunci");
+  status("Selesai. PDF "+doc.getPageCount()+" halaman sekarang terkunci kata sandi. Ingat sandinya baik-baik dan sampaikan ke penerima lewat jalur terpisah.","sukses");
+}
+
 $("proses").onclick=async()=>{
   if(!alatAktif.tanpaBerkas&&!berkas.length){status("Pilih berkasnya dulu di kotak hijau di atas.","galat");return;}
   const tombol=$("proses");tombol.disabled=true;$("hasil").innerHTML="";$("pratinjau").innerHTML="";
@@ -788,11 +1100,15 @@ $("proses").onclick=async()=>{
     else if(alatAktif.id==="word-pdf")await wordKePdf(berkas[0]);
     else if(alatAktif.id==="kompres-pdf")await kompresPdf(berkas[0]);
     else if(alatAktif.id==="pas-foto")await pasFoto(berkas[0]);
+    else if(alatAktif.id==="hapus-latar")await hapusLatar(berkas[0]);
     else if(alatAktif.id==="atur-halaman")await aturHalaman(berkas[0]);
     else if(alatAktif.id==="ttd-stempel")await ttdStempel(berkas[0]);
     else if(alatAktif.id==="nomor-watermark")await nomorWatermark(berkas[0]);
     else if(alatAktif.id==="buat-qr")await buatQr();
     else if(alatAktif.id==="grid-foto")await gridFoto(berkas);
+    else if(alatAktif.id==="excel-pdf")await excelKePdf(berkas[0]);
+    else if(alatAktif.id==="heic-jpg")await heicKeJpg(berkas);
+    else if(alatAktif.id==="kunci-pdf")await kunciPdf(berkas[0]);
   }catch(e){status(e.message||"Ada kendala, coba berkas lain.","galat");}
   tombol.disabled=false;
 };
